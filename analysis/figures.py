@@ -56,9 +56,9 @@ SHORT_CTRL = {"rak": "RAK", "rak_pe": "RAK, predictive enc.", "dls_ik": "DLS IK"
 CTRL_COLOUR = {"rak": "#3A3F44", "rak_pe": C["lead"], "dls_ik": "#7A7A7A", "ccd_ik": "#A6761D", "mpc_nn_dynamics": "#1B9E77", "pets": "#7570B3"}
 CTRL_MARK = {"rak": "o", "rak_pe": MARK["lead"], "dls_ik": "D", "ccd_ik": "s", "mpc_nn_dynamics": "p", "pets": "h"}
 LABEL = {"matrix": "RAK model", "lead": "Predictive encoding", "dls": "DLS IK",
-         "intact": "Intact", "lock": "Actuator lock", "motor": "Motor-population silencing",
+         "intact": "Intact", "lock": "Joint stuck (actuator held)", "motor": "Motor-population silencing",
          "allocation": "Allocation-population silencing"}
-SHORT = {"intact": "Intact", "lock": "Lock", "motor": "Motor", "allocation": "Allocation"}
+SHORT = {"intact": "Intact", "lock": "Stuck", "motor": "Motor silenced", "allocation": "Allocation silenced"}
 CONDITIONS = ("lock", "motor", "allocation")
 TEAL = LinearSegmentedColormap.from_list("state", ["#FFFFFF", "#A4D9D8", "#087F8C"])
 WIDTH = 178 / 25.4
@@ -907,7 +907,7 @@ def make_ablation():
         if j == 0:
             panel(ax, letter, title, x=-.19)
             ax.legend(frameon=False, fontsize=5.3, loc="upper right", handlelength=1.2, borderaxespad=.1)
-        ax.text(ONSET_S + .15, .03, "joint disabled", transform=ax.get_xaxis_transform(), fontsize=5.3, color="#59646A")
+        ax.text(ONSET_S + .15, .03, "joint stopped", transform=ax.get_xaxis_transform(), fontsize=5.3, color="#59646A")
 
     # c - targets reached by the RAK model in each condition (bar: mean of the three seeds; whisker: range over seeds)
     ax = fig.add_subplot(row2[0, 0])
@@ -922,7 +922,7 @@ def make_ablation():
         reachable = [sum(bool((r.get("reachability") or {}).get("reachable")) for r in data[(c, s)]) for s in seeds] if c != "intact" else None
         for s, n in zip(seeds, rak):
             successrows.append([c, s, 30, n, None if reachable is None else reachable[seeds.index(s)]])
-    ax.set(xticks=range(4), xticklabels=[SHORT[c] for c in ("intact",) + CONDITIONS], ylabel="Targets reached (of 30)",
+    ax.set(xticks=range(4), xticklabels=[SHORT[c].replace(" ", "\n") for c in ("intact",) + CONDITIONS], ylabel="Targets reached (of 30)",
            ylim=(0, 34), yticks=range(0, 31, 10), xlim=(-.55, 3.55))
     ax.yaxis.grid(True, color="#E3E6E8", lw=.6, zorder=0)
     ax.set_axisbelow(True)
@@ -968,14 +968,15 @@ def make_ablation():
         ax.add_patch(Rectangle(xy, w, h, facecolor=colour, edgecolor="none", zorder=0))
     ax.axhline(1, color="#59646A", lw=.8, ls=":", zorder=1)
     ax.axvline(1, color="#59646A", lw=.8, ls=":", zorder=1)
-    by = lambda i: "  ".join("%s %d" % (SHORT[c], counts[c][i]) for c in CONDITIONS)  # noqa: E731
-    ax.text(18, .056, "Rescued: the stuck joint alone would have failed the reach,\nbut the other joints adjusted and it succeeded\n" + by(1),
+    word = {"lock": "Stuck", "motor": "Motor", "allocation": "Allocation"}
+    by = lambda i: "  ".join("%s %d" % (word[c], counts[c][i]) for c in CONDITIONS)  # noqa: E731
+    ax.text(18, .056, "Rescued: the stopped joint alone would have failed the reach,\nbut the other joints adjusted and it succeeded\n" + by(1),
             fontsize=5.6, color="#1B5E20", ha="right", va="bottom", linespacing=1.15, zorder=4)
     ax.text(18, 18, "Failed: the other joints could not make up for it\n" + by(5), fontsize=5.6, color="#7F1D1D", ha="right", va="top",
             linespacing=1.15, zorder=4)
-    ax.text(.215, .056, "The stuck joint did not matter:\nthe reach succeeded anyway\n" + by(4), fontsize=5.6, color="#46525A", ha="left",
+    ax.text(.215, .056, "The stopped joint did not matter:\nthe reach succeeded anyway\n" + by(4), fontsize=5.6, color="#46525A", ha="left",
             va="bottom", linespacing=1.15, zorder=4)
-    ax.text(.215, 18, "Failed although the stuck joint\nalone would not have: none", fontsize=5.6, color="#8A4B08", ha="left", va="top",
+    ax.text(.215, 18, "Failed although the stopped joint\nalone would not have: none", fontsize=5.6, color="#8A4B08", ha="left", va="top",
             linespacing=1.15, zorder=4)
     ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(ylo, hi),
            xlabel="Reach error if the other joints kept their normal path (1 = success limit: 5° and 40.3 mm)",
@@ -986,7 +987,7 @@ def make_ablation():
     ax.set_yticklabels(["0.3", "1", "3", "10"])
     ax.minorticks_off()
     ax.legend(frameon=False, fontsize=5.6, loc="upper left", bbox_to_anchor=(0, .8), handletextpad=.2)
-    panel(ax, "e", "One joint stuck at 2 s: do the other joints still rescue the reach?", x=-.09)
+    panel(ax, "e", "One joint stopped at 2 s (stuck or silenced): do the other joints still rescue the reach?", x=-.09)
 
     # e - 10% of neurons silenced: the hand-pose estimate (held poses) relative to the intact network, and reaching
     audit = read(DATA / "sensitivity_metrics.json")

@@ -423,52 +423,52 @@ L 157.046457 111.215021
    </g>
    <g id="legend_1">
     <g id="line2d_17">
-     <path d="M 117.669113 36.924534 
-L 120.849113 36.924534 
-L 124.029113 36.924534 
+     <path d="M 94.118894 36.924534 
+L 97.298894 36.924534 
+L 100.478894 36.924534 
 " style="fill: none; stroke: #3a3f44; stroke-width: 0.9; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m27058099d9" x="120.849113" y="36.924534" style="fill: #3a3f44; stroke: #3a3f44"/>
+      <use xlink:href="#m27058099d9" x="97.298894" y="36.924534" style="fill: #3a3f44; stroke: #3a3f44"/>
      </g>
     </g>
     <g id="text_16">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="128.269113" y="38.779534" transform="rotate(-0 128.269113 38.779534)">Intact</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="104.718894" y="38.779534" transform="rotate(-0 104.718894 38.779534)">Intact</text>
     </g>
     <g id="line2d_18">
-     <path d="M 117.669113 44.70394 
-L 120.849113 44.70394 
-L 124.029113 44.70394 
+     <path d="M 94.118894 44.70394 
+L 97.298894 44.70394 
+L 100.478894 44.70394 
 " style="fill: none; stroke: #8c510a; stroke-width: 0.9; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#mef054d1df2" x="120.849113" y="44.70394" style="fill: #8c510a; stroke: #8c510a; stroke-linejoin: miter"/>
+      <use xlink:href="#mef054d1df2" x="97.298894" y="44.70394" style="fill: #8c510a; stroke: #8c510a; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_17">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="128.269113" y="46.55894" transform="rotate(-0 128.269113 46.55894)">Lock</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="104.718894" y="46.55894" transform="rotate(-0 104.718894 46.55894)">Stuck</text>
     </g>
     <g id="line2d_19">
-     <path d="M 117.669113 52.483347 
-L 120.849113 52.483347 
-L 124.029113 52.483347 
+     <path d="M 94.118894 52.483347 
+L 97.298894 52.483347 
+L 100.478894 52.483347 
 " style="fill: none; stroke: #c51b7d; stroke-width: 0.9; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m1578958ffd" x="120.849113" y="52.483347" style="fill: #c51b7d; stroke: #c51b7d; stroke-linejoin: miter"/>
+      <use xlink:href="#m1578958ffd" x="97.298894" y="52.483347" style="fill: #c51b7d; stroke: #c51b7d; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_18">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="128.269113" y="54.338347" transform="rotate(-0 128.269113 54.338347)">Motor</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="104.718894" y="54.338347" transform="rotate(-0 104.718894 54.338347)">Motor silenced</text>
     </g>
     <g id="line2d_20">
-     <path d="M 117.669113 60.262753 
-L 120.849113 60.262753 
-L 124.029113 60.262753 
+     <path d="M 94.118894 60.262753 
+L 97.298894 60.262753 
+L 100.478894 60.262753 
 " style="fill: none; stroke: #1b7837; stroke-width: 0.9; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m21f45ab709" x="120.849113" y="60.262753" style="fill: #1b7837; stroke: #1b7837; stroke-linejoin: miter"/>
+      <use xlink:href="#m21f45ab709" x="97.298894" y="60.262753" style="fill: #1b7837; stroke: #1b7837; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_19">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="128.269113" y="62.117753" transform="rotate(-0 128.269113 62.117753)">Allocation</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="104.718894" y="62.117753" transform="rotate(-0 104.718894 62.117753)">Allocation silenced</text>
     </g>
    </g>
   </g>
@@ -2153,47 +2153,47 @@ L 324.499606 111.215021
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="191.653441" y="21.528251" transform="rotate(-0 191.653441 21.528251)">b</text>
    </g>
    <g id="text_29">
-    <text style="fill: #59646a; font: 5.3px 'DejaVu Sans'; text-anchor: start" x="228.865252" y="108.841641" transform="rotate(-0 228.865252 108.841641)">joint disabled</text>
+    <text style="fill: #59646a; font: 5.3px 'DejaVu Sans'; text-anchor: start" x="228.865252" y="108.841641" transform="rotate(-0 228.865252 108.841641)">joint stopped</text>
    </g>
    <g id="text_30">
     <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="212.864173" y="23.102362" transform="rotate(-0 212.864173 23.102362)">Does the hand still reach the goal?</text>
    </g>
    <g id="legend_2">
     <g id="line2d_48">
-     <path d="M 285.122263 36.924534 
-L 288.302263 36.924534 
-L 291.482263 36.924534 
+     <path d="M 261.572044 36.924534 
+L 264.752044 36.924534 
+L 267.932044 36.924534 
 " style="fill: none; stroke: #3a3f44; stroke-linecap: square"/>
     </g>
     <g id="text_31">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="295.722263" y="38.779534" transform="rotate(-0 295.722263 38.779534)">Intact</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="272.172044" y="38.779534" transform="rotate(-0 272.172044 38.779534)">Intact</text>
     </g>
     <g id="line2d_49">
-     <path d="M 285.122263 44.70394 
-L 288.302263 44.70394 
-L 291.482263 44.70394 
+     <path d="M 261.572044 44.70394 
+L 264.752044 44.70394 
+L 267.932044 44.70394 
 " style="fill: none; stroke: #8c510a; stroke-linecap: square"/>
     </g>
     <g id="text_32">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="295.722263" y="46.55894" transform="rotate(-0 295.722263 46.55894)">Lock</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="272.172044" y="46.55894" transform="rotate(-0 272.172044 46.55894)">Stuck</text>
     </g>
     <g id="line2d_50">
-     <path d="M 285.122263 52.483347 
-L 288.302263 52.483347 
-L 291.482263 52.483347 
+     <path d="M 261.572044 52.483347 
+L 264.752044 52.483347 
+L 267.932044 52.483347 
 " style="fill: none; stroke: #c51b7d; stroke-linecap: square"/>
     </g>
     <g id="text_33">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="295.722263" y="54.338347" transform="rotate(-0 295.722263 54.338347)">Motor</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="272.172044" y="54.338347" transform="rotate(-0 272.172044 54.338347)">Motor silenced</text>
     </g>
     <g id="line2d_51">
-     <path d="M 285.122263 60.262753 
-L 288.302263 60.262753 
-L 291.482263 60.262753 
+     <path d="M 261.572044 60.262753 
+L 264.752044 60.262753 
+L 267.932044 60.262753 
 " style="fill: none; stroke: #1b7837; stroke-linecap: square"/>
     </g>
     <g id="text_34">
-     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="295.722263" y="62.117753" transform="rotate(-0 295.722263 62.117753)">Allocation</text>
+     <text style="font: 5.3px 'DejaVu Sans'; text-anchor: start" x="272.172044" y="62.117753" transform="rotate(-0 272.172044 62.117753)">Allocation silenced</text>
     </g>
    </g>
   </g>
@@ -3856,7 +3856,7 @@ L 491.952756 111.215021
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_43">
-    <text style="fill: #59646a; font: 5.3px 'DejaVu Sans'; text-anchor: start" x="396.318402" y="108.841641" transform="rotate(-0 396.318402 108.841641)">joint disabled</text>
+    <text style="fill: #59646a; font: 5.3px 'DejaVu Sans'; text-anchor: start" x="396.318402" y="108.841641" transform="rotate(-0 396.318402 108.841641)">joint stopped</text>
    </g>
   </g>
   <g id="axes_4">
@@ -3878,19 +3878,21 @@ z
     <g id="xtick_14">
      <g id="line2d_84"/>
      <g id="text_45">
-      <text style="fill: #8c510a; font: 5.6px 'DejaVu Sans'; text-anchor: middle" x="86.545175" y="254.648356" transform="rotate(-0 86.545175 254.648356)">Lock</text>
+      <text style="fill: #8c510a; font: 5.6px 'DejaVu Sans'; text-anchor: middle" x="86.545175" y="254.648356" transform="rotate(-0 86.545175 254.648356)">Stuck</text>
      </g>
     </g>
     <g id="xtick_15">
      <g id="line2d_85"/>
      <g id="text_46">
-      <text style="fill: #c51b7d; font: 5.6px 'DejaVu Sans'; text-anchor: middle" x="113.083337" y="254.648356" transform="rotate(-0 113.083337 254.648356)">Motor</text>
+      <text style="fill: #c51b7d; font: 5.6px 'DejaVu Sans'" transform="translate(104.992212 254.648356)">Motor</text>
+      <text style="fill: #c51b7d; font: 5.6px 'DejaVu Sans'" transform="translate(101.531587 260.919131)">silenced</text>
      </g>
     </g>
     <g id="xtick_16">
      <g id="line2d_86"/>
      <g id="text_47">
-      <text style="fill: #1b7837; font: 5.6px 'DejaVu Sans'; text-anchor: middle" x="139.621499" y="254.648356" transform="rotate(-0 139.621499 254.648356)">Allocation</text>
+      <text style="fill: #1b7837; font: 5.6px 'DejaVu Sans'" transform="translate(125.818374 254.648356)">Allocation</text>
+      <text style="fill: #1b7837; font: 5.6px 'DejaVu Sans'" transform="translate(128.069749 260.919131)">silenced</text>
      </g>
     </g>
    </g>
@@ -4902,24 +4904,24 @@ z
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="19.386852" y="290.709073" transform="rotate(-0 19.386852 290.709073)">e</text>
    </g>
    <g id="text_70">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="45.411024" y="294.458783" transform="rotate(-0 45.411024 294.458783)">One joint stuck at 2 s: do the other joints still rescue the reach?</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="45.411024" y="294.458783" transform="rotate(-0 45.411024 294.458783)">One joint stopped at 2 s (stuck or silenced): do the other joints still rescue the reach?</text>
    </g>
    <g id="text_71">
-    <text style="fill: #1b5e20; font: 5.6px 'DejaVu Sans'" transform="translate(161.978547 387.198422)">Rescued: the stuck joint alone would have failed the reach,</text>
+    <text style="fill: #1b5e20; font: 5.6px 'DejaVu Sans'" transform="translate(154.311797 387.198422)">Rescued: the stopped joint alone would have failed the reach,</text>
     <text style="fill: #1b5e20; font: 5.6px 'DejaVu Sans'" transform="translate(198.322547 393.25644)">but the other joints adjusted and it succeeded</text>
-    <text style="fill: #1b5e20; font: 5.6px 'DejaVu Sans'" transform="translate(237.557547 399.314459)">Lock 34  Motor 32  Allocation 35</text>
+    <text style="fill: #1b5e20; font: 5.6px 'DejaVu Sans'" transform="translate(234.706797 399.314459)">Stuck 34  Motor 32  Allocation 35</text>
    </g>
    <g id="text_72">
     <text style="fill: #7f1d1d; font: 5.6px 'DejaVu Sans'" transform="translate(196.222547 309.452913)">Failed: the other joints could not make up for it</text>
-    <text style="fill: #7f1d1d; font: 5.6px 'DejaVu Sans'" transform="translate(237.557547 315.510932)">Lock 30  Motor 31  Allocation 30</text>
+    <text style="fill: #7f1d1d; font: 5.6px 'DejaVu Sans'" transform="translate(234.706797 315.510932)">Stuck 30  Motor 31  Allocation 30</text>
    </g>
    <g id="text_73">
-    <text style="fill: #46525a; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 387.198422)">The stuck joint did not matter:</text>
+    <text style="fill: #46525a; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 387.198422)">The stopped joint did not matter:</text>
     <text style="fill: #46525a; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 393.25644)">the reach succeeded anyway</text>
-    <text style="fill: #46525a; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 399.314459)">Lock 26  Motor 27  Allocation 25</text>
+    <text style="fill: #46525a; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 399.314459)">Stuck 26  Motor 27  Allocation 25</text>
    </g>
    <g id="text_74">
-    <text style="fill: #8a4b08; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 309.452913)">Failed although the stuck joint</text>
+    <text style="fill: #8a4b08; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 309.452913)">Failed although the stopped joint</text>
     <text style="fill: #8a4b08; font: 5.6px 'DejaVu Sans'" transform="translate(49.952019 315.510932)">alone would not have: none</text>
    </g>
    <g id="legend_3">
@@ -4933,7 +4935,7 @@ z
 " style="fill: none; stroke: #8c510a; stroke-opacity: 0.8; stroke-width: 0.7"/>
     </g>
     <g id="text_75">
-     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="61.651024" y="332.532072" transform="rotate(-0 61.651024 332.532072)">Lock</text>
+     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="61.651024" y="332.532072" transform="rotate(-0 61.651024 332.532072)">Stuck</text>
     </g>
     <g id="PathCollection_5">
      <g>
@@ -4941,7 +4943,7 @@ z
      </g>
     </g>
     <g id="text_76">
-     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="61.651024" y="340.751822" transform="rotate(-0 61.651024 340.751822)">Motor</text>
+     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="61.651024" y="340.751822" transform="rotate(-0 61.651024 340.751822)">Motor silenced</text>
     </g>
     <g id="PathCollection_6">
      <path d="M 55.491024 349.84678 
@@ -4953,7 +4955,7 @@ z
 " style="fill: none; stroke: #1b7837; stroke-opacity: 0.8; stroke-width: 0.7"/>
     </g>
     <g id="text_77">
-     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="61.651024" y="348.971572" transform="rotate(-0 61.651024 348.971572)">Allocation</text>
+     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="61.651024" y="348.971572" transform="rotate(-0 61.651024 348.971572)">Allocation silenced</text>
     </g>
    </g>
   </g>
