@@ -5,8 +5,8 @@
 #   python3 -m kangaroo_rak status --watch 60                     (one line per run: done / running / stopped / waiting)
 #   tail -f kangaroo_rak/logs/*.log                               (one line per reach)
 #
-# Four runs side by side, each with a MuJoCo of its own (one process steps one simulation): the RAK model and DLS IK on
-# the left and the right arm, 30 targets each. Starts are spaced out so the simulations do not all come up at once.
+# Two runs side by side, each with a MuJoCo of its own (one process steps one simulation): the RAK model on the left
+# and the right arm, 30 targets each, as the TIAGo reaches in Gazebo. Starts are spaced out so the simulations do not all come up at once.
 # Every run resumes where it stopped, so running this again after a stop goes on from there. One copy at a time; its
 # containers (kangaroo-rak-*) are stopped at the end, or when this script stops.
 set -uo pipefail
@@ -31,12 +31,12 @@ stop_all() {
 }
 trap 'say "stopped"; stop_all' EXIT
 
-one() {   # one CONTROLLER ARM
-    local name=kangaroo-rak-$1-$2
+one() {   # one ARM
+    local name=kangaroo-rak-$1
     say "start Kangaroo $name"
     if ! "$run" up "$name"; then say "FAILED to start $name"; return 1; fi
     say "start [$name]"
-    if "$run" exec "$name" -- "python3 -B -m kangaroo_rak reach --controller $1 --arm $2 --threads $THREADS"; then
+    if "$run" exec "$name" -- "python3 -B -m kangaroo_rak reach --arm $1 --threads $THREADS"; then
         say "done [$name]"
     else
         say "FAILED [$name] (run this script again to resume)"
@@ -46,10 +46,9 @@ one() {   # one CONTROLLER ARM
 
 "$run" build || { say "image build failed"; exit 1; }
 stop_all
-say "Kangaroo runs: RAK and DLS IK, left and right arm"
-for job in "rak left" "rak right" "dls left" "dls right"; do
-    set -- $job
-    one "$1" "$2" >> "$logs/$1_$2.log" 2>&1 &
+say "Kangaroo runs: RAK model, left and right arm"
+for arm in left right; do
+    one "$arm" >> "$logs/rak_$arm.log" 2>&1 &
     sleep 45                                  # one simulation comes up at a time
 done
 wait

@@ -365,7 +365,8 @@ own beside a Gazebo, e.g. `docker/run.bash gazebo exec rak-gazebo -- 'python3 -B
 
 ## Kangaroo (Fig. 6)
 
-`kangaroo_rak/` runs the RAK model, and DLS IK for comparison, on both 4-joint arms of PAL's Kangaroo in MuJoCo.
+`kangaroo_rak/` runs the same RAK experiment as the TIAGo Gazebo reaches on a second robot, both 4-joint arms of PAL's
+Kangaroo in MuJoCo, and compares the robots.
 MuJoCo runs through ROS 2 Humble in lock step with the 50 ms tick, on each arm's 30 test pairs, and the folder draws
 Fig. 6. Everything else in this repository is used unchanged. Importing `kangaroo_rak` registers the two arms
 (`kangaroo_left4`, `kangaroo_right4`). The folder has its own image (ROS 2 Humble, MuJoCo, PAL's

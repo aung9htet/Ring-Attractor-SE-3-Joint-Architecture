@@ -1,6 +1,7 @@
 # kangaroo_rak: the RAK model on PAL's Kangaroo (Fig. 6)
 
-The RAK model of this repository, and DLS IK for comparison, reaching with the two arms of PAL's Kangaroo in MuJoCo.
+The RAK model of this repository reaching with the two arms of PAL's Kangaroo in MuJoCo, to compare robots: the same
+experiment as the paper's TIAGo reaches in Gazebo, on a second robot.
 MuJoCo is run through ROS 2 Humble, in lock step with the 50 ms control tick. The rest of the repository is used
 unchanged; this folder only adds the robot and its runs.
 
@@ -8,7 +9,6 @@ unchanged; this folder only adds the robot and its runs.
 - **Position only:** Kangaroo's official arms have four joints, so the task is the position alone (as for TIAGo 4-DoF). A reach succeeds within 5% of the arm's reach of the goal.
 - **No new calibration:** the RAK model's calibrations do not depend on the arm, so it runs as it is.
 - **The same RAK experiment as on TIAGo in Gazebo** (`results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`): the plain RAK model (no predictive encoding), kernel seed 1, κ = 1, the default task settings, 8 NEST threads, and the same warm-up and placement. Only the arm and the simulator change.
-- **DLS IK** runs beside it on the same targets, as the conventional reference (Fig. 6a).
 
 ## Where it comes from
 
@@ -38,7 +38,7 @@ kangaroo_rak/
   run_all.bash             every run, then the figure, in one command
   docker/                  the Kangaroo image (ROS 2 Humble, MuJoCo, PAL kangaroo-simulation, NEST 41892a5, Python 3.10)
   tests/                   unittest
-  results/<rak|dls>/<plant>_<arm>.json    one file per run, written after every reach (created by the runs)
+  results/<plant>_<arm>.json    one file per run, written after every reach (created by the runs)
   figures/                 fig6_kangaroo.{pdf,svg,png}, fig6a_reaches.csv (created by "figure")
   logs/                    run_all.bash's logs (not committed)
 ```
@@ -58,21 +58,21 @@ python3 -m kangaroo_rak status --watch 60     # one line per run: done / running
 tail -f kangaroo_rak/logs/*.log               # one line per reach, with a progress bar
 ```
 
-It needs a desktop session, because MuJoCo opens a window per simulation. It runs four runs side by side, each with
-its own MuJoCo: the RAK model and DLS IK, on the left and the right arm. It then draws Fig. 6. Run it again after a
+It needs a desktop session, because MuJoCo opens a window per simulation. It runs the RAK model on the left and the
+right arm side by side, each with its own MuJoCo, then draws Fig. 6. Run it again after a
 stop and every run goes on where it stopped. Only one copy runs at a time.
 
 ## One run at a time
 
 ```bash
 kangaroo_rak/docker/run.bash up k1
-kangaroo_rak/docker/run.bash exec k1 -- 'python3 -B -m kangaroo_rak reach --controller rak --arm left'
+kangaroo_rak/docker/run.bash exec k1 -- 'python3 -B -m kangaroo_rak reach --arm left'
 kangaroo_rak/docker/run.bash down k1
 ```
 
 Options:
-- `--controller rak|dls`, `--arm left|right`, `--pairs 30`, `--shard i/n`, `--threads 8`, `--max-minutes M`.
-- `--plant light` uses the kinematic plant, with no simulator, e.g. `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak reach --controller dls --arm left --plant light'`.
+- `--arm left|right`, `--pairs 30`, `--shard i/n`, `--threads 8`, `--max-minutes M`.
+- `--plant light` uses the kinematic plant, with no simulator, e.g. `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak reach --arm left --plant light'`.
 
 ## Fig. 6
 
@@ -80,7 +80,7 @@ Options:
 kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak figure'
 ```
 
-- **a:** each arm's 30 reaches in MuJoCo, RAK model and DLS IK. Final hand-to-goal distance per reach (dots), median with interquartile whiskers, the success limit (dotted), and targets reached (numbers on top). Runs not finished are drawn as "not run yet".
+- **a:** the RAK model on two robots: TIAGo 7-DoF in Gazebo (the paper's run, read from `results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`) and Kangaroo's left and right arms in MuJoCo. Final hand-to-goal distance per reach (dots), median with interquartile whiskers, each robot's success limit (5% of its reach, dotted), and targets reached (numbers on top). TIAGo is asked for the full pose (7 joints), Kangaroo for the position (4 joints). Runs not finished are drawn as "not run yet".
 - **b–d:** energy efficiency, placeholders to be filled later.
 
 ## Notes

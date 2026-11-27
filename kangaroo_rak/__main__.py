@@ -1,6 +1,6 @@
 """``python -m kangaroo_rak COMMAND``::
 
-    reach  --controller rak|dls --arm left|right [--plant mujoco|light] [--pairs 30] [--shard i/n] [--threads 8] [--max-minutes M]
+    reach  --arm left|right [--plant mujoco|light] [--pairs 30] [--shard i/n] [--threads 8] [--max-minutes M]
     status [--plant mujoco|light] [--watch S]      one line per run: done / running / stopped / waiting
     figure                                         Fig. 6 -> kangaroo_rak/figures/
 
@@ -22,11 +22,11 @@ from typing import List, Optional
 def status_text(plant: str) -> str:
     from reaching_benchmark.progress import bar, clock
 
-    from .run import ARMS, CONTROLLERS, RESULTS
-    now, lines = time.time(), ["Kangaroo reaches (%s), 30 targets per run" % plant, ""]
-    for controller in CONTROLLERS:
+    from .run import ARMS, RESULTS
+    now, lines = time.time(), ["RAK model on Kangaroo (%s), 30 targets per arm" % plant, ""]
+    for controller in ("rak",):
         for arm in ARMS:
-            paths = glob.glob(os.path.join(RESULTS, controller, "%s_%s*.json" % (plant, arm)))
+            paths = glob.glob(os.path.join(RESULTS, "%s_%s*.json" % (plant, arm)))
             done = reached = 0
             wall = left = 0.0
             age = None
@@ -60,7 +60,6 @@ def status_text(plant: str) -> str:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m kangaroo_rak", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("reach", "status", "figure"))
-    parser.add_argument("--controller", choices=("rak", "dls"))
     parser.add_argument("--arm", choices=("left", "right"))
     parser.add_argument("--plant", choices=("mujoco", "light"), default="mujoco")
     parser.add_argument("--pairs", type=int, default=30)
@@ -70,10 +69,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--watch", type=float, default=None, help="status: print again every this many seconds")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.command == "reach":
-        if not (args.controller and args.arm):
-            parser.error("reach needs --controller and --arm")
+        if not args.arm:
+            parser.error("reach needs --arm")
         from .run import reach
-        print("wrote", reach(args.controller, args.arm, args.plant, args.pairs, tuple(int(v) for v in args.shard.split("/")),
+        print("wrote", reach(args.arm, args.plant, args.pairs, tuple(int(v) for v in args.shard.split("/")),
                              args.threads, args.max_minutes))
     elif args.command == "status":
         shown = 0

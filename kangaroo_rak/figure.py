@@ -1,8 +1,11 @@
-"""Fig. 6: the RAK model on PAL's Kangaroo (a), and three energy-efficiency panels still to come (b-d).
+"""Fig. 6: the RAK model on two robots (a), and three energy-efficiency panels still to come (b-d).
 
-a: each arm's 30 reaches in MuJoCo, RAK model and DLS IK: final hand-to-goal distance of every reach (dots), median
-with capped interquartile whiskers, the success limit (5% of the arm's reach, dotted) and targets reached (numbers on
-top). A run not finished yet is drawn as "not run yet". Panels b-d are framed and labelled, to be filled later.
+a: the same RAK experiment on TIAGo's 7-DoF arm in Gazebo (the paper's run, read from
+``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``) and on both 4-DoF arms of PAL's Kangaroo in
+MuJoCo: final hand-to-goal distance of every reach (dots), median with capped interquartile whiskers, each robot's
+success limit (5% of its arm's reach, dotted) and targets reached (numbers on top). TIAGo's 7 joints are asked for the
+full pose, Kangaroo's 4 for the position. A run not finished yet is drawn as "not run yet". Panels b-d are framed and
+labelled, to be filled later.
 
 Writes ``kangaroo_rak/figures/fig6_kangaroo.{pdf,svg,png}`` and the panel data ``fig6a_reaches.csv``.
 """
@@ -10,6 +13,7 @@ Writes ``kangaroo_rak/figures/fig6_kangaroo.{pdf,svg,png}`` and the panel data `
 from __future__ import annotations
 
 import csv
+import json
 import os
 
 import matplotlib
@@ -18,12 +22,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from .run import ARMS, collect  # noqa: E402
+from .run import collect  # noqa: E402
 
 FIGURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
 WIDTH = 178 / 25.4
-COLOUR = {"rak": "#3A3F44", "dls": "#7A7A7A"}
-LABEL = {"rak": "RAK", "dls": "DLS IK"}
+TIAGO_RUN = os.path.join(os.path.dirname(FIGURES), "..", "results", "ring_attractor_kinematics", "reach_gazebo", "tiago7_seed1.json")
+#: (label, chain, colour) of each robot
+ROBOTS = [("TIAGo 7-DoF\n(Gazebo)", "tiago7", "#3A3F44"), ("Kangaroo left\n(MuJoCo)", "kangaroo_left4", "#B35806"),
+          ("Kangaroo right\n(MuJoCo)", "kangaroo_right4", "#B35806")]
 TOL_FRAC = 0.05
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 7, "axes.labelsize": 7, "axes.titlesize": 7.5, "xtick.labelsize": 6,
@@ -43,33 +49,35 @@ def main() -> None:
     fig = plt.figure(figsize=(WIDTH, 120 / 25.4))
     gs = fig.add_gridspec(2, 2, left=.09, right=.975, bottom=.09, top=.9, hspace=.6, wspace=.32)
     ax = fig.add_subplot(gs[0, 0])
-    rows_out, groups = [], [(c, arm) for arm in ARMS for c in ("rak", "dls")]
-    radius_mm = {arm: 1000.0 * workspace(get_chain("kangaroo_%s4" % arm)).radius for arm in ARMS}
-    for j, (controller, arm) in enumerate(groups):
-        rows = collect(controller, "mujoco", arm)
-        colour = COLOUR[controller]
-        tol = TOL_FRAC * radius_mm[arm]
+    rows_out = []
+    for j, (label, chain_name, colour) in enumerate(ROBOTS):
+        if chain_name == "tiago7":
+            with open(TIAGO_RUN, encoding="utf-8") as stream:
+                rows = json.load(stream)["rows"]
+        else:
+            rows = collect("mujoco", chain_name[len("kangaroo_"):-1])
+        radius_mm = 1000.0 * workspace(get_chain(chain_name)).radius
+        tol = TOL_FRAC * radius_mm
         ax.plot([j - .4, j + .4], [tol, tol], color="#59646A", lw=.8, ls=":", zorder=1)
         if rows is None:
             ax.text(j, 2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5.2, color="#59646A")
             continue
-        v = np.array([r["final_error_reach"] * radius_mm[arm] for r in rows])
+        v = np.array([r["final_error_reach"] * radius_mm for r in rows])
         jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
         ax.scatter(j + jitter, np.clip(v, 1.05, 950), s=5, color=colour, alpha=.5, linewidths=0, zorder=2)
         q25, q50, q75 = np.percentile(v, [25, 50, 75])
         ax.errorbar(j, q50, yerr=[[q50 - q25], [q75 - q50]], fmt="o", color="#222222", elinewidth=.9, capsize=3, capthick=.9,
                     markersize=3.6, markerfacecolor="white", markeredgewidth=1.0, zorder=4)
-        reached = sum(bool(r["reached"]) for r in rows)
-        ax.text(j, 1.02, "%d" % reached, ha="center", va="bottom", fontsize=5.8, color=colour, fontweight="bold",
-                transform=ax.get_xaxis_transform())
-        rows_out += [[controller, arm, r["index"], r["final_error_reach"] * radius_mm[arm], int(bool(r["reached"]))] for r in rows]
-    ax.set(yscale="log", ylim=(1, 1000), xlim=(-.6, len(groups) - .4), xticks=range(len(groups)),
+        ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows), ha="center", va="bottom", fontsize=5.8, color=colour,
+                fontweight="bold", transform=ax.get_xaxis_transform())
+        rows_out += [[chain_name, r["index"], r["final_error_reach"] * radius_mm, int(bool(r["reached"]))] for r in rows]
+    ax.set(yscale="log", ylim=(1, 1000), xlim=(-.6, len(ROBOTS) - .4), xticks=range(len(ROBOTS)),
            ylabel="Final position error (mm)")
-    ax.set_xticklabels(["%s\n%s arm" % (LABEL[c], arm) for c, arm in groups], fontsize=5.6)
-    for t, (c, _) in zip(ax.get_xticklabels(), groups):
-        t.set_color(COLOUR[c])
+    ax.set_xticklabels([label for label, _, _ in ROBOTS], fontsize=5.8)
+    for t, (_, _, colour) in zip(ax.get_xticklabels(), ROBOTS):
+        t.set_color(colour)
     ax.tick_params(axis="x", length=0)
-    panel(ax, "a", "PAL Kangaroo in MuJoCo (numbers: targets reached of 30)", x=-.2)
+    panel(ax, "a", "RAK model on two robots (numbers: targets reached of 30)", x=-.2)
     for letter, (r, c) in zip("bcd", ((0, 1), (1, 0), (1, 1))):
         ax = fig.add_subplot(gs[r, c])
         ax.set(xticks=[], yticks=[])
@@ -86,6 +94,6 @@ def main() -> None:
     plt.close(fig)
     with open(os.path.join(FIGURES, "fig6a_reaches.csv"), "w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["controller", "arm", "target_index", "final_position_error_mm", "reached"])
+        writer.writerow(["arm", "target_index", "final_position_error_mm", "reached"])
         writer.writerows(rows_out)
     print("Fig. 6 written to", FIGURES)
