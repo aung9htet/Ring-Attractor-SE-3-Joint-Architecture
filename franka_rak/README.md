@@ -48,4 +48,12 @@ franka_rak/docker/run.bash exec fr3 -- 'python3 -B -m franka_rak reach'   # --pa
 franka_rak/docker/run.bash down fr3
 ```
 
+The set-up picture of Fig. 6a, from a camera added to Gazebo (rendered through the desktop's GPU):
+
+```bash
+franka_rak/docker/run.bash up fr3 --gpu
+franka_rak/docker/run.bash exec fr3 -- 'python3 -B -m franka_rak capture'     # -> robot_comparison/setups/franka.png
+franka_rak/docker/run.bash down fr3
+```
+
 `--plant light` runs the kinematic plant with no simulator. Fig. 6 is drawn by `python -m robot_comparison figure`.

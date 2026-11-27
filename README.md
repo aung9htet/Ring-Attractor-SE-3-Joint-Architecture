@@ -487,5 +487,6 @@ The figure has three rows:
 - **b:** every robot's 30 reaches, as final position error with its success limit and targets reached (Kangaroo: left arm);
 - **c–e:** energy efficiency.
 
-Missing pictures, runs not finished and the energy panels are drawn as placeholders.
+Missing pictures, runs not finished and the energy panels are drawn as placeholders. The set-up pictures are in
+`robot_comparison/setups/`; how each was made, and the commands to make them again, are in `robot_comparison/README.md`.
 

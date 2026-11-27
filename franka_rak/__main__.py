@@ -2,6 +2,7 @@
 
     reach  [--plant gazebo|light] [--pairs 30] [--shard i/n] [--threads 8] [--max-minutes M]
     status [--plant gazebo|light] [--watch S]      one line per run: done / running / stopped / waiting
+    capture                                        the set-up picture of Fig. 6a (beside a Gazebo started with up NAME --gpu)
 
 ``--plant gazebo`` runs beside a Gazebo started with ``franka_rak/docker/run.bash up NAME``; ``light`` is the
 kinematic plant (no simulator). A reach run resumes where it stopped and shows a progress bar. Fig. 6:
@@ -56,7 +57,7 @@ def status_text(plant: str) -> str:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m " + __package__, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("reach", "status"))
+    parser.add_argument("command", choices=("reach", "status", "capture"))
     parser.add_argument("--plant", choices=("gazebo", "light"), default="gazebo")
     parser.add_argument("--pairs", type=int, default=30)
     parser.add_argument("--shard", default="0/1", help="i/n: every n-th pair from the i-th on")
@@ -64,6 +65,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--max-minutes", type=float, default=None)
     parser.add_argument("--watch", type=float, default=None, help="status: print again every this many seconds")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.command == "capture":
+        from .capture import main as capture
+        capture()
+        return 0
     if args.command == "reach":
         from .run import reach
         print("wrote", reach(args.plant, args.pairs, tuple(int(v) for v in args.shard.split("/")), args.threads, args.max_minutes))

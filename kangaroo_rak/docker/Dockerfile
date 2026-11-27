@@ -28,3 +28,9 @@ RUN echo 'source /opt/ros/humble/setup.bash' >> /etc/bash.bashrc
 ENV NVIDIA_DRIVER_CAPABILITIES=all
 
 COPY kangaroo_sim.launch.py /opt/kangaroo_sim.launch.py
+
+# MuJoCo's Python bindings and software OpenGL, only for the set-up picture of Fig. 6a (kangaroo_rak/capture.py renders
+# PAL's model off-screen; the simulation itself is PAL's mujoco_ros2_control, unchanged)
+RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6 python3-pip && rm -rf /var/lib/apt/lists/* \
+    && pip3 install --no-cache-dir mujoco==3.2.7
+ENV MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa

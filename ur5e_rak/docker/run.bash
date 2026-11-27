@@ -2,7 +2,8 @@
 # The UR5e in Gazebo 11 (ROS Noetic) beside this repo, in the ur5e_rak image (ur5e_rak/docker/Dockerfile):
 #
 #   ur5e_rak/docker/run.bash build                     build the image once (the model image plus the robot's packages)
-#   ur5e_rak/docker/run.bash up NAME                   start Gazebo with the robot, headless, in the background
+#   ur5e_rak/docker/run.bash up NAME [--gpu]           start Gazebo with the robot, headless, in the background (--gpu:
+#                                                    render through the desktop's GPU, which the set-up picture needs)
 #   ur5e_rak/docker/run.bash exec NAME -- COMMAND      run a command beside it (ROS, NEST and this repo set up)
 #   ur5e_rak/docker/run.bash down NAME                 stop it
 #   ur5e_rak/docker/run.bash run -- COMMAND            one-shot in the image, no simulation (tests)
@@ -21,7 +22,7 @@ source "$here/image.env"
 setup='source /opt/ros/noetic/setup.bash; source /usr/local/nest/bin/nest_vars.sh; export PYTHONPATH=/work:${PYTHONPATH:-}; cd /work'
 banner='^\s*$|-- N E S T --|Copyright \(C\) 2004|Version: HEAD|Built: |This program is provided|NO WARRANTY|Problems or suggestions|Visit https://www.nest|Type .nest.help'
 die() { echo "Error: $*" >&2; exit 1; }
-usage() { sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 build() { [[ -n $(docker images -q "$IMAGE") ]] || docker build --build-arg "MODEL_IMAGE=$MODEL_IMAGE" -t "$IMAGE" "$here"; }
 env_args=(--user "$(id -u):$(id -g)" -e HOME=/tmp -e USER=model -e LOGNAME=model -e PYTHONDONTWRITEBYTECODE=1 -e MPLBACKEND=Agg
           -e MPLCONFIGDIR=/tmp/mpl -e ROS_HOME=/tmp/ros -e "REACHING_PROGRESS=${REACHING_PROGRESS:-}")
@@ -43,9 +44,17 @@ run)
     ;;
 up)
     name=${1:-}; [[ -n $name ]] || die 'up needs a NAME'
+    gpu=(); [[ ${2:-} == --gpu ]] && {
+        [[ -n ${DISPLAY:-} ]] || die '--gpu needs a desktop session (DISPLAY)'
+        xauth_file=$(mktemp /tmp/robot-rak-xauth.XXXXXX)
+        xauth nlist "$DISPLAY" | sed 's/^..../ffff/' | xauth -f "$xauth_file" nmerge -
+        chmod 644 "$xauth_file"
+        gpu=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all -e "DISPLAY=$DISPLAY" -e XAUTHORITY=/tmp/.xauth
+             -v "$xauth_file:/tmp/.xauth:ro" -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
+    }
     build || die "building $IMAGE failed"
     [[ -z $(docker ps -aq -f "name=^${name}\$") ]] || die "a container named $name exists already: stop it with \"${robot}_rak/docker/run.bash down $name\""
-    docker run -d --init --name "$name" --shm-size 1g "${env_args[@]}" -v "$repo_dir:/work" --entrypoint bash "$IMAGE" \
+    docker run -d --init --name "$name" --shm-size 1g "${env_args[@]}" "${gpu[@]}" -v "$repo_dir:/work" --entrypoint bash "$IMAGE" \
         -c "source /opt/ros/noetic/setup.bash; exec $launch" >/dev/null
     started=$SECONDS
     until controller_running "$name"; do

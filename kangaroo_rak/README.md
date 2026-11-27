@@ -75,7 +75,12 @@ Options:
 ## Fig. 6
 
 Drawn for every robot by [robot_comparison/](../robot_comparison/README.md): `python -m robot_comparison figure`. Panel b
-shows Kangaroo's left arm.
+shows Kangaroo's left arm. The set-up picture of panel a is PAL's MuJoCo model, as the simulation loads it, with the left
+arm at the start of test pair 0, rendered off-screen by MuJoCo. No simulator or desktop is needed:
+
+```bash
+kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'     # -> robot_comparison/setups/kangaroo.png
+```
 
 ## Notes
 

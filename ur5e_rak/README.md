@@ -49,4 +49,12 @@ ur5e_rak/docker/run.bash exec ur5e -- 'python3 -B -m ur5e_rak reach'   # --pairs
 ur5e_rak/docker/run.bash down ur5e
 ```
 
+The set-up picture of Fig. 6a, from a camera added to Gazebo (rendered through the desktop's GPU):
+
+```bash
+ur5e_rak/docker/run.bash up ur5e --gpu
+ur5e_rak/docker/run.bash exec ur5e -- 'python3 -B -m ur5e_rak capture'     # -> robot_comparison/setups/ur5e.png
+ur5e_rak/docker/run.bash down ur5e
+```
+
 `--plant light` runs the kinematic plant with no simulator. Fig. 6 is drawn by `python -m robot_comparison figure`.
