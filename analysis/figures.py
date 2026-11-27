@@ -1025,40 +1025,26 @@ def make_ablation():
     for label, rr in (("intact", data[("intact", 1)]), ("whole network 10% silenced", loss)):
         sm = success_summary([r["reached"] for r in rr])
         diffrows.append(["closed_loop", label, 1, sm["reached"], sm["n"]])
-    # d - every controller in Gazebo, the same 30 targets, with each pair's pre-assigned joint stuck from the start:
-    #     intact; no correction (the intact reach's final angles with the stuck joint at its start angle: what an IK
-    #     solved once and played out would reach; geometry only); closed loop (the controller not told, adjusting on
-    #     its own)
+    # d - every controller in Gazebo, the same 30 targets: targets reached intact, and live with each pair's pre-assigned
+    #     joint stuck from the start (the controller not told; it runs and corrects itself as it always does)
     ax = fig.add_subplot(row2[0, 1])
     stuckrows = []
-    stuck_joint = disabled_joints(CHAIN, 30)
-    width = .27
+    width = .36
     for j, (key, _) in enumerate(CONTROLLERS):
         own_intact, own_stuck = stuck_gazebo(key)
         colour = CTRL_COLOUR[key]
         n_intact = sum(bool(r["reached"]) for r in own_intact)
-        if own_stuck is not None:
-            start = {int(r["index"]): np.asarray(r["q_onset"], float) for r in own_stuck}
-        else:
-            start = {int(r["index"]): np.asarray(r["q"][0], float) for r in own_intact}
-        planned = 0
-        for r in own_intact:
-            k = int(stuck_joint[int(r["index"])])
-            q = np.asarray(r["final_q"], float).copy()
-            q[k] = start[int(r["index"])][k]
-            planned += tolerance_scaled(*pose_error(q, r["goal_lpy"], r["goal_position"])) <= 1
-        bars = [(j - width, n_intact, dict(color="white", edgecolor=colour, hatch="////", lw=.8), "#59646A"),
-                (j, planned, dict(color=colour, alpha=.3, lw=0), "#59646A")]
+        bars = [(j - width / 2, n_intact, dict(color="white", edgecolor=colour, hatch="////", lw=.8), "#59646A")]
         n_stuck = None
         if own_stuck is not None:
             n_stuck = sum(bool(r["reached"]) for r in own_stuck)
-            bars.append((j + width, n_stuck, dict(color=colour, lw=0), colour))
+            bars.append((j + width / 2, n_stuck, dict(color=colour, lw=0), colour))
         else:
-            ax.text(j + width, 1.2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5, color="#59646A")
+            ax.text(j + width / 2, 1.2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5, color="#59646A")
         for x, n, style, tc in bars:
             ax.bar(x, n, width * .92, zorder=2, **style)
-            ax.text(x, n + .7, "%d" % n, ha="center", fontsize=5.0, color=tc, fontweight="bold" if tc == colour else "normal")
-        stuckrows.append([key, n_intact, int(planned), n_stuck])
+            ax.text(x, n + .7, "%d" % n, ha="center", fontsize=5.4, color=tc, fontweight="bold" if tc == colour else "normal")
+        stuckrows.append([key, n_intact, n_stuck])
     ax.set(xticks=range(len(CONTROLLERS)), xticklabels=[SHORT_CTRL[k].replace("predictive enc.", "pred. enc.").replace(" + ", " +\n")
                                                           for k, _ in CONTROLLERS],
            ylabel="Targets reached (of 30)", ylim=(0, 38), yticks=range(0, 31, 10), xlim=(-.55, len(CONTROLLERS) - .45))
@@ -1070,12 +1056,10 @@ def make_ablation():
     ax.spines["bottom"].set_color("#9AA0A4")
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(facecolor="white", edgecolor="#59646A", hatch="////", lw=.8, label="intact"),
-                       Patch(facecolor="#59646A", alpha=.3, lw=0, label="joint stuck, no correction"),
-                       Patch(facecolor="#59646A", lw=0, label="joint stuck, closed loop")],
-              frameon=False, fontsize=5.4, loc="upper center", ncol=3, bbox_to_anchor=(.5, 1.0), borderaxespad=.1, handlelength=1.4,
-              columnspacing=1.2)
-    csvout("fig5_stuck_all_controllers.csv", ["controller", "reached_intact", "reached_no_correction", "reached_stuck_closed_loop"],
-           stuckrows)
+                       Patch(facecolor="#59646A", lw=0, label="one joint stuck from the start")],
+              frameon=False, fontsize=5.6, loc="upper center", ncol=2, bbox_to_anchor=(.5, 1.0), borderaxespad=.1, handlelength=1.4,
+              columnspacing=1.4)
+    csvout("fig5_stuck_all_controllers.csv", ["controller", "reached_intact", "reached_stuck"], stuckrows)
     panel(ax, "d", "Every controller in Gazebo, one joint stuck from the start", x=-.09)
     save(fig, "fig5_ablation")
     csvout("fig5_intervention_check.csv", ["condition", "time_from_onset_s", "median_abs_requested_turn_rad_per_tick", "fraction_of_reaches_with_written_target"], checkrows)
