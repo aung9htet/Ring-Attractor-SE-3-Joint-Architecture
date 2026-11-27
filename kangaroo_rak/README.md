@@ -18,7 +18,7 @@ commit 39a3ad9). That work tested the arm numbers against PAL's URDF and measure
 | Here | SO-3 source (sha256 of the source file) |
 | --- | --- |
 | `chains.py` (arm numbers verbatim, as this repo's `Joint`/`Chain`) | `ring_so3/chains.py` (`4bbb8d33…11b4`) |
-| `link.py` (unchanged in behaviour; adds `physics_step_s`) | `ring_so3/kangaroo/link.py` (`5f5a739f…552f`) |
+| `link.py` (unchanged in behaviour; adds `physics_step_s`, drops the Gazebo-only base and camera calls) | `ring_so3/kangaroo/link.py` (`5f5a739f…552f`) |
 | `robot.py` (this repo's `GazeboRobot` loop over that link) | `KangarooRobot` in `ring_so3/robots.py` |
 | `docker/Dockerfile` | `docker/kangaroo/Dockerfile` (`6f5f20dc…b928`) |
 | `docker/kangaroo_sim.launch.py` (unchanged) | `docker/kangaroo/kangaroo_sim.launch.py` (`f0d020a1…3436`) |

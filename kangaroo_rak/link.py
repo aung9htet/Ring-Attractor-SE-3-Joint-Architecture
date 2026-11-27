@@ -168,15 +168,6 @@ class Ros2Link:
         with self._changed:
             return max(self._sim_time_s, Ros2Link._counted_s)
 
-    def base_pose(self) -> None:
-        return None
-
-    def put_base_back(self) -> bool:
-        return False                          # fixed feet: nothing moved
-
-    def frames(self) -> int:
-        return 0
-
     # -- acting --------------------------------------------------------------
     def send(self, positions: Sequence[float], time_s: float) -> None:
         """Targets for the four arm joints, to be reached ``time_s`` (sim time) after the controller receives them."""
