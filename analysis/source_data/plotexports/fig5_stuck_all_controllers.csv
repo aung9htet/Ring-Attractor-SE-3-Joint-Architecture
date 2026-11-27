@@ -1,7 +1,7 @@
 controller,reached_intact,reached_no_correction,reached_stuck_closed_loop
-rak,28,5,
-rak_pe,27,6,
-dls_ik,30,6,
-ccd_ik,30,7,
-mpc_nn_dynamics,29,8,
-pets,30,9,
+rak,28,6,14
+rak_pe,27,6,14
+dls_ik,30,7,12
+ccd_ik,30,7,12
+mpc_nn_dynamics,29,9,20
+pets,30,8,22
