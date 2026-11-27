@@ -8,7 +8,8 @@ import math
 import sys
 
 #: TIAGo's view chosen from the candidates (rad): azimuth from its forward direction (positive: its left), elevation
-TIAGO_VIEW = (math.radians(45), 0.25, 1.15)     # front-left: the robot's front, its arm beside the torso
+TIAGO_VIEW = (math.radians(60), math.radians(12), 1.15)   # as Kangaroo's picture, from the front: torso_lift_link's x points
+#                                                          # to TIAGo's right side, so its front is at 90 deg; 30 deg from it toward the arm
 
 if __name__ == "__main__":
     args = sys.argv[1:]

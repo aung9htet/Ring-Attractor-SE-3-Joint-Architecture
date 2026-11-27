@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 #: the view chosen from the candidates (rad): azimuth from the robot's forward direction (positive: its left), elevation
-AZIMUTH, ELEVATION, MARGIN = math.radians(-70), 0.25, 1.2    # the links across the picture, all six joints visible
+AZIMUTH, ELEVATION, MARGIN = math.radians(30), math.radians(12), 1.2   # as Kangaroo's picture: 30 deg to its left, 12 deg above
 
 
 def main(candidates: bool = False) -> None:

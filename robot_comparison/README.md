@@ -30,10 +30,10 @@ not results.
 
 | Picture | View | Command |
 | --- | --- | --- |
-| `setups/tiago.png` | front-left, 45° | `docker/run.bash gazebo up tiago --gpu`; `docker/run.bash gazebo exec tiago -- 'python3 -B -m robot_comparison capture-tiago'`; `down tiago` |
-| `setups/kangaroo.png` | front | `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'` |
-| `setups/franka.png` | front-left, 45° | `franka_rak/docker/run.bash up fr3 --gpu`; `... exec fr3 -- 'python3 -B -m franka_rak capture'`; `down fr3` |
-| `setups/ur5e.png` | right, 70° (links across the picture) | the same with `ur5e_rak` |
+| `setups/tiago.png` | front, 30° toward the arm (60° from its torso frame's x axis, which points to its right side) | `docker/run.bash gazebo up tiago --gpu`; `docker/run.bash gazebo exec tiago -- 'python3 -B -m robot_comparison capture-tiago'`; `down tiago` |
+| `setups/kangaroo.png` | front, 30° to its left, 12° above | `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'` |
+| `setups/franka.png` | front, 30° to its left, 12° above (as Kangaroo) | `franka_rak/docker/run.bash up fr3 --gpu`; `... exec fr3 -- 'python3 -B -m franka_rak capture'`; `down fr3` |
+| `setups/ur5e.png` | front, 30° to its left, 12° above (as Kangaroo) | the same with `ur5e_rak` |
 
 The panel data is `figures/fig6b_reaches.csv`. The runs themselves are described in the main README's section
 "Other robots (Fig. 6)".
