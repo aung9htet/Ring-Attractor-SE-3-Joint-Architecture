@@ -2,7 +2,7 @@
 
     reach  [--plant gazebo|light] [--pairs 30] [--shard i/n] [--threads 8] [--max-minutes M]
     status [--plant gazebo|light] [--watch S]      one line per run: done / running / stopped / waiting
-    capture [--candidates]                         the set-up picture of Fig. 6a (beside a Gazebo started with up NAME --gpu)
+    capture                                        the set-up picture of Fig. 6a (beside a Gazebo started with up NAME --gpu)
 
 ``--plant gazebo`` runs beside a Gazebo started with ``ur5e_rak/docker/run.bash up NAME``; ``light`` is the
 kinematic plant (no simulator). A reach run resumes where it stopped and shows a progress bar. Fig. 6:
@@ -64,11 +64,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--threads", type=int, default=8, help="NEST threads (8, as the TIAGo runs)")
     parser.add_argument("--max-minutes", type=float, default=None)
     parser.add_argument("--watch", type=float, default=None, help="status: print again every this many seconds")
-    parser.add_argument("--candidates", action="store_true", help="capture: a picture every 45 deg around the robot, to choose from")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.command == "capture":
         from .capture import main as capture
-        capture(args.candidates)
+        capture()
         return 0
     if args.command == "reach":
         from .run import reach

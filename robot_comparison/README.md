@@ -24,8 +24,7 @@ not results.
 
 - **TIAGo, Franka Research 3, UR5e:** a camera like the TIAGo world's is added to the running Gazebo
   (`robot_comparison/capture.py`). It is aimed at the middle of the robot and placed so the whole robot fits. The angle
-  is measured from the robot's own forward direction; each was chosen from 8 candidates around the robot
-  (`--candidates`).
+  is measured from the robot's own forward direction, and every robot is seen as Kangaroo is.
 - **Kangaroo:** PAL's MuJoCo model, as the simulation loads it, rendered off-screen by MuJoCo (`kangaroo_rak/capture.py`).
 
 | Picture | View | Command |

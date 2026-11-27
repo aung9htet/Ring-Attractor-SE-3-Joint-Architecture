@@ -4,8 +4,7 @@ The arm is moved to the start of its test pair 0, in lock step. A camera like th
 field of view, ``libgazebo_ros_camera``) is added, aimed at the middle of the robot: its arm in that pose, and its base
 down to the floor. It stands at ``azimuth`` (rad, measured from the robot's own forward direction, its base link's x
 axis in the world; positive to the robot's left) and ``elevation`` (rad above the horizontal), as far away as fits the
-robot with ``margin``. One frame is saved to ``robot_comparison/setups/<name>.png``. With ``candidates``, a frame per
-azimuth goes to ``robot_comparison/setups/candidates/`` instead, to choose the view from. Needs a Gazebo that renders
+robot with ``margin``. One frame is saved to ``robot_comparison/setups/<name>.png``. Needs a Gazebo that renders
 cameras (started with ``--gpu``). Pictures, not results.
 """
 
@@ -13,8 +12,7 @@ from __future__ import annotations
 
 import math
 import os
-import time
-from typing import Any, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -52,11 +50,10 @@ def frame(image_message: Any) -> np.ndarray:
 
 
 def gazebo_picture(name: str, chain: Any, link: Any, robot: Any, base_link: str, azimuth: float = -0.6, elevation: float = 0.25,
-                   margin: float = 1.2, candidates: Optional[Sequence[float]] = None) -> None:
+                   margin: float = 1.2) -> None:
     import cv2
     import rospy
-    from gazebo_msgs.msg import ModelState
-    from gazebo_msgs.srv import GetLinkState, SetModelState, SpawnModel
+    from gazebo_msgs.srv import GetLinkState, SpawnModel
     from geometry_msgs.msg import Point, Pose, Quaternion
     from sensor_msgs.msg import Image
 
@@ -88,16 +85,11 @@ def gazebo_picture(name: str, chain: Any, link: Any, robot: Any, base_link: str,
                                                                   robot_namespace="", initial_pose=pose(azimuth), reference_frame="world")
     finally:
         (link.close if hasattr(link, "close") else link._unpause)()   # physics runs: the camera renders
-    move = rospy.ServiceProxy("/gazebo/set_model_state", SetModelState)
-    views = [(a, os.path.join(HERE, "setups", "candidates", "%s_az%+04d.png" % (name, round(math.degrees(a)))))
-             for a in candidates] if candidates else [(azimuth, os.path.join(HERE, "setups", name + ".png"))]
-    os.makedirs(os.path.dirname(views[0][1]), exist_ok=True)
-    for a, out in views:
-        move(ModelState(model_name="setup_camera", pose=pose(a), reference_frame="world"))
-        time.sleep(0.5)
-        for _ in range(100):           # frames from before the move, or before the scene is drawn, are skipped
-            image = frame(rospy.wait_for_message("/setup_camera/image_raw", Image, timeout=60))
-            if image.std() > 5.0 and _ >= 3:
-                break
-        cv2.imwrite(out, image)
-        print("picture written to", out, flush=True)
+    for count in range(100):              # frames from before the scene is drawn (one flat colour) are skipped
+        image = frame(rospy.wait_for_message("/setup_camera/image_raw", Image, timeout=60))
+        if image.std() > 5.0 and count >= 3:
+            break
+    out = os.path.join(HERE, "setups", name + ".png")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    cv2.imwrite(out, image)
+    print("picture written to", out, flush=True)
