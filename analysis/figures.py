@@ -1046,8 +1046,8 @@ def make_ablation():
             jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
             ax.scatter(j + jitter, np.clip(v, ylim[0] * 1.05, ylim[1] / 1.05), s=4, color=colour, alpha=.45, linewidths=0, zorder=2)
             q25, q50, q75 = np.percentile(v, [25, 50, 75])
-            ax.plot([j, j], [q25, q75], color="#222222", lw=1.2, zorder=3)
-            ax.plot([j - .28, j + .28], [q50, q50], color="#222222", lw=1.6, zorder=3)
+            ax.errorbar(j, q50, yerr=[[q50 - q25], [q75 - q50]], fmt="o", color="#222222", ecolor="#222222", elinewidth=.9,
+                        capsize=3, capthick=.9, markersize=3.6, markerfacecolor="white", markeredgewidth=1.0, zorder=4)
             if col == 0:
                 ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows_), ha="center", va="bottom", fontsize=5.6,
                         color=colour, fontweight="bold", transform=ax.get_xaxis_transform())
