@@ -19,14 +19,21 @@ rows:
 
 ## The set-up pictures (a)
 
-Each is one frame of the robot at the start of its test pair 0, rendered by its own simulator. They are pictures, not results.
+Each picture is one frame of the robot at the start of its test pair 0, seen from its front side. They are pictures,
+not results.
 
-| Picture | How it was made |
-| --- | --- |
-| `setups/tiago.png` | The paper's Gazebo picture (the TIAGo world's camera, `gazebo/ring_ik.world`; the paper's `scripts/capture_gazebo.py`) |
-| `setups/kangaroo.png` | `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'`: PAL's MuJoCo model, as the simulation loads it, rendered off-screen by MuJoCo |
-| `setups/franka.png` | `franka_rak/docker/run.bash up fr3 --gpu`, then `exec fr3 -- 'python3 -B -m franka_rak capture'`, then `down fr3`: a camera like the TIAGo world's, in Gazebo |
-| `setups/ur5e.png` | the same with `ur5e_rak` |
+- **TIAGo, Franka Research 3, UR5e:** a camera like the TIAGo world's is added to the running Gazebo
+  (`robot_comparison/capture.py`). It is aimed at the middle of the robot and placed so the whole robot fits. The angle
+  is measured from the robot's own forward direction; each was chosen from 8 candidates around the robot
+  (`--candidates`).
+- **Kangaroo:** PAL's MuJoCo model, as the simulation loads it, rendered off-screen by MuJoCo (`kangaroo_rak/capture.py`).
+
+| Picture | View | Command |
+| --- | --- | --- |
+| `setups/tiago.png` | front-left, 45° | `docker/run.bash gazebo up tiago --gpu`; `docker/run.bash gazebo exec tiago -- 'python3 -B -m robot_comparison capture-tiago'`; `down tiago` |
+| `setups/kangaroo.png` | front | `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'` |
+| `setups/franka.png` | front-left, 45° | `franka_rak/docker/run.bash up fr3 --gpu`; `... exec fr3 -- 'python3 -B -m franka_rak capture'`; `down fr3` |
+| `setups/ur5e.png` | right, 70° (links across the picture) | the same with `ur5e_rak` |
 
 The panel data is `figures/fig6b_reaches.csv`. The runs themselves are described in the main README's section
 "Other robots (Fig. 6)".
