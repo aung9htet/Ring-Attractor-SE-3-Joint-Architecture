@@ -2,10 +2,10 @@
 
     reach  --arm left|right [--plant mujoco|light] [--pairs 30] [--shard i/n] [--threads 8] [--max-minutes M]
     status [--plant mujoco|light] [--watch S]      one line per run: done / running / stopped / waiting
-    figure                                         Fig. 6 -> kangaroo_rak/figures/
 
 ``--plant mujoco`` runs beside a Kangaroo started with ``kangaroo_rak/docker/run.bash up NAME``; ``light`` is the
-kinematic plant (no simulator). Every reach run resumes where it stopped and shows a progress bar.
+kinematic plant (no simulator). Every reach run resumes where it stopped and shows a progress bar. Fig. 6:
+``python -m robot_comparison figure``.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def status_text(plant: str) -> str:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m kangaroo_rak", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("reach", "status", "figure"))
+    parser.add_argument("command", choices=("reach", "status"))
     parser.add_argument("--arm", choices=("left", "right"))
     parser.add_argument("--plant", choices=("mujoco", "light"), default="mujoco")
     parser.add_argument("--pairs", type=int, default=30)
@@ -88,9 +88,6 @@ def main(argv: Optional[List[str]] = None) -> int:
                 time.sleep(args.watch)
             except KeyboardInterrupt:
                 break
-    else:
-        from .figure import main as figure
-        figure()
     return 0
 
 

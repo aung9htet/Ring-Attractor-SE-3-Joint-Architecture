@@ -42,12 +42,12 @@ benchmark of its own.
 8. [The learned baselines: protocol and settings](#the-learned-baselines-protocol-and-settings)
 9. [What each controller reads, is given and learns](#what-each-controller-reads-is-given-and-learns)
 10. [Gazebo](#gazebo)
-11. [Kangaroo (Fig. 6)](#kangaroo-fig-6) (the RAK model on PAL's Kangaroo in MuJoCo; details in `kangaroo_rak/README.md`)
-12. [Result files](#result-files)
-13. [Watching runs](#watching-runs)
-14. [The simulator](#the-simulator)
-15. [Code conventions](#code-conventions)
-16. [Licences and references](#licences-and-references)
+11. [Result files](#result-files)
+12. [Watching runs](#watching-runs)
+13. [The simulator](#the-simulator)
+14. [Code conventions](#code-conventions)
+15. [Licences and references](#licences-and-references)
+16. [Other robots (Fig. 6)](#other-robots-fig-6) (the same RAK experiment on PAL Kangaroo, Franka Research 3 and UR5e)
 
 ## Layout
 
@@ -363,25 +363,6 @@ then NN dynamics + MPC and PETS (`reach --plant gazebo --stuck`, with their stor
 `SHARDS` Gazebos (default 3), and redraws Fig. 5. Every step resumes where it stopped. Any one of them can be run on its
 own beside a Gazebo, e.g. `docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m dls_ik reach --plant gazebo --stuck'`.
 
-## Kangaroo (Fig. 6)
-
-`kangaroo_rak/` runs the same RAK experiment as the TIAGo Gazebo reaches on a second robot, both 4-joint arms of PAL's
-Kangaroo in MuJoCo, and compares the robots.
-MuJoCo runs through ROS 2 Humble in lock step with the 50 ms tick, on each arm's 30 test pairs, and the folder draws
-Fig. 6. Everything else in this repository is used unchanged. Importing `kangaroo_rak` registers the two arms
-(`kangaroo_left4`, `kangaroo_right4`). The folder has its own image (ROS 2 Humble, MuJoCo, PAL's
-kangaroo-simulation, NEST at the model image's commit), ported from the SO-3 repo's Kangaroo migration.
-
-```bash
-kangaroo_rak/docker/run.bash build                                   # once, ~15 min
-nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &                   # every run, then Fig. 6 (needs a desktop session)
-python3 -m kangaroo_rak status --watch 60                            # one line per run: done / running / stopped / waiting
-kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak figure'   # Fig. 6 again -> kangaroo_rak/figures/
-```
-
-Runs, single commands, tests and the figure's panels are in [kangaroo_rak/README.md](kangaroo_rak/README.md). Fig. 6b–d
-(energy efficiency) are placeholders for now.
-
 ## Result files
 
 ```
@@ -453,3 +434,58 @@ docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m ring_attractor_kinemati
 * Kenwright, B. Inverse kinematics: cyclic coordinate descent (CCD). *Journal of Graphics Tools* 16, 177–217 (2012).
 
 The learned baselines are reimplemented here in PyTorch from these papers; their original code is not used.
+
+## Other robots (Fig. 6)
+
+Fig. 6 compares robots. Each runs the same RAK experiment as the TIAGo reaches in Gazebo
+(`results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`):
+- the plain RAK model, kernel seed 1, κ = 1, 8 NEST threads;
+- the arm's 30 test pairs, the same placement, tick, settle rule and 25 s limit.
+
+Only the robot changes. Each robot has a self-contained folder: its arm from the official URDF, its own Docker image, a
+runner with a progress bar, tests and a README. Importing the folder registers the arm; nothing else in this
+repository changes.
+
+| Robot | Folder | Joints, task | Simulator | Image |
+| --- | --- | --- | --- | --- |
+| PAL Kangaroo (left and right arm) | [kangaroo_rak/](kangaroo_rak/README.md) | 4, position | MuJoCo, ROS 2 Humble | own (NEST compiled, ~15 min) |
+| Franka Research 3 | [franka_rak/](franka_rak/README.md) | 7, pose | Gazebo 11, ROS Noetic | model image + `franka_ros` |
+| Universal Robots UR5e | [ur5e_rak/](ur5e_rak/README.md) | 6, pose | Gazebo 11, ROS Noetic | model image + `universal_robot` |
+
+Each robot, in the background (Kangaroo needs a desktop session, because MuJoCo opens a window):
+
+```bash
+nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &      # Kangaroo, both arms side by side (~1-2 h)
+nohup franka_rak/run_all.bash > /dev/null 2>&1 &        # Franka Research 3 (~2-3 h; SHARDS=2 to split it over two Gazebos)
+nohup ur5e_rak/run_all.bash > /dev/null 2>&1 &          # UR5e (~2-3 h; SHARDS as above)
+python3 -m kangaroo_rak status --watch 60               # each: done / running / stopped / waiting, reached, time left
+python3 -m franka_rak status --watch 60
+python3 -m ur5e_rak status --watch 60
+```
+
+Every run resumes where it stopped and shows a progress bar (`tail -f <robot>_rak/logs/*.log` gives one line per
+reach). Each script builds its image the first time, starts its simulator, runs, stops the simulator and redraws
+Fig. 6. One robot by hand, e.g. Franka:
+
+```bash
+franka_rak/docker/run.bash up fr3
+franka_rak/docker/run.bash exec fr3 -- 'python3 -B -m franka_rak reach'
+franka_rak/docker/run.bash down fr3
+```
+
+Tests per robot: `<robot>_rak/docker/run.bash run -- 'python3 -B -m unittest discover -s <robot>_rak/tests -t .'`.
+They check the arm against the robot's URDF in its image, and run a reach on the kinematic plant.
+
+**Fig. 6** ([robot_comparison/](robot_comparison/README.md)):
+
+```bash
+docker/run.bash nest -- 'python3 -B -m robot_comparison figure'          # -> robot_comparison/figures/fig6_robots.*
+```
+
+The figure has three rows:
+- **a:** each robot's set-up, a picture from `robot_comparison/setups/<robot>.png`;
+- **b:** every robot's 30 reaches, as final position error with its success limit and targets reached (Kangaroo: left arm);
+- **c–e:** energy efficiency.
+
+Missing pictures, runs not finished and the energy panels are drawn as placeholders.
+

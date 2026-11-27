@@ -53,5 +53,5 @@ for arm in left right; do
 done
 wait
 say "figure"
-"$run" run -- 'python3 -B -m kangaroo_rak figure'
+"$run" run -- 'python3 -B -m robot_comparison figure'
 say "all done"

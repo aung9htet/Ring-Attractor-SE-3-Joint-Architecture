@@ -33,13 +33,11 @@ The ported arms give the same frames as SO-3's code, with a largest difference o
 kangaroo_rak/
   chains.py, __init__.py   the two arms; importing kangaroo_rak registers them (kangaroo_left4, kangaroo_right4)
   link.py, robot.py        ROS 2 lock-step link to MuJoCo; the arm as the closed loop's robot
-  run.py, __main__.py      python -m kangaroo_rak reach | status | figure
-  figure.py                Fig. 6
+  run.py, __main__.py      python -m kangaroo_rak reach | status
   run_all.bash             every run, then the figure, in one command
   docker/                  the Kangaroo image (ROS 2 Humble, MuJoCo, PAL kangaroo-simulation, NEST 41892a5, Python 3.10)
   tests/                   unittest
   results/<plant>_<arm>.json    one file per run, written after every reach (created by the runs)
-  figures/                 fig6_kangaroo.{pdf,svg,png}, fig6a_reaches.csv (created by "figure")
   logs/                    run_all.bash's logs (not committed)
 ```
 
@@ -76,12 +74,8 @@ Options:
 
 ## Fig. 6
 
-```bash
-kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak figure'
-```
-
-- **a:** the RAK model on two robots: TIAGo 7-DoF in Gazebo (the paper's run, read from `results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`) and Kangaroo's left and right arms in MuJoCo. Final hand-to-goal distance per reach (dots), median with interquartile whiskers, each robot's success limit (5% of its reach, dotted), and targets reached (numbers on top). TIAGo is asked for the full pose (7 joints), Kangaroo for the position (4 joints). Runs not finished are drawn as "not run yet".
-- **b–d:** energy efficiency, placeholders to be filled later.
+Drawn for every robot by [robot_comparison/](../robot_comparison/README.md): `python -m robot_comparison figure`. Panel b
+shows Kangaroo's left arm.
 
 ## Notes
 

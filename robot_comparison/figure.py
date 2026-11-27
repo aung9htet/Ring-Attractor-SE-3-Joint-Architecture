@@ -1,0 +1,162 @@
+"""Fig. 6: the same RAK experiment on four robots.
+
+Rows:
+
+* **a** (top): each robot's set-up, one picture per robot from ``robot_comparison/setups/<robot>.png`` (a framed
+  placeholder until the picture is there);
+* **b**: the reaches. For every robot, the final hand-to-goal distance of each of its 30 reaches (dots), median with
+  capped interquartile whiskers, its success limit (5% of its arm's reach, dotted) and targets reached (numbers on
+  top). TIAGo is the paper's run (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``); the others
+  come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
+  Arms with six joints or more are asked for the full pose, Kangaroo's four for the position;
+* **c, d, e**: energy efficiency, placeholders to be filled later.
+
+Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data ``fig6b_reaches.csv``.
+"""
+
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import os
+import re
+from typing import Any, Dict, List, Optional
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+FIGURES = os.path.join(HERE, "figures")
+SETUPS = os.path.join(HERE, "setups")
+WIDTH = 178 / 25.4
+TOL_FRAC = 0.05
+#: key, label, chain, the run's files (glob, relative to the repo; shards put together), colour
+ROBOTS = [
+    ("tiago", "TIAGo\n7-DoF, Gazebo", "tiago7", "results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json", "#3A3F44"),
+    ("kangaroo", "Kangaroo (left arm)\n4-DoF, MuJoCo", "kangaroo_left4", "kangaroo_rak/results/mujoco_left*.json", "#B35806"),
+    ("franka", "Franka Research 3\n7-DoF, Gazebo", "fr3", "franka_rak/results/gazebo*.json", "#2166AC"),
+    ("ur5e", "UR5e\n6-DoF, Gazebo", "ur5e", "ur5e_rak/results/gazebo*.json", "#1B7837"),
+]
+plt.rcParams.update({
+    "font.family": "DejaVu Sans", "font.size": 7, "axes.labelsize": 7, "axes.titlesize": 7.5, "xtick.labelsize": 6,
+    "ytick.labelsize": 6, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": .6, "pdf.fonttype": 42,
+    "svg.fonttype": "none", "svg.hashsalt": "robot-comparison",
+})
+
+
+def run_rows(pattern: str) -> Optional[List[Dict[str, Any]]]:
+    """Every reach of one run (its shards put together); None unless all 30 targets are there."""
+
+    rows: List[Dict[str, Any]] = []
+    for path in sorted(glob.glob(os.path.join(REPO, pattern))):
+        if os.path.basename(path) == "summary.json" or not re.search(r"(_shard\d+of\d+)?\.json$", path):
+            continue
+        with open(path, encoding="utf-8") as stream:
+            rows += json.load(stream)["rows"]
+    rows.sort(key=lambda r: r["index"])
+    return rows if [r["index"] for r in rows] == list(range(30)) else None
+
+
+def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
+    """The arm's reach (mm): from the robot's own folder (each registers its arm), else from the run file."""
+
+    try:
+        if chain_name.startswith("kangaroo"):
+            import kangaroo_rak  # noqa: F401
+        elif chain_name == "fr3":
+            import franka_rak  # noqa: F401
+        elif chain_name == "ur5e":
+            import ur5e_rak  # noqa: F401
+        from reaching_benchmark.geometry.chains import get_chain, workspace
+        return 1000.0 * workspace(get_chain(chain_name)).radius
+    except Exception:  # noqa: BLE001  (a robot folder not there yet)
+        return None
+
+
+def panel(ax, letter, title, x=-.15, y=1.11, pad=6):
+    ax.text(x, y, letter, transform=ax.transAxes, fontweight="bold", fontsize=9, va="bottom")
+    ax.set_title(title, loc="left", pad=pad)
+
+
+def placeholder(ax, text):
+    ax.set(xticks=[], yticks=[])
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color("#C8CDD0")
+    ax.text(.5, .5, text, transform=ax.transAxes, ha="center", va="center", fontsize=6.5, color="#8A9296")
+
+
+def main() -> None:
+    os.makedirs(FIGURES, exist_ok=True)
+    fig = plt.figure(figsize=(WIDTH, 150 / 25.4))
+    rows_gs = fig.add_gridspec(3, 1, left=.08, right=.98, bottom=.07, top=.94, hspace=.55, height_ratios=[1, 1.15, 1])
+
+    # a - the set-ups
+    top = rows_gs[0].subgridspec(1, len(ROBOTS), wspace=.08)
+    for j, (key, label, _, _, colour) in enumerate(ROBOTS):
+        ax = fig.add_subplot(top[0, j])
+        picture = os.path.join(SETUPS, key + ".png")
+        if os.path.exists(picture):
+            ax.imshow(plt.imread(picture))
+            ax.set(xticks=[], yticks=[])
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+        else:
+            placeholder(ax, "robot set-up\n(picture to come)")
+        ax.set_xlabel(label, fontsize=6, color=colour, linespacing=1.1)
+        if j == 0:
+            panel(ax, "a", "Robot set-ups", x=-.12, y=1.04)
+
+    # b - the reaches; c - energy
+    middle = rows_gs[1].subgridspec(1, 2, wspace=.3, width_ratios=[2, 1])
+    ax = fig.add_subplot(middle[0, 0])
+    out = []
+    for j, (key, label, chain_name, pattern, colour) in enumerate(ROBOTS):
+        rows = run_rows(pattern)
+        radius = reach_radius_mm(chain_name, pattern)
+        if radius is not None:
+            ax.plot([j - .4, j + .4], [TOL_FRAC * radius] * 2, color="#59646A", lw=.8, ls=":", zorder=1)
+        if rows is None or radius is None:
+            ax.text(j, 2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5.2, color="#59646A")
+            continue
+        v = np.array([r["final_error_reach"] * radius for r in rows])
+        jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
+        ax.scatter(j + jitter, np.clip(v, 1.05, 950), s=5, color=colour, alpha=.5, linewidths=0, zorder=2)
+        q25, q50, q75 = np.percentile(v, [25, 50, 75])
+        ax.errorbar(j, q50, yerr=[[q50 - q25], [q75 - q50]], fmt="o", color="#222222", elinewidth=.9, capsize=3, capthick=.9,
+                    markersize=3.6, markerfacecolor="white", markeredgewidth=1.0, zorder=4)
+        ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows), ha="center", va="bottom", fontsize=5.8, color=colour,
+                fontweight="bold", transform=ax.get_xaxis_transform())
+        out += [[key, r["index"], r["final_error_reach"] * radius, int(bool(r["reached"]))] for r in rows]
+    ax.set(yscale="log", ylim=(1, 1000), xlim=(-.6, len(ROBOTS) - .4), xticks=range(len(ROBOTS)),
+           ylabel="Final position error (mm)")
+    ax.set_xticklabels([label.split("\n")[0] for _, label, _, _, _ in ROBOTS], fontsize=5.8)
+    for t, robot in zip(ax.get_xticklabels(), ROBOTS):
+        t.set_color(robot[4])
+    ax.tick_params(axis="x", length=0)
+    panel(ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.12, y=1.14, pad=13)
+    ax = fig.add_subplot(middle[0, 1])
+    placeholder(ax, "Energy efficiency\n(to come)")
+    panel(ax, "c", "Energy efficiency", x=-.08)
+
+    # d, e - energy
+    bottom = rows_gs[2].subgridspec(1, 2, wspace=.3)
+    for letter, col in (("d", 0), ("e", 1)):
+        ax = fig.add_subplot(bottom[0, col])
+        placeholder(ax, "Energy efficiency\n(to come)")
+        panel(ax, letter, "Energy efficiency", x=-.06)
+
+    for ext in ("pdf", "svg", "png"):
+        fig.savefig(os.path.join(FIGURES, "fig6_robots." + ext), dpi=300, facecolor="white",
+                    metadata={"pdf": {"CreationDate": None}, "svg": {"Date": None}}.get(ext, {}))
+    plt.close(fig)
+    with open(os.path.join(FIGURES, "fig6b_reaches.csv"), "w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["robot", "target_index", "final_position_error_mm", "reached"])
+        writer.writerows(out)
+    print("Fig. 6 written to", FIGURES)
