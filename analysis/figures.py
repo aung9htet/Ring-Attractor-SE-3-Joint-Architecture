@@ -1026,42 +1026,48 @@ def make_ablation():
     for label, rr in (("intact", data[("intact", 1)]), ("whole network 10% silenced", loss)):
         sm = success_summary([r["reached"] for r in rr])
         diffrows.append(["closed_loop", label, 1, sm["reached"], sm["n"]])
-    # d - every controller in Gazebo, the same 30 targets: targets reached intact, and live with each pair's pre-assigned
-    #     joint stuck from the start (the controller not told; it runs and corrects itself as it always does)
-    ax = fig.add_subplot(row2[0, 1])
+    # d - every controller in Gazebo, live, with each pair's pre-assigned joint stuck from the start (the controller not
+    #     told; it corrects itself as it runs): final orientation and position error of each of the 30 reaches (dots),
+    #     median and interquartile range (bar), success limit (dotted), targets reached above
+    sub = row2[0, 1].subgridspec(1, 2, wspace=.32)
     stuckrows = []
-    width = .36
-    for j, (key, _) in enumerate(CONTROLLERS):
-        own_intact, own_stuck = stuck_gazebo(key)
-        colour = CTRL_COLOUR[key]
-        n_intact = sum(bool(r["reached"]) for r in own_intact)
-        bars = [(j - width / 2, n_intact, dict(color="white", edgecolor=colour, hatch="////", lw=.8), "#59646A")]
-        n_stuck = None
-        if own_stuck is not None:
-            n_stuck = sum(bool(r["reached"]) for r in own_stuck)
-            bars.append((j + width / 2, n_stuck, dict(color=colour, lw=0), colour))
-        else:
-            ax.text(j + width / 2, 1.2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5, color="#59646A")
-        for x, n, style, tc in bars:
-            ax.bar(x, n, width * .92, zorder=2, **style)
-            ax.text(x, n + .7, "%d" % n, ha="center", fontsize=5.4, color=tc, fontweight="bold" if tc == colour else "normal")
-        stuckrows.append([key, n_intact, n_stuck])
-    ax.set(xticks=range(len(CONTROLLERS)), xticklabels=[SHORT_CTRL[k].replace("predictive enc.", "pred. enc.").replace(" + ", " +\n")
-                                                          for k, _ in CONTROLLERS],
-           ylabel="Targets reached (of 30)", ylim=(0, 38), yticks=range(0, 31, 10), xlim=(-.55, len(CONTROLLERS) - .45))
-    for t, (k, _) in zip(ax.get_xticklabels(), CONTROLLERS):
-        t.set_color(CTRL_COLOUR[k])
-    ax.tick_params(axis="x", labelsize=5.6, length=0)
-    ax.yaxis.grid(True, color="#E3E6E8", lw=.6, zorder=0)
-    ax.set_axisbelow(True)
-    ax.spines["bottom"].set_color("#9AA0A4")
-    from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(facecolor="white", edgecolor="#59646A", hatch="////", lw=.8, label="intact"),
-                       Patch(facecolor="#59646A", lw=0, label="one joint stuck from the start")],
-              frameon=False, fontsize=5.6, loc="upper center", ncol=2, bbox_to_anchor=(.5, 1.0), borderaxespad=.1, handlelength=1.4,
-              columnspacing=1.4)
-    csvout("fig5_stuck_all_controllers.csv", ["controller", "reached_intact", "reached_stuck"], stuckrows)
-    panel(ax, "d", "Every controller in Gazebo, one joint stuck from the start", x=-.09)
+    runs = {key: stuck_gazebo(key)[1] for key, _ in CONTROLLERS}
+    for col, (field, scale, tol, ylabel, ylim) in enumerate((
+            ("final_error_deg", 1.0, TOL_DEG, "Final orientation error (°)", (.1, 100)),
+            ("final_error_reach", RADIUS_MM, TOL_MM, "Final position error (mm)", (1, 1000)))):
+        ax = fig.add_subplot(sub[0, col])
+        for j, (key, _) in enumerate(CONTROLLERS):
+            rows_ = runs[key]
+            colour = CTRL_COLOUR[key]
+            if rows_ is None:
+                ax.text(j, ylim[0] * 1.5, "not run", ha="center", va="bottom", rotation=90, fontsize=5, color="#59646A")
+                continue
+            v = np.array([r[field] * scale for r in rows_])
+            jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
+            ax.scatter(j + jitter, np.clip(v, ylim[0] * 1.05, ylim[1] / 1.05), s=4, color=colour, alpha=.45, linewidths=0, zorder=2)
+            q25, q50, q75 = np.percentile(v, [25, 50, 75])
+            ax.plot([j, j], [q25, q75], color="#222222", lw=1.2, zorder=3)
+            ax.plot([j - .28, j + .28], [q50, q50], color="#222222", lw=1.6, zorder=3)
+            if col == 0:
+                ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows_), ha="center", va="bottom", fontsize=5.6,
+                        color=colour, fontweight="bold", transform=ax.get_xaxis_transform())
+                stuckrows.append([key, sum(bool(r["reached"]) for r in rows_)])
+            stuckrows[-1 if col == 0 else j] += [q25, q50, q75]
+        ax.axhline(tol, color="#59646A", lw=.8, ls=":", zorder=1)
+        ax.set(yscale="log", ylim=ylim, xlim=(-.6, len(CONTROLLERS) - .4), xticks=range(len(CONTROLLERS)))
+        ax.set_xticklabels([{"rak": "RAK", "rak_pe": "RAK\npred.", "dls_ik": "DLS", "ccd_ik": "CCD", "mpc_nn_dynamics": "NN+\nMPC",
+                             "pets": "PETS"}[k] for k, _ in CONTROLLERS], fontsize=5.2, linespacing=.95)
+        for t, (k, _) in zip(ax.get_xticklabels(), CONTROLLERS):
+            t.set_color(CTRL_COLOUR[k])
+        ax.tick_params(axis="x", length=0)
+        ax.tick_params(axis="y", labelsize=5.4)
+        ax.set_ylabel(ylabel, fontsize=6)
+        if col == 0:
+            ax.text(-.75, 1.02, "reached:", ha="right", va="bottom", fontsize=5, color="#59646A", transform=ax.get_xaxis_transform())
+            panel(ax, "d", "Every controller in Gazebo, one joint stuck from the start (of 30 targets)", x=-.3)
+    csvout("fig5_stuck_all_controllers.csv", ["controller", "reached_stuck", "orientation_q25_deg", "orientation_median_deg",
+                                               "orientation_q75_deg", "position_q25_mm", "position_median_mm", "position_q75_mm"],
+           stuckrows)
     save(fig, "fig5_ablation")
     csvout("fig5_intervention_check.csv", ["condition", "time_from_onset_s", "median_abs_requested_turn_rad_per_tick", "fraction_of_reaches_with_written_target"], checkrows)
     csvout("fig5_error_courses.csv", ["condition", "quantity", "time_s", "q25", "median", "q75"], courserows)
