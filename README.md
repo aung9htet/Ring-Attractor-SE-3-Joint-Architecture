@@ -42,11 +42,12 @@ benchmark of its own.
 8. [The learned baselines: protocol and settings](#the-learned-baselines-protocol-and-settings)
 9. [What each controller reads, is given and learns](#what-each-controller-reads-is-given-and-learns)
 10. [Gazebo](#gazebo)
-11. [Result files](#result-files)
-12. [Watching runs](#watching-runs)
-13. [The simulator](#the-simulator)
-14. [Code conventions](#code-conventions)
-15. [Licences and references](#licences-and-references)
+11. [Kangaroo (Fig. 6)](#kangaroo-fig-6) (the RAK model on PAL's Kangaroo in MuJoCo; details in `kangaroo_rak/README.md`)
+12. [Result files](#result-files)
+13. [Watching runs](#watching-runs)
+14. [The simulator](#the-simulator)
+15. [Code conventions](#code-conventions)
+16. [Licences and references](#licences-and-references)
 
 ## Layout
 
@@ -361,6 +362,24 @@ It runs the RAK model and the RAK model with predictive encoding (`benchmark joi
 then NN dynamics + MPC and PETS (`reach --plant gazebo --stuck`, with their stored trained models), each over
 `SHARDS` Gazebos (default 3), and redraws Fig. 5. Every step resumes where it stopped. Any one of them can be run on its
 own beside a Gazebo, e.g. `docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m dls_ik reach --plant gazebo --stuck'`.
+
+## Kangaroo (Fig. 6)
+
+`kangaroo_rak/` runs the RAK model, and DLS IK for comparison, on both 4-joint arms of PAL's Kangaroo in MuJoCo.
+MuJoCo runs through ROS 2 Humble in lock step with the 50 ms tick, on each arm's 30 test pairs, and the folder draws
+Fig. 6. Everything else in this repository is used unchanged. Importing `kangaroo_rak` registers the two arms
+(`kangaroo_left4`, `kangaroo_right4`). The folder has its own image (ROS 2 Humble, MuJoCo, PAL's
+kangaroo-simulation, NEST at the model image's commit), ported from the SO-3 repo's Kangaroo migration.
+
+```bash
+kangaroo_rak/docker/run.bash build                                   # once, ~15 min
+nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &                   # every run, then Fig. 6 (needs a desktop session)
+python3 -m kangaroo_rak status --watch 60                            # one line per run: done / running / stopped / waiting
+kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak figure'   # Fig. 6 again -> kangaroo_rak/figures/
+```
+
+Runs, single commands, tests and the figure's panels are in [kangaroo_rak/README.md](kangaroo_rak/README.md). Fig. 6b–d
+(energy efficiency) are placeholders for now.
 
 ## Result files
 
