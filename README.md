@@ -48,6 +48,7 @@ benchmark of its own.
 14. [Code conventions](#code-conventions)
 15. [Licences and references](#licences-and-references)
 16. [Other robots (Fig. 6)](#other-robots-fig-6) (the same RAK experiment on PAL Kangaroo, Franka Research 3 and UR5e)
+17. [The RAK model as a fixed spiking network (towards SpiNNaker2)](#the-rak-model-as-a-fixed-spiking-network-towards-spinnaker2)
 
 ## Layout
 
@@ -489,4 +490,12 @@ The figure has three rows:
 
 Missing pictures, runs not finished and the energy panels are drawn as placeholders. The set-up pictures are in
 `robot_comparison/setups/`; how each was made, and the commands to make them again, are in `robot_comparison/README.md`.
+
+## The RAK model as a fixed spiking network (towards SpiNNaker2)
+
+[rak_tiago_inference/](rak_tiago_inference/README.md) exports the RAK model for TIAGo with 1 to 7 joints as fixed
+spiking networks: per DoF, a readable `config.json` (inputs, outputs, timing, neuron models) and a `weights.npz` (every
+node and synapse, Git LFS). A runner that uses only those two files reaches with TIAGo in Gazebo, as the reference for
+a SpiNNaker2 port. `python -m rak_tiago_inference check` shows the rebuilt network matches the original within one
+ring index on every DoF.
 
