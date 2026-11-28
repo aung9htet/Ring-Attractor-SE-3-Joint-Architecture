@@ -19,6 +19,9 @@ die() { echo "Error: $*" >&2; exit 1; }
 need_root() { ((EUID == 0)) || die "run with sudo: sudo $0 $1"; }
 governor() { cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor; }
 allowed() { systemctl show "$1" -p AllowedCPUs --value; }
+# a CPU list ("0-3,12-15" or systemd's "0-3 12-15") as one CPU number per line, sorted: lists compare by their CPUs
+cpus() { local part a b; for part in ${1//,/ }; do a=${part%-*}; b=${part#*-}; seq "$a" "$b"; done | sort -n; }
+same_cpus() { [[ $(cpus "$1") == $(cpus "$2") ]]; }
 
 show() {
     local ok=1 s
@@ -26,7 +29,7 @@ show() {
     printf '%-22s %s (want %s)\n' "boost" "$(cat $cpufreq/boost)" "$BOOST"; [[ $(cat $cpufreq/boost) == "$BOOST" ]] || ok=0
     printf '%-22s %s (want %s)\n' "governor" "$(governor)" "$GOVERNOR"; [[ $(governor) == "$GOVERNOR" ]] || ok=0
     for s in "${slices[@]}"; do
-        printf '%-22s %s (want %s)\n' "$s CPUs" "$(allowed $s)" "$HOST_CPUS"; [[ $(allowed $s) == "$HOST_CPUS" ]] || ok=0
+        printf '%-22s %s (want %s)\n' "$s CPUs" "$(allowed $s)" "$HOST_CPUS"; same_cpus "$(allowed $s)" "$HOST_CPUS" || ok=0
     done
     printf '%-22s %s\n' "run container CPUs" "$BENCH_CPUS (empty siblings $RESERVED_CPUS), $THREADS threads, $MEMORY RAM"
     printf '%-22s %s\n' "load average" "$(cut -d' ' -f1-3 /proc/loadavg)"

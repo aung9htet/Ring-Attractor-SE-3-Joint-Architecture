@@ -38,10 +38,10 @@ def _read(path: str) -> str:
 
 
 def cpu_list(text: str) -> List[int]:
-    """``"4-11,16"`` -> [4, ..., 11, 16]."""
+    """``"4-11,16"`` (or systemd's ``"4-11 16"``) -> [4, ..., 11, 16]."""
 
     out: List[int] = []
-    for part in filter(None, text.split(",")):
+    for part in text.replace(",", " ").split():
         a, _, b = part.partition("-")
         out += list(range(int(a), int(b or a) + 1))
     return sorted(out)
@@ -93,7 +93,7 @@ def resources(threads: int, device: str = "cpu") -> Dict[str, Any]:
         differences.append("boost %s, not %s" % (got["boost"], asked.get("BOOST")))
     if got["governor"] != asked.get("GOVERNOR"):
         differences.append("governor %s, not %s" % (got["governor"], asked.get("GOVERNOR")))
-    if got["others_on"] != asked.get("HOST_CPUS"):
+    if cpu_list(got["others_on"]) != cpu_list(asked.get("HOST_CPUS", "")):
         differences.append("other programs on %s, not %s" % (got["others_on"] or "every CPU", asked.get("HOST_CPUS")))
     if threads > len(got["cpus"]):
         differences.append("%d threads on %d CPUs" % (threads, len(got["cpus"])))
