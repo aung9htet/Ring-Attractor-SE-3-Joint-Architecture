@@ -4,6 +4,9 @@ Importing this package registers the arm (``ur5e``) in the shared chain table, s
 unchanged.
 """
 
-from .chains import register
-
-register()
+try:
+    from .chains import register
+except ImportError:               # on a host without NumPy: only ``python3 -m ur5e_rak status`` is used there
+    pass
+else:
+    register()

@@ -4,6 +4,9 @@ Importing this package registers the two Kangaroo arms (``kangaroo_left4``, ``ka
 table, so the rest of the repository is used unchanged.
 """
 
-from .chains import register
-
-register()
+try:
+    from .chains import register
+except ImportError:               # on a host without NumPy: only ``python3 -m kangaroo_rak status`` is used there
+    pass
+else:
+    register()

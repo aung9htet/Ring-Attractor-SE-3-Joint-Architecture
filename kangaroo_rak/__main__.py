@@ -22,7 +22,8 @@ from typing import List, Optional
 def status_text(plant: str) -> str:
     from reaching_benchmark.progress import bar, clock
 
-    from .run import ARMS, RESULTS
+    ARMS = ("left", "right")                            # (run.py needs NumPy; status runs on the host)
+    RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
     now, lines = time.time(), ["RAK model on Kangaroo (%s), 30 targets per arm" % plant, ""]
     for controller in ("rak",):
         for arm in ARMS:

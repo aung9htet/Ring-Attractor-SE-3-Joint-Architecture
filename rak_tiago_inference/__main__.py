@@ -36,7 +36,7 @@ def dofs(text: str) -> List[int]:
 def status_text(plant: str) -> str:
     from reaching_benchmark.progress import bar, clock
 
-    from .run import RESULTS
+    RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")   # (run.py needs NumPy; status runs on the host)
     lines = ["Exported RAK network on TIAGo (%s), 30 targets per DoF" % plant, ""]
     for n in range(1, 8):
         paths = glob.glob(os.path.join(RESULTS, "tiago%d_%s*.json" % (n, plant)))

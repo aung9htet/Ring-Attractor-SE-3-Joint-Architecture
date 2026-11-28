@@ -4,6 +4,9 @@ Importing this package registers the arm (``fr3``) in the shared chain table, so
 unchanged.
 """
 
-from .chains import register
-
-register()
+try:
+    from .chains import register
+except ImportError:               # on a host without NumPy: only ``python3 -m franka_rak status`` is used there
+    pass
+else:
+    register()
