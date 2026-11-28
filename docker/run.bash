@@ -113,12 +113,13 @@ PY
     esac
     exit 0
 fi
-out=; port=8765; image=model; cuda=0
+out=; port=8765; image=model; cuda=0; rapl=0
 while (($#)); do
     case "$1" in
         --out) out=$2; shift 2 ;;
         --image) image=$2; shift 2 ;;
         --cuda) cuda=1; shift ;;
+        --rapl) rapl=1; shift ;;
         --port) port=$2; shift 2 ;;
         --) shift; break ;;
         *) die "unknown option $1 (put -- before the command)" ;;
@@ -135,6 +136,8 @@ else
     args+=(--network none)
 fi
 ((cuda)) && args+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility)
+# --rapl: the CPU's energy counter (Docker hides /sys/.../powercap), read-only at /rapl (rak_energy_efficiency_benchmark)
+((rapl)) && args+=(-v /sys/devices/virtual/powercap/intel-rapl:/rapl:ro -e "RAPL_ROOT=/rapl/intel-rapl:0")
 args+=(-e "REACHING_PROGRESS=$(progress_mode)" -e "COLUMNS=${COLUMNS:-$(tput cols 2>/dev/null || echo 120)}")
 # stdout goes through the banner filter; stderr (progress bars, tracebacks) goes straight to this script's stderr, so a
 # bar can redraw in place

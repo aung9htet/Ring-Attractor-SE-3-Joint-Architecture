@@ -15,7 +15,8 @@ from __future__ import annotations
 import os
 import time
 
-ROOT = "/sys/class/powercap/intel-rapl:0"
+HOST_COUNTER = "/sys/class/powercap/intel-rapl:0/energy_uj"
+ROOT = os.environ.get("RAPL_ROOT", "/sys/class/powercap/intel-rapl:0")   # docker/run.bash --rapl: /rapl/intel-rapl:0
 
 
 class Rapl:
@@ -26,7 +27,8 @@ class Rapl:
                 self.wrap = int(stream.read())
             self.read()
         except OSError as error:
-            raise RuntimeError("cannot read %s (%s). Once after every boot: sudo chmod a+r %s" % (self.path, error, self.path)) from error
+            raise RuntimeError("cannot read %s (%s). Once after every boot, on the host: sudo chmod a+r %s"
+                               % (self.path, error, HOST_COUNTER)) from error
 
     def read(self) -> int:
         with open(self.path, encoding="ascii") as stream:

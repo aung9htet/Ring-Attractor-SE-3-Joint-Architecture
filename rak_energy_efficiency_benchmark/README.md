@@ -60,9 +60,9 @@ Nothing else heavy should run meanwhile (no other runs or simulators): the count
 overlap. One run by hand (the baselines image has NEST and PyTorch):
 
 ```bash
-docker/run.bash nest --image baselines -- 'python3 -B -m rak_energy_efficiency_benchmark run --controller rak --dof 1-7'
-docker/run.bash nest --image baselines -- 'python3 -B -m rak_energy_efficiency_benchmark run --controller dls_ik --dof 7'
-docker/run.bash nest --image baselines -- 'python3 -B -m unittest discover -s rak_energy_efficiency_benchmark/tests -t .'
+docker/run.bash nest --image baselines --rapl -- 'python3 -B -m rak_energy_efficiency_benchmark run --controller rak --dof 1-7'
+docker/run.bash nest --image baselines --rapl -- 'python3 -B -m rak_energy_efficiency_benchmark run --controller dls_ik --dof 7'
+docker/run.bash nest --image baselines --rapl -- 'python3 -B -m unittest discover -s rak_energy_efficiency_benchmark/tests -t .'
 ```
 
 Options of `run`: `--controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets`, `--dof 7`, `1-7` or `2,4`, `--pairs 5`,

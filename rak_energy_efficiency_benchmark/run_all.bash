@@ -23,7 +23,7 @@ say() { echo "== $(date "+%F %T") $*"; }
 
 one() {   # CONTROLLER DOF
     say "start $1 tiago$2"
-    if docker/run.bash nest --image baselines -- "python3 -B -m rak_energy_efficiency_benchmark run --controller $1 --dof $2 --pairs $PAIRS"; then
+    if docker/run.bash nest --image baselines --rapl -- "python3 -B -m rak_energy_efficiency_benchmark run --controller $1 --dof $2 --pairs $PAIRS"; then
         say "done $1 tiago$2"
     else
         say "FAILED $1 tiago$2 (run this script again to resume)"
