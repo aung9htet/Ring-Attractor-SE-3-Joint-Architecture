@@ -114,32 +114,43 @@ def main() -> None:
 
     # b - the reaches; c - energy
     middle = rows_gs[1].subgridspec(1, 2, wspace=.3, width_ratios=[2, 1])
-    ax = fig.add_subplot(middle[0, 0])
+    pair = middle[0, 0].subgridspec(1, 2, wspace=.32)
+    pos_ax, deg_ax = fig.add_subplot(pair[0, 0]), fig.add_subplot(pair[0, 1])
     out = []
     for j, (key, label, chain_name, pattern, colour) in enumerate(ROBOTS):
         rows = run_rows(pattern)
         radius = reach_radius_mm(chain_name, pattern)
-        if radius is not None:
-            ax.plot([j - .4, j + .4], [TOL_FRAC * radius] * 2, color="#59646A", lw=.8, ls=":", zorder=1)
         if rows is None or radius is None:
-            ax.text(j, 2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5.2, color="#59646A")
+            for ax in (pos_ax, deg_ax):
+                ax.text(j, .5, "not run yet", ha="center", va="center", rotation=90, fontsize=5.2, color="#59646A",
+                        transform=ax.get_xaxis_transform())
             continue
-        v = np.array([r["final_error_reach"] * radius for r in rows])
-        jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
-        ax.scatter(j + jitter, np.clip(v, 1.05, 950), s=5, color=colour, alpha=.5, linewidths=0, zorder=2)
-        q25, q50, q75 = np.percentile(v, [25, 50, 75])
-        ax.errorbar(j, q50, yerr=[[q50 - q25], [q75 - q50]], fmt="o", color="#222222", elinewidth=.9, capsize=3, capthick=.9,
-                    markersize=3.6, markerfacecolor="white", markeredgewidth=1.0, zorder=4)
-        ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows), ha="center", va="bottom", fontsize=5.8, color=colour,
-                fontweight="bold", transform=ax.get_xaxis_transform())
-        out += [[key, r["index"], r["final_error_reach"] * radius, int(bool(r["reached"]))] for r in rows]
-    ax.set(yscale="log", ylim=(1, 1000), xlim=(-.6, len(ROBOTS) - .4), xticks=range(len(ROBOTS)),
-           ylabel="Final position error (mm)")
-    ax.set_xticklabels([label.split("\n")[0] for _, label, _, _, _ in ROBOTS], fontsize=5.8)
-    for t, robot in zip(ax.get_xticklabels(), ROBOTS):
-        t.set_color(robot[4])
-    ax.tick_params(axis="x", length=0)
-    panel(ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.12, y=1.14, pad=13)
+        pose = key != "kangaroo"                                   # Kangaroo's 4 joints are asked for the position only
+        for ax, v in ((pos_ax, 100.0 * np.array([r["final_error_reach"] for r in rows])),
+                      (deg_ax, np.array([r["final_error_deg"] for r in rows]) if pose else None)):
+            if v is None:
+                ax.text(j, .25, "position only", ha="center", va="center", rotation=90, fontsize=5.2, color="#59646A",
+                        transform=ax.get_xaxis_transform())
+                continue
+            jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
+            ax.scatter(j + jitter, v, s=5, color=colour, alpha=.5, linewidths=0, zorder=2, clip_on=False)
+            q25, q50, q75 = np.percentile(v, [25, 50, 75])
+            ax.errorbar(j, q50, yerr=[[q50 - q25], [q75 - q50]], fmt="o", color="#222222", elinewidth=.9, capsize=3,
+                        capthick=.9, markersize=3.6, markerfacecolor="white", markeredgewidth=1.0, zorder=4)
+        pos_ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows), ha="center", va="bottom", fontsize=5.8,
+                    color=colour, fontweight="bold", transform=pos_ax.get_xaxis_transform())
+        out += [[key, r["index"], r["final_error_reach"] * radius, 100.0 * r["final_error_reach"],
+                 r["final_error_deg"] if pose else "", int(bool(r["reached"]))] for r in rows]
+    for ax, limit, top_, ylabel in ((pos_ax, 100.0 * TOL_FRAC, 10.0, "Final position error (% of arm's reach)"),
+                                    (deg_ax, 5.0, 10.0, "Final orientation error (deg)")):
+        ax.axhline(limit, color="#59646A", lw=.8, ls=":", zorder=1)
+        ax.set(ylim=(0, top_), xlim=(-.6, len(ROBOTS) - .4), xticks=range(len(ROBOTS)), ylabel=ylabel)
+        ax.set_xticklabels([label.split("\n")[0].replace(" (left arm)", "\n(left arm)").replace("Franka Research 3", "FR3")
+                            for _, label, _, _, _ in ROBOTS], fontsize=5.6)
+        for t, robot in zip(ax.get_xticklabels(), ROBOTS):
+            t.set_color(robot[4])
+        ax.tick_params(axis="x", length=0)
+    panel(pos_ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.3, y=1.14, pad=13)
     ax = fig.add_subplot(middle[0, 1])
     placeholder(ax, "Energy efficiency\n(to come)")
     panel(ax, "c", "Energy efficiency", x=-.08)
@@ -157,6 +168,6 @@ def main() -> None:
     plt.close(fig)
     with open(os.path.join(FIGURES, "fig6b_reaches.csv"), "w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["robot", "target_index", "final_position_error_mm", "reached"])
+        writer.writerow(["robot", "target_index", "final_position_error_mm", "final_position_error_pct_reach", "final_orientation_error_deg", "reached"])
         writer.writerows(out)
     print("Fig. 6 written to", FIGURES)
