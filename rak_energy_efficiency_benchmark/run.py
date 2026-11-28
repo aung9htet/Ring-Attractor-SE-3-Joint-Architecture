@@ -2,6 +2,10 @@
 metered tick by tick (latency, CPU package energy). The package's idle power is measured before the run.
 
 ``results/<controller>_tiago{n}[_<device>].json``, written after every reach; running again goes on where it stopped.
+Each file says what resources it was measured on (``"resources"``, from ``machine.resources``), and
+``results/resources.json`` lists them for the whole folder. A run refuses to start on a machine that is not as
+``machine.env`` sets it up (``any_resources`` overrides, and the file then says so), and never adds reaches to a file
+measured on other resources.
 """
 
 from __future__ import annotations
@@ -35,23 +39,49 @@ def write(path: str, document: Dict[str, Any]) -> None:
     os.replace(path + ".tmp", path)
 
 
+def manifest() -> None:
+    """``results/resources.json``: for each set-up of resources, its description and the files measured with it."""
+
+    sets: List[Dict[str, Any]] = []
+    for name in sorted(os.listdir(RESULTS)):
+        if not name.endswith(".json") or name == "resources.json":
+            continue
+        res = read(os.path.join(RESULTS, name)).get("resources")
+        if not res:
+            continue
+        entry = next((e for e in sets if same_set_up(e["resources"], res)), None)
+        if entry is None:
+            entry = {"label": res["label"], "resources": {k: res[k] for k in ("device", "hardware", "set_up")}, "files": []}
+            sets.append(entry)
+        entry["files"].append({"file": name, "as_set_up": res["as_set_up"], "differences": res["differences"]})
+    write(os.path.join(RESULTS, "resources.json"), {
+        "what": "the resources each result file of this folder was measured on (rak_energy_efficiency_benchmark/machine.env)",
+        "set_ups": sets})
+
+
 def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str = "cpu", idle_s: float = 10.0,
-        max_minutes: Optional[float] = None) -> str:
+        max_minutes: Optional[float] = None, any_resources: bool = False) -> str:
     from reaching_benchmark.benchmark import test_pairs, tick_progress
     from reaching_benchmark.closed_loop import trial_row
     from reaching_benchmark.progress import Progress, say
 
-    from .machine import load, state
+    from .machine import load, resources, same_set_up
     from .meter import Meter
     from .power import Rapl, idle_power
 
     started = time.time()
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
-    machine = state()
-    if len(machine["cpus"]) < threads:
-        say("warning: %d threads on %d CPUs %s" % (threads, len(machine["cpus"]), machine["cpus"]))
+    used = resources(threads, device)
+    if not used["as_set_up"]:
+        problem = "not as machine.env sets it up: %s" % "; ".join(used["differences"])
+        if not any_resources:
+            raise RuntimeError(problem + " (prepare the host and start through run_all.bash, or pass --any-resources)")
+        say("warning: " + problem + "; the result file records it")
     path = run_path(controller, n, device)
     earlier = read(path)
+    if earlier.get("rows") and not same_set_up(earlier.get("resources", {}), used):
+        raise RuntimeError("%s was measured on other resources (%s); move it away to measure again"
+                           % (path, earlier.get("resources", {}).get("label", "not recorded")))
     rows: List[Dict[str, Any]] = list(earlier.get("rows", []))
     done = {r["index"] for r in rows}
     loop, described = make_loop(controller, n, threads, device)
@@ -82,7 +112,8 @@ def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str =
         progress.finish(bool(row["reached"]), "%s pair %d: %d ticks, median latency %.3g s, %.3g J (package) | %d done" % (
             label, pair.index, len(latency), sorted(latency)[len(latency) // 2], sum(energy), len(rows)))
         write(path, {"controller": controller, "arm": "tiago%d" % n, "plant": "light", "device": device, "tick_s": loop.dt,
-                     "design": loop.design.describe(), "described": described, "machine": machine, "planned": pairs, "rows": rows,
+                     "design": loop.design.describe(), "resources": used, "described": described, "planned": pairs, "rows": rows,
                      "wall_s": earlier.get("wall_s", 0.0) + time.time() - started})
+        manifest()
     progress.close()
     return path

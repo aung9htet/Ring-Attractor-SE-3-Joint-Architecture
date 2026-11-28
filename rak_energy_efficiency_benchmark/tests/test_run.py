@@ -25,7 +25,7 @@ class RunTest(unittest.TestCase):
     def check(self, controller, n):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(runner, "RESULTS", tmp), \
                 mock.patch.object(power, "Rapl", FakeRapl), mock.patch.object(power, "idle_power", lambda r, s: 10.0):
-            path = runner.run(controller, n, pairs=1)
+            path = runner.run(controller, n, pairs=1, any_resources=True)
             row = runner.read(path)["rows"][0]
             self.assertEqual(len(row["latency_s"]), len(row["energy_j"]))
             self.assertGreater(len(row["latency_s"]), 5)

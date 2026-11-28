@@ -14,7 +14,8 @@ Rows:
 * **d, e**: every controller on TIAGo 7-DoF, energy per tick above idle and compute time per tick, over the reach
   (dotted: the 50 ms tick, real time). CPU runs; the SpiNNaker2 run of the RAK model is added later.
 
-Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data ``fig6b_reaches.csv``.
+Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data
+``fig6b_reaches.csv`` and ``fig6cde_energy.csv`` (each curve with the resources it was measured on).
 """
 
 from __future__ import annotations
@@ -85,13 +86,16 @@ ENERGY = os.path.join(REPO, "rak_energy_efficiency_benchmark", "results")
 ENERGY_CONTROLLERS = [("rak", "RAK (NEST)", "#3A3F44"), ("dls_ik", "DLS IK", "#7A7A7A"), ("ccd_ik", "CCD IK", "#A6761D"),
                       ("mpc_nn_dynamics", "NN dynamics + MPC", "#1B9E77"), ("pets", "PETS", "#7570B3")]
 TICK_S = 0.05
+ENERGY_DATA: List[tuple] = []   # the drawn curves of c-e, for fig6cde_energy.csv
 WINDOW = 10           # ticks averaged (0.5 s of reach time): a fast tick is shorter than the counter's ~1 ms update
 
 
 def energy_curve(controller: str, n: int, quantity: str):
     """Over reach time, the median over the run's reaches of: ``power_w`` (CPU package power above idle while the
     controller computes), ``energy_j`` (energy above idle per tick) or ``latency_s`` (compute time per tick); power and
-    energy averaged over WINDOW ticks. Drawn while at least half of the reaches are still going. None if not run."""
+    energy averaged over WINDOW ticks. Drawn while at least half of the reaches are still going. None if not run, or
+    if the run was not measured on the resources machine.env sets up (its file's ``resources``). The curve is also
+    kept in ENERGY_DATA, with the resources it was measured on, for the panel data."""
 
     path = os.path.join(ENERGY, "%s_tiago%d.json" % (controller, n))
     if not os.path.exists(path):
@@ -99,7 +103,12 @@ def energy_curve(controller: str, n: int, quantity: str):
     with open(path, encoding="utf-8") as stream:
         document = json.load(stream)
     rows = document.get("rows", [])
+    resources = document.get("resources") or {}
     if not rows:
+        return None
+    if not resources.get("as_set_up"):
+        print("Fig. 6c-e: %s left out, not measured as machine.env sets up (%s)"
+              % (os.path.basename(path), "; ".join(resources.get("differences", ["no resources recorded"]))))
         return None
     kernel = np.ones(WINDOW)
     traces = []
@@ -119,7 +128,9 @@ def energy_curve(controller: str, n: int, quantity: str):
     median = np.nanmedian(table[:, keep], axis=0)
     if quantity == "energy_j":
         median = np.maximum(median, 1e-9)                  # log axis: an average at or below idle is drawn at 1 nJ
-    return np.arange(int(np.sum(keep))) * float(document.get("tick_s", TICK_S)), median
+    times = np.arange(int(np.sum(keep))) * float(document.get("tick_s", TICK_S))
+    ENERGY_DATA.extend((controller, n, quantity, resources["label"], "%.2f" % t, "%.6g" % v) for t, v in zip(times, median))
+    return times, median
 
 
 def panel(ax, letter, title, x=-.15, y=1.11, pad=6):
@@ -238,4 +249,9 @@ def main() -> None:
         writer = csv.writer(stream)
         writer.writerow(["robot", "target_index", "final_position_error_mm", "final_position_error_pct_reach", "final_orientation_error_deg", "reached"])
         writer.writerows(out)
+    if ENERGY_DATA:
+        with open(os.path.join(FIGURES, "fig6cde_energy.csv"), "w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["controller", "dof", "quantity", "resources", "reach_time_s", "value"])
+            writer.writerows(ENERGY_DATA)
     print("Fig. 6 written to", FIGURES)

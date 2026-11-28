@@ -40,7 +40,7 @@ time; Fig. 6e shows by how much.
 rak_energy_efficiency_benchmark/
   machine.env       the machine set-up: CPUs, threads, RAM, clock, reaches per run (change it here)
   host.bash         sudo host.bash prepare | restore: applies machine.env on the host; show: the current state
-  machine.py        reads machine.env; records what each run actually had into its result file
+  machine.py        reads machine.env; the resources a result is defined for, and whether the run had them
   power.py          the CPU's energy counter; idle power
   meter.py          per tick: latency and energy around the controller's two hooks
   controllers.py    the five controllers on TIAGo's kinematic arm (RAK from rak_tiago_inference only)
@@ -48,7 +48,8 @@ rak_energy_efficiency_benchmark/
   __main__.py       python -m rak_energy_efficiency_benchmark run | status
   run_all.bash      every run, one after another, then Fig. 6
   tests/            one DLS IK and one RAK reach with a fake counter
-  results/          per run: the machine state; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
+  results/          per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
+    resources.json  the whole folder: each set-up of resources, and the files measured with it
   logs/             run_all.bash's log (not committed)
 ```
 
@@ -79,8 +80,21 @@ How they are applied:
   - starts the container on `BENCH_CPUS` with `MEMORY`, in a cgroup of its own (`bench.slice`);
   - starts it without the GPU, so the GPU is out of the measurement;
   - refuses to start if the host is not prepared (`host.bash show --check`).
-- **Recorded:** each result file stores what the run actually had, under `machine` (its CPUs, RAM limit, boost,
-  governor, clock and load), and each reach stores the load average.
+- **The results say what they were measured on.** Each result file has a `resources` block:
+  - `label`: one line, e.g. "AMD Ryzen 9 7900X, 8 cores (CPUs 4-11, siblings empty), 8 threads, 16g RAM, boost off,
+    performance governor, CPU";
+  - `hardware`: CPU model, CPUs, cores, RAM, kernel, the energy counter, no GPU;
+  - `set_up`: the `machine.env` values the run was meant for;
+  - `had`: what the run actually had (its CPUs, RAM limit, swap, boost, governor, clock, load, and where other
+    programs were kept);
+  - `as_set_up`, `differences`: whether the two agree, and if not, how.
+
+  Each reach also stores the load average. `results/resources.json` lists every set-up in the folder and the files
+  measured with it.
+- **No mixing:** a run refuses to start unless the machine is as `machine.env` sets it up. `--any-resources` runs
+  anyway, and the file then records the differences. A run also refuses to add reaches to a file measured on other
+  resources. Fig. 6c–e draws only files measured as set up, and its panel data `fig6cde_energy.csv` gives the
+  resources of every curve.
 
 **What it does not cover:**
 - **The counter:** it measures the whole CPU package, so the desktop on `HOST_CPUS` still adds to it. Its idle power,
@@ -116,12 +130,13 @@ docker/run.bash nest --image baselines --rapl -- 'python3 -B -m unittest discove
 ```
 
 Options of `run` (defaults from `machine.env`): `--controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets`, `--dof 7`,
-`1-7` or `2,4`, `--pairs`, `--threads`, `--device cpu|cuda`, `--idle-s`, `--max-minutes M`.
+`1-7` or `2,4`, `--pairs`, `--threads`, `--device cpu|cuda`, `--idle-s`, `--max-minutes M`, `--any-resources`.
 
 Fig. 6 alone, from the results: `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'`.
 
 ## Adding SpiNNaker2
 
 A SpiNNaker2 run of the RAK model writes the same file shape (per reach: `latency_s` and `energy_j` per tick,
-`idle_w`), for example `results/rak_tiago7_spinnaker2.json`. To draw it beside the CPU run, add it to
+`idle_w`) and its own `resources` block (the board, its chips and clock), for example
+`results/rak_tiago7_spinnaker2.json`. To draw it beside the CPU run, add it to
 `ENERGY_CONTROLLERS` in `robot_comparison/figure.py`.
