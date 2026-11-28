@@ -534,7 +534,9 @@ ring index on every DoF.
 [rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) measures, per 50 ms tick of a reach on
 TIAGo's kinematic arm, each controller's compute time and the CPU package's energy (its RAPL counter). The RAK model
 runs from the exported network of `rak_tiago_inference` only, with 1 to 7 joints (Fig. 6c); every controller runs on
-TIAGo 7-DoF (Fig. 6d, e). SpiNNaker2 runs of the RAK model are added later.
+TIAGo 7-DoF (Fig. 6d, e). Every device, CPU and SpiNNaker2, is compared in the same units: J/s and ms/s, per second
+of reach time (`metrics.py`). The folder's README says what a SpiNNaker2 run must record to be comparable.
+SpiNNaker2 runs of the RAK model are added later.
 
 Every run gets the same machine, set in `rak_energy_efficiency_benchmark/machine.env`:
 - pinned cores, with nothing else on them;

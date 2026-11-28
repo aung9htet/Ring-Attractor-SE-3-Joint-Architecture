@@ -3,10 +3,32 @@
 How much energy and time each controller spends per 50 ms control tick while it reaches, measured on this machine's
 CPU. TIAGo only. SpiNNaker2 measurements of the RAK model are added later, beside the CPU runs.
 
-- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints. Energy per tick (J) over the reach, and how many times
-  1 DoF's each DoF uses.
-- **Fig. 6d:** every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS). Energy per tick over the reach.
-- **Fig. 6e:** the same runs. Compute time (latency) per tick over the reach; the 50 ms tick (real time) is dotted.
+- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints: energy above baseline (J/s) over the reach, and how many
+  times 1 DoF's each DoF uses.
+- **Fig. 6d:** every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS): energy above baseline
+  (J/s) over the reach.
+- **Fig. 6e:** the same runs: compute time (ms/s) over the reach; 1000 ms/s (real time) is dotted.
+
+SpiNNaker2 runs of the RAK model are drawn beside the CPU ones (dashed in c) once their files exist; see
+[Comparing with SpiNNaker2](#comparing-with-spinnaker2).
+
+## The two numbers: J/s and ms/s
+
+Every device is compared on the same two numbers, computed by the same code (`metrics.py`) from the same file shape.
+**Reach time** is the controller's own time: one 50 ms control tick per step of the loop, the same on every device.
+
+- **ms/s:** milliseconds of computing per second of reach time. 1000 ms/s is real time; below it the device keeps up.
+- **J/s:** joules per second of reach time, two ways:
+  - **total:** everything the device's meter counts, its baseline included;
+  - **above baseline:** total minus baseline power × the time counted. This is what running the controller adds, and
+    what Fig. 6c, d show.
+- **Paced:** a device paced in real time (SpiNNaker2 runs on a timer and sleeps until the next tick) also spends its
+  baseline while it waits. The CPU runs tick after tick without waiting. So `metrics.py` also gives the CPU's *paced*
+  numbers: each tick lasts at least 50 ms, and any rest is spent at baseline power. A run slower than real time is
+  the same both ways.
+
+`python3 -m rak_energy_efficiency_benchmark compare` prints every result file, CPU and SpiNNaker2 alike, with these
+numbers and the resources it was measured on. A file that cannot be compared is listed with the reason.
 
 ## What is measured
 
@@ -41,6 +63,7 @@ time; Fig. 6e shows by how much.
 rak_energy_efficiency_benchmark/
   machine.env       the machine set-up: CPUs, threads, RAM, clock, reaches per run (change it here)
   host.bash         sudo host.bash prepare | restore: applies machine.env on the host; show: the current state
+  metrics.py        J/s and ms/s from any result file, CPU or SpiNNaker2 (the numbers compared)
   machine.py        reads machine.env; the resources a result is defined for, and whether the run had them
   power.py          the CPU's energy counter; idle power
   meter.py          per tick: latency and energy around the controller's two hooks
@@ -48,7 +71,7 @@ rak_energy_efficiency_benchmark/
   run.py            one run (a controller, a DoF), resumable -> results/<controller>_tiago<n>.json
   __main__.py       python -m rak_energy_efficiency_benchmark run | status
   run_all.bash      every run, one after another, then Fig. 6
-  tests/            one DLS IK and one RAK reach with a fake counter
+  tests/            one DLS IK and one RAK reach with a fake counter; the metrics
   results/          per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
     resources.json  the whole folder: each set-up of resources, and the files measured with it
   logs/             run_all.bash's log (not committed)
@@ -114,6 +137,7 @@ rak_energy_efficiency_benchmark/host.bash show                    # current stat
 sudo rak_energy_efficiency_benchmark/host.bash prepare            # apply machine.env (after every boot)
 nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &   # RAK 1-7 DoF, the others on 7 DoF, then Fig. 6
 python3 -m rak_energy_efficiency_benchmark status --watch 60      # one line per run: done / running / stopped / waiting
+python3 -m rak_energy_efficiency_benchmark compare                # every result: ms/s, J/s, resources
 tail -f rak_energy_efficiency_benchmark/logs/run_all.log          # one line per reach
 sudo rak_energy_efficiency_benchmark/host.bash restore            # afterwards: the machine as before
 ```
@@ -135,9 +159,43 @@ Options of `run` (defaults from `machine.env`): `--controller rak|dls_ik|ccd_ik|
 
 Fig. 6 alone, from the results: `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'`.
 
-## Adding SpiNNaker2
+## Comparing with SpiNNaker2
 
-A SpiNNaker2 run of the RAK model writes the same file shape (per reach: `latency_s` and `energy_j` per tick,
-`idle_w`) and its own `resources` block (the board, its chips and clock), for example
-`results/rak_tiago7_spinnaker2.json`. To draw it beside the CPU run, add it to
-`ENERGY_CONTROLLERS` in `robot_comparison/figure.py`.
+SpiNNaker2 is measured as in its paper (*The SpiNNaker2 chip: a many-core platform for flexible and scalable
+brain-inspired computing*, arXiv:2607.24396):
+- **Meter:** the test board's power measurement on the chip's voltage domains;
+- **What it counts:** the chip total, which includes periphery, I/O and clock (the paper's Table 2 "total");
+- **Baseline:** about 235 mW with the cores asleep at 0.5 V, and not subtracted;
+- **Neuron time step:** 1 ms, on a timer.
+
+The CPU side here is measured the same way in every respect that matters:
+
+| | CPU (this folder) | SpiNNaker2 run, to be comparable |
+|---|---|---|
+| **Task** | `tiago{n}`, the first `PAIRS` test pairs, kinematic arm, 50 ms control tick | the same, through `rak_tiago_inference`'s loop with the SpiNNaker2 backend (`encode` / `step` / `decode`) |
+| **Network** | the export in `rak_tiago_inference/configs/tiago{n}/` | the same export |
+| **`latency_s`** per control tick | wall time of `targets()` + `advance()`: encoding the inputs, one 50 ms network step, decoding the targets | wall time from sending one tick's inputs to having its decoded targets, host↔board transfers included |
+| **`energy_j`** per control tick | the CPU package, over that same window, total (baseline included) | the chip total over that window, all voltage domains |
+| **`idle_w`** | the package with nothing of ours running, 10 s before each run | the chip with the network loaded and the cores asleep, on the same meter |
+| **`tick_s`** | 0.05 | 0.05 |
+| **`resources`** | `machine.py` (CPU, cores, threads, RAM, clock) | `device: "spinnaker2"`, a `label` (e.g. "SpiNNaker2, 1 chip, N of 152 cores, 150 MHz, 0.5 V"), the board, and `as_set_up` |
+
+Points to keep in mind:
+- **Energy per tick:** if the board's meter cannot be read per control tick, put a reach's total energy (or average
+  power × its wall time) into equal per-tick shares. J/s uses only sums, and the curves of Fig. 6 then show the
+  reach's average.
+- **Paced or not:** if the SpiNNaker2 run is paced in real time and its energy is read over the whole run, its
+  waiting time is included. Compare its *total* J/s with the CPU's *paced total*. The RAK model on the CPU is
+  slower than real time at every DoF, so for it the two are the same.
+- **Neuron time step:** NEST here steps the neurons every 0.1 ms (`config.json`: `resolution_ms`); SpiNNaker2
+  steps them every 1 ms by default. The energy per second is still comparable, but the two networks do not
+  compute exactly the same thing. Record the step in `resources`, and check that the SpiNNaker2 run reaches as
+  well as the CPU run (`reached`, `final_error_*` in the same file).
+- **The host computer:** a SpiNNaker2 run also uses a host computer for encoding, decoding and transfers, and
+  the chip's meter does not count it. Here the CPU's numbers include that work. To count it on SpiNNaker2 too,
+  read the host's CPU counter (`power.py`) during the run and report it beside the chip's numbers.
+
+Write it as `results/rak_tiago{n}_spinnaker2.json`; `run.py`'s `run_path(controller, n, "spinnaker2")` gives the
+name. Then `python3 -m rak_energy_efficiency_benchmark compare` checks it and prints it beside the CPU run, and
+`python -m robot_comparison figure` draws it: dashed in Fig. 6c, and as "RAK (SpiNNaker2)" in d and e
+(`ENERGY_CONTROLLERS` in `robot_comparison/figure.py`).

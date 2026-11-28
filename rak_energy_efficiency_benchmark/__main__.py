@@ -3,6 +3,7 @@
     run    --controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets [--dof 7 | 1-7] [--pairs P] [--threads T]   (defaults: machine.env)
            [--device cpu]
     status [--watch S]           one line per run: done / running / stopped / waiting
+    compare                      every result file (CPU and SpiNNaker2 alike): ms/s and J/s (metrics.py)
 
 Every run resumes where it stopped and shows a progress bar. ``run_all.bash`` runs them all, one after another (the
 power counter covers the whole CPU, so runs must not overlap). Fig. 6c-e: ``python -m robot_comparison figure``.
@@ -59,10 +60,32 @@ def status_text() -> str:
     return "\n".join(lines)
 
 
+def compare_text() -> str:
+    """One line per result file: ms/s, J/s (total and above baseline; paced for the CPU), the resources it is for."""
+
+    from . import metrics
+    folder = os.path.join(HERE, "results")
+    lines = ["%-34s %7s %9s %11s %11s %11s  %s" % ("file", "reaches", "ms/s", "J/s total", "J/s above", "J/s paced", "resources"),
+             "%-34s %7s %9s %11s %11s %11s" % ("", "", "(1000=RT)", "", "baseline", "total")]
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not name.endswith(".json") or name == "resources.json":
+            continue
+        with open(os.path.join(folder, name), encoding="utf-8") as stream:
+            document = json.load(stream)
+        wrong = metrics.problems(document)
+        if wrong:
+            lines.append("%-34s not comparable: %s" % (name, "; ".join(wrong)))
+            continue
+        m = metrics.run(document)
+        lines.append("%-34s %7d %9.1f %11.3g %11.3g %11.3g  %s" % (name, m["reaches"], m["ms_per_s"], m["j_per_s_total"],
+                     m["j_per_s_above"], m["j_per_s_total_paced"], document["resources"]["label"]))
+    return "\n".join(lines)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m rak_energy_efficiency_benchmark", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("run", "status"))
+    parser.add_argument("command", choices=("run", "status", "compare"))
     parser.add_argument("--controller", default="rak")
     parser.add_argument("--dof", default="7")
     parser.add_argument("--pairs", type=int, default=PAIRS)
@@ -78,6 +101,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .run import run
         for n in dofs(args.dof):
             print("wrote", run(args.controller, n, args.pairs, args.threads, args.device, args.idle_s, args.max_minutes, args.any_resources))
+        return 0
+    if args.command == "compare":
+        print(compare_text())
         return 0
     shown = 0
     while True:
