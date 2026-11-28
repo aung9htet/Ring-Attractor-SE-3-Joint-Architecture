@@ -16,6 +16,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from .controllers import HERE, make_loop
+from .machine import load, resources, same_set_up
 
 RESULTS = os.path.join(HERE, "results")
 KEEP = ("reached", "final_error_deg", "final_error_reach", "duration_s")
@@ -59,15 +60,18 @@ def manifest() -> None:
         "set_ups": sets})
 
 
-def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str = "cpu", idle_s: float = 10.0,
-        max_minutes: Optional[float] = None, any_resources: bool = False) -> str:
+def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str = "cpu", idle_s: float = 10.0,
+        max_minutes: Optional[float] = None, any_resources: bool = False, idle_around_s: float = 2.0,
+        reach_s: float = 25.0) -> str:
+    """Every reach: placed; ``idle_around_s`` of idle recorded; ``reach_s`` of reach time, metered tick by tick,
+    never stopping early (so every trace is the same length); ``idle_around_s`` of idle recorded again."""
+
     from reaching_benchmark.benchmark import test_pairs, tick_progress
     from reaching_benchmark.closed_loop import trial_row
     from reaching_benchmark.progress import Progress, say
 
-    from .machine import load, resources, same_set_up
     from .meter import Meter
-    from .power import Rapl, idle_power
+    from .power import Rapl, idle_power, idle_trace
 
     started = time.time()
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
@@ -85,6 +89,9 @@ def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str =
     rows: List[Dict[str, Any]] = list(earlier.get("rows", []))
     done = {r["index"] for r in rows}
     loop, described = make_loop(controller, n, threads, device)
+    if abs(loop.design.trial_s - reach_s) > 1e-9:                  # the loop runs design.trial_s of reach time
+        import dataclasses
+        loop.design = dataclasses.replace(loop.design, trial_s=float(reach_s))
     chosen = [p for p in test_pairs(loop.chain, pairs) if p.index not in done]
     label = "%s tiago%d" % (controller, n)
     if not chosen:
@@ -101,18 +108,23 @@ def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str =
             break
         loop.place(pair.start)
         progress.start("%d" % pair.index)
+        before = idle_trace(rapl, idle_around_s, loop.dt)
         meter.start()
-        trial = loop.reach(pair.goal, pair.goal_position, on_tick=tick_progress(progress, loop, pair))
+        trial = loop.reach(pair.goal, pair.goal_position, stop_when_settled=False,
+                           on_tick=tick_progress(progress, loop, pair))
         latency, energy = meter.stop()
+        after = idle_trace(rapl, idle_around_s, loop.dt)
         full = trial_row(trial, loop.design)
         row = {k: full[k] for k in KEEP if k in full}
-        row.update(index=pair.index, idle_w=idle_w, loadavg=load(), latency_s=latency, energy_j=energy)
+        row.update(index=pair.index, idle_w=idle_w, loadavg=load(), latency_s=latency, energy_j=energy,
+                   idle_before_w=before, idle_after_w=after)
         rows.append(row)
         rows.sort(key=lambda r: r["index"])
         progress.finish(bool(row["reached"]), "%s pair %d: %d ticks, median latency %.3g s, %.3g J (package) | %d done" % (
             label, pair.index, len(latency), sorted(latency)[len(latency) // 2], sum(energy), len(rows)))
         write(path, {"controller": controller, "arm": "tiago%d" % n, "plant": "light", "device": device, "tick_s": loop.dt,
-                     "design": loop.design.describe(), "resources": used, "described": described, "planned": pairs, "rows": rows,
+                     "design": loop.design.describe(), "resources": used, "described": described, "planned": pairs,
+                     "reach_s": reach_s, "stops_early": False, "idle_around_s": idle_around_s, "rows": rows,
                      "wall_s": earlier.get("wall_s", 0.0) + time.time() - started})
         manifest()
     progress.close()

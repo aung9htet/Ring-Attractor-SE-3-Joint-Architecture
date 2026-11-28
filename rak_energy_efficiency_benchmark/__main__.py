@@ -92,6 +92,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--threads", type=int, default=int(MACHINE.get("THREADS", 8)))
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--idle-s", type=float, default=float(MACHINE.get("IDLE_S", 10)))
+    parser.add_argument("--idle-around-s", type=float, default=float(MACHINE.get("IDLE_AROUND_S", 2)))
+    parser.add_argument("--reach-s", type=float, default=float(MACHINE.get("REACH_S", 25)))
     parser.add_argument("--max-minutes", type=float, default=None)
     parser.add_argument("--watch", type=float, default=None)
     parser.add_argument("--any-resources", action="store_true",
@@ -100,7 +102,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "run":
         from .run import run
         for n in dofs(args.dof):
-            print("wrote", run(args.controller, n, args.pairs, args.threads, args.device, args.idle_s, args.max_minutes, args.any_resources))
+            print("wrote", run(args.controller, n, args.pairs, args.threads, args.device, args.idle_s, args.max_minutes, args.any_resources,
+                                      args.idle_around_s, args.reach_s))
         return 0
     if args.command == "compare":
         print(compare_text())

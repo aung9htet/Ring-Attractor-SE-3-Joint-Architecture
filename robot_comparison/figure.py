@@ -9,12 +9,12 @@ Rows:
   top). TIAGo is the paper's run (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``); the others
   come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
   Every arm is asked for the full pose (orientation and position), Kangaroo's four-joint arm too;
-* **c**: the RAK model on TIAGo 1-7 DoF: energy above baseline per second of reach time (J/s) over the reach; the
-  legend gives each DoF's median and how many times 1 DoF's it is. CPU solid, SpiNNaker2 dashed when its files exist.
-  From ``rak_energy_efficiency_benchmark/`` (the exported network of ``rak_tiago_inference``);
-* **d, e**: every controller on TIAGo 7-DoF, the RAK model on the CPU and on SpiNNaker2 (when run): energy above
-  baseline (J/s) and compute time per second of reach time (ms/s; dotted: 1000 ms/s, real time). The units are the
-  ones of ``rak_energy_efficiency_benchmark/metrics.py``, the same for every device.
+* **c**: the RAK model on TIAGo 1-7 DoF, **d**: every controller on TIAGo 7-DoF (the RAK model on the CPU and on
+  SpiNNaker2 when run): energy per second (J/s, baseline included) over idle (2 s) -> reach (25 s of reach time,
+  shaded, never ended early) -> idle (2 s), median over the reaches (``power_trace``). The legends give J/s above idle
+  per second of reach time, and in c its multiple of 1 DoF's. CPU solid, SpiNNaker2 dashed;
+* **e**: the same runs: compute time per second of reach time (ms/s; dotted: 1000 ms/s, real time).
+  Units and their definitions: ``rak_energy_efficiency_benchmark/metrics.py``, the same for every device.
 
 Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data
 ``fig6b_reaches.csv`` and ``fig6cde_energy.csv`` (each curve with the resources it was measured on).
@@ -139,6 +139,47 @@ def energy_curve(controller: str, n: int, quantity: str, device: str = "cpu"):
     return times, median
 
 
+def power_trace(controller: str, n: int, device: str = "cpu"):
+    """Idle -> reach -> idle, the median over the run's reaches: the device's power with its baseline (J/s), over
+    -IDLE..0 s (idle just before the reach), 0..25 s (the reach, in reach time, never ended early) and 25..25+IDLE s
+    (idle just after). During the reach, J/s per second of reach time, *paced* (rak_energy_efficiency_benchmark/
+    metrics.py): a tick computed in under 50 ms is filled up with baseline power, as on a device that waits for real
+    time; one slower than real time spends more than a second of computing per second of reach. Reach part averaged
+    over WINDOW ticks. Also returns the run's J/s above baseline (metrics.run). None if not run, or without the idle
+    records."""
+
+    path = os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as stream:
+        document = json.load(stream)
+    rows = [r for r in document.get("rows", []) if "idle_before_w" in r]
+    resources = document.get("resources") or {}
+    if not rows or not resources.get("as_set_up"):
+        return None
+    tick = float(document.get("tick_s", TICK_S))
+    kernel = np.ones(WINDOW) / WINDOW
+    traces = []
+    for row in rows:
+        latency, energy, idle = np.array(row["latency_s"]), np.array(row["energy_j"]), float(row["idle_w"])
+        paced = (energy + idle * np.maximum(0.0, tick - latency)) / tick
+        reach = np.convolve(np.pad(paced, WINDOW // 2, mode="edge"), kernel, "same")[WINDOW // 2:WINDOW // 2 + len(paced)]
+        traces.append((np.array(row["idle_before_w"]), reach, np.array(row["idle_after_w"])))
+    parts = []
+    for k in range(3):
+        length = min(len(t[k]) for t in traces)
+        parts.append(np.median(np.array([t[k][:length] for t in traces]), axis=0))
+    before, reach, after = parts
+    times = np.concatenate([(np.arange(len(before)) - len(before)) * tick, np.arange(len(reach)) * tick,
+                            len(reach) * tick + np.arange(len(after)) * tick])
+    values = np.concatenate([before, reach, after])
+    from rak_energy_efficiency_benchmark import metrics
+    above = metrics.run(document)["j_per_s_above_paced"]
+    ENERGY_DATA.extend((controller, device, n, "j_per_s_total_paced", resources["label"], "%.2f" % t, "%.6g" % v)
+                       for t, v in zip(times, values))
+    return times, values, above, len(reach) * tick
+
+
 def panel(ax, letter, title, x=-.15, y=1.11, pad=6):
     ax.text(x, y, letter, transform=ax.transAxes, fontweight="bold", fontsize=9, va="bottom")
     ax.set_title(title, loc="left", pad=pad)
@@ -212,44 +253,58 @@ def main() -> None:
             t.set_color(robot[4])
         ax.tick_params(axis="x", length=0)
     panel(pos_ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.3, y=1.14, pad=13)
-    # c - the RAK model's energy per tick over the reach, TIAGo 1-7 DoF; legend: median per tick and times 1 DoF's
+    # c - the RAK model, TIAGo 1-7 DoF: idle -> reach -> idle; legend: J/s above baseline and its multiple of 1 DoF's
     ax = fig.add_subplot(middle[0, 1])
-    curves = {n: energy_curve("rak", n, "j_per_s") for n in range(1, 8)}
-    base = float(np.median(curves[1][1])) if curves.get(1) is not None else None
-    drawn, top, chips = False, 0.0, False
-    for n, curve in curves.items():
-        if curve is not None:
-            level = float(np.median(curve[1]))
-            label = "%d: %.0f J/s" % (n, level) + ("" if base is None or n == 1 else " (%.1f×)" % (level / base))
-            ax.plot(*curve, color=plt.cm.viridis((n - 1) / 6.0), lw=1.0, label=label)
-            drawn, top = True, max(top, float(np.max(curve[1])))
-        chip = energy_curve("rak", n, "j_per_s", "spinnaker2")
-        if chip is not None:
-            ax.plot(*chip, color=plt.cm.viridis((n - 1) / 6.0), lw=1.0, ls="--")
-            top, chips = max(top, float(np.max(chip[1]))), True
+    drawn, chips, base, end = False, False, None, None
+    for n in range(1, 8):
+        for device in ("cpu", "spinnaker2"):
+            trace = power_trace("rak", n, device)
+            if trace is None:
+                continue
+            times, values, above, end = trace
+            if device == "cpu" and n == 1:
+                base = above
+            label = None
+            if device == "cpu":
+                label = "%d: %.0f" % (n, above) + ("" if base is None or n == 1 else " (%.1f×)" % (above / base))
+            ax.plot(times, values, color=plt.cm.viridis((n - 1) / 6.0), lw=.9, ls="-" if device == "cpu" else "--", label=label)
+            drawn, chips = True, chips or device != "cpu"
     if drawn:
-        ax.set(xlabel="Reach time (s)", ylabel="Energy above baseline (J/s)", xlim=(0, None), ylim=(0, 1.7 * top))
-        ax.legend(title="DoF: median (× 1 DoF)" + ("; dashed: SpiNNaker2" if chips else ""), fontsize=5, title_fontsize=5.5, frameon=False, ncol=2,
-                  loc="upper center", columnspacing=1.0, handlelength=1.5)
+        ax.axvspan(0, end, color="#59646A", alpha=.07, lw=0, zorder=0)
+        ax.set(xlabel="Time from reach start (s)", ylabel="Energy per second (J/s)", ylim=(0, None))
+        ax.set_xlim(left=ax.get_xlim()[0], right=ax.get_xlim()[1])
+        ax.set_ylim(top=ax.get_ylim()[1] * 1.6)
+        ax.legend(title="DoF: J/s above idle (× 1 DoF)" + ("; dashed: SpiNNaker2" if chips else ""), fontsize=5,
+                  title_fontsize=5.5, frameon=False, ncol=2, loc="upper center", columnspacing=1.0, handlelength=1.5)
     else:
         placeholder(ax, "not run yet")
     panel(ax, "c", "RAK model, TIAGo 1-7 DoF" + ("" if chips else " (CPU)"), x=-.25)
 
     # d, e - every controller on TIAGo 7-DoF: energy and latency per tick over the reach
     bottom = rows_gs[2].subgridspec(1, 2, wspace=.3)
-    for letter, col, quantity, ylabel, title in (("d", 0, "j_per_s", "Energy above baseline (J/s)", "Energy, TIAGo 7-DoF"),
+    for letter, col, quantity, ylabel, title in (("d", 0, "j_per_s", "Energy per second (J/s)", "Energy, TIAGo 7-DoF (legend: above idle)"),
                                                  ("e", 1, "ms_per_s", "Compute time (ms/s)", "Latency, TIAGo 7-DoF")):
         ax = fig.add_subplot(bottom[0, col])
         drawn = False
+        end = None
         for key, label, colour, device in ENERGY_CONTROLLERS:
-            curve = energy_curve(key, 7, quantity, device)
+            if quantity == "j_per_s":
+                trace = power_trace(key, 7, device)
+                curve = None if trace is None else trace[:2]
+                if trace is not None:
+                    label, end = "%s: %.3g J/s" % (label, trace[2]), trace[3]
+            else:
+                curve = energy_curve(key, 7, quantity, device)
             if curve is not None:
                 ax.plot(*curve, color=colour, lw=1.0, label=label, ls="--" if device != "cpu" else "-")
                 drawn = True
         if drawn:
             if quantity == "ms_per_s":
                 ax.axhline(1000.0, color="#59646A", lw=.8, ls=":", zorder=1)       # real time
-            ax.set(yscale="log", xlabel="Reach time (s)", ylabel=ylabel, xlim=(0, None))
+                ax.set(yscale="log", xlabel="Reach time (s)", ylabel=ylabel, xlim=(0, None))
+            else:
+                ax.axvspan(0, end, color="#59646A", alpha=.07, lw=0, zorder=0)
+                ax.set(yscale="log", xlabel="Time from reach start (s)", ylabel=ylabel)
             ax.legend(fontsize=5, frameon=False, loc="best")
         else:
             placeholder(ax, "not run yet")

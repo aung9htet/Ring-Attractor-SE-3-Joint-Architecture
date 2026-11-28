@@ -26,7 +26,7 @@ rak_energy_efficiency_benchmark/host.bash show --check || { say "the host is not
 one() {   # CONTROLLER DOF
     say "start $1 tiago$2"
     if docker/run.bash nest --image baselines --rapl --cpuset "$BENCH_CPUS" --memory "$MEMORY" -- \
-            "export BENCH_OTHERS_ON=$(systemctl show user.slice -p AllowedCPUs --value); python3 -B -m rak_energy_efficiency_benchmark run --controller $1 --dof $2 --pairs $PAIRS --threads $THREADS --idle-s $IDLE_S"; then
+            "export BENCH_OTHERS_ON=$(systemctl show user.slice -p AllowedCPUs --value); python3 -B -m rak_energy_efficiency_benchmark run --controller $1 --dof $2 --pairs $PAIRS --threads $THREADS --idle-s $IDLE_S --idle-around-s $IDLE_AROUND_S --reach-s $REACH_S"; then
         say "done $1 tiago$2"
     else
         say "FAILED $1 tiago$2 (run this script again to resume)"

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import time
+from typing import List
 
 HOST_COUNTER = "/sys/class/powercap/intel-rapl:0/energy_uj"
 ROOT = os.environ.get("RAPL_ROOT", "/sys/class/powercap/intel-rapl:0")   # docker/run.bash --rapl: /rapl/intel-rapl:0
@@ -45,3 +46,16 @@ def idle_power(rapl: Rapl, seconds: float = 10.0) -> float:
     time.sleep(float(seconds))
     e1, t1 = rapl.read(), time.perf_counter()
     return rapl.joules(e0, e1) / (t1 - t0)
+
+
+def idle_trace(rapl: Rapl, seconds: float, bin_s: float) -> List[float]:
+    """The package's power (W) with nothing of ours running, in bins of ``bin_s`` over ``seconds``."""
+
+    out: List[float] = []
+    e0, t0 = rapl.read(), time.perf_counter()
+    for k in range(int(round(seconds / bin_s))):
+        time.sleep(max(0.0, t0 + (k + 1) * bin_s - time.perf_counter()))
+        e1, t1 = rapl.read(), time.perf_counter()
+        out.append(rapl.joules(e0, e1) / (t1 - t0))
+        e0, t0 = e1, t1
+    return out

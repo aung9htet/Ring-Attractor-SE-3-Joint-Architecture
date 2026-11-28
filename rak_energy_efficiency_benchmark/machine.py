@@ -12,7 +12,8 @@ import platform
 from typing import Any, Dict, List
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SET_UP_KEYS = ("BENCH_CPUS", "RESERVED_CPUS", "HOST_CPUS", "THREADS", "MEMORY", "BOOST", "GOVERNOR", "IDLE_S")
+SET_UP_KEYS = ("BENCH_CPUS", "RESERVED_CPUS", "HOST_CPUS", "THREADS", "MEMORY", "BOOST", "GOVERNOR", "IDLE_S",
+               "IDLE_AROUND_S", "REACH_S")
 
 
 def config() -> Dict[str, str]:

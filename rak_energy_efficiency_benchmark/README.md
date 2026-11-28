@@ -3,10 +3,10 @@
 How much energy and time each controller spends per 50 ms control tick while it reaches, measured on this machine's
 CPU. TIAGo only. SpiNNaker2 measurements of the RAK model are added later, beside the CPU runs.
 
-- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints: energy above baseline (J/s) over the reach, and how many
-  times 1 DoF's each DoF uses.
-- **Fig. 6d:** every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS): energy above baseline
-  (J/s) over the reach.
+- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints: energy per second (J/s) through idle (2 s), the reach (25 s)
+  and idle again (2 s), so the rise from idle and the fall back after the reach show. The legend gives J/s above idle
+  and how many times 1 DoF's each DoF uses.
+- **Fig. 6d:** the same view for every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS).
 - **Fig. 6e:** the same runs: compute time (ms/s) over the reach; 1000 ms/s (real time) is dotted.
 
 SpiNNaker2 runs of the RAK model are drawn beside the CPU ones (dashed in c) once their files exist; see
@@ -22,6 +22,8 @@ Every device is compared on the same two numbers, computed by the same code (`me
   - **total:** everything the device's meter counts, its baseline included;
   - **above baseline:** total minus baseline power × the time counted. This is what running the controller adds, and
     what Fig. 6c, d show.
+- **Traces (Fig. 6c, d):** J/s with the baseline included, so idle is the baseline power. During the reach it is the
+  paced J/s per second of reach time.
 - **Paced:** a device paced in real time (SpiNNaker2 runs on a timer and sleeps until the next tick) also spends its
   baseline while it waits. The CPU runs tick after tick without waiting. So `metrics.py` also gives the CPU's *paced*
   numbers: each tick lasts at least 50 ms, and any rest is spent at baseline power. A run slower than real time is
@@ -34,7 +36,11 @@ numbers and the resources it was measured on. A file that cannot be compared is 
 
 - **Arm:** TIAGo's kinematic arm (`--plant light` elsewhere in this repo): no physics simulator, the joints follow
   their commands within their speed limits. No simulator runs, so the CPU's power is the controller's own.
-- **Reaches:** the first 5 of the arm's 30 test pairs, the same task and limits as the paper's runs.
+- **Reaches:** the arm's 30 test pairs (`PAIRS`), the same task and limits as the paper's runs. Every reach runs the
+  full 25 s of reach time (`REACH_S`) and does not stop when the arm settles, so every run has the same length and
+  the traces fill the axis. Whether it reached is read at its end.
+- **Idle around each reach:** after the arm is placed, 2 s of idle (`IDLE_AROUND_S`), then the reach, then 2 s of idle,
+  recorded in 50 ms bins (`idle_before_w`, `idle_after_w`).
 - **Controllers, each as in its paper run:**
   - **RAK model:** built only from the exported network in `rak_tiago_inference/configs/tiago{n}/` (`config.json`
     and `weights.npz`), through `ExportedNetwork`. NEST on the CPU, `THREADS` threads (8).
@@ -91,7 +97,9 @@ change it (defaults for this machine, an AMD Ryzen 9 7900X with 12 cores, 24 CPU
 | `MEMORY` | `16g` | RAM of the run container, without swap (Docker `--memory`, `--memory-swap`). |
 | `BOOST` | `0` | CPU boost off: the clock no longer jumps with temperature and load. |
 | `GOVERNOR` | `performance` | The clock policy on every CPU (Linux cpufreq). |
-| `PAIRS`, `IDLE_S` | `5`, `10` | Reaches per run; seconds of idle power measured before each run. |
+| `PAIRS`, `IDLE_S` | `30`, `10` | Reaches per run; seconds of idle power measured before each run (the baseline). |
+| `IDLE_AROUND_S` | `2` | Idle recorded just before and just after every reach. |
+| `REACH_S` | `25` | Reach time of every reach; never ended early. |
 
 How they are applied:
 - **On the host, `sudo host.bash prepare`:**
@@ -142,7 +150,8 @@ tail -f rak_energy_efficiency_benchmark/logs/run_all.log          # one line per
 sudo rak_energy_efficiency_benchmark/host.bash restore            # afterwards: the machine as before
 ```
 
-On this machine all runs take about 40–60 minutes. Runs never overlap, and running `run_all.bash` again after a stop
+On this machine all runs take about 6–7 hours, most of it PETS (about 3 h: 0.6 s of computing per 50 ms tick) and
+the RAK model with 6 and 7 joints (about 1.5 h). Runs never overlap, and running `run_all.bash` again after a stop
 goes on where it stopped. To measure again from scratch, move `results/` away first.
 
 One run by hand, with the same set-up (the baselines image has NEST and PyTorch):
@@ -178,6 +187,8 @@ The CPU side here is measured the same way in every respect that matters:
 | **`energy_j`** per control tick | the CPU package, over that same window, total (baseline included) | the chip total over that window, all voltage domains |
 | **`idle_w`** | the package with nothing of ours running, 10 s before each run | the chip with the network loaded and the cores asleep, on the same meter |
 | **`tick_s`** | 0.05 | 0.05 |
+| **Reach** | 25 s of reach time (500 ticks), never ended early | the same |
+| **`idle_before_w`, `idle_after_w`** | 2 s of idle just before and after each reach, power per 50 ms bin | the same, on the chip's meter |
 | **`resources`** | `machine.py` (CPU, cores, threads, RAM, clock) | `device: "spinnaker2"`, a `label` (e.g. "SpiNNaker2, 1 chip, N of 152 cores, 150 MHz, 0.5 V"), the board, and `as_set_up` |
 
 Points to keep in mind:
