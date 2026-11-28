@@ -34,7 +34,10 @@ trap 'say "stopped"; stop_all' EXIT
 one() {   # one ARM
     local name=kangaroo-rak-$1
     say "start Kangaroo $name"
-    if ! "$run" up "$name"; then say "FAILED to start $name"; return 1; fi
+    if ! "$run" up "$name"; then                     # a start-up can fail now and then (MuJoCo's window): once more
+        say "start of $name failed, trying once more in 30 s"; sleep 30
+        if ! "$run" up "$name"; then say "FAILED to start $name"; return 1; fi
+    fi
     say "start [$name]"
     if "$run" exec "$name" -- "python3 -B -m kangaroo_rak reach --arm $1 --threads $THREADS"; then
         say "done [$name]"
@@ -46,8 +49,8 @@ one() {   # one ARM
 
 "$run" build || { say "image build failed"; exit 1; }
 stop_all
-say "Kangaroo runs: RAK model, left and right arm"
-for arm in left right; do
+say "Kangaroo runs: RAK model, arm(s): ${ARMS:-left right}"
+for arm in ${ARMS:-left right}; do                      # ARMS=left: one arm only
     one "$arm" >> "$logs/rak_$arm.log" 2>&1 &
     sleep 45                                  # one simulation comes up at a time
 done

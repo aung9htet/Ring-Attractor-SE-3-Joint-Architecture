@@ -11,3 +11,9 @@ RUN curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o 
     && apt-key del F42ED6FBAB17C654 > /dev/null 2>&1 || true
 RUN apt-get update && apt-get install -y --no-install-recommends ros-noetic-ur-gazebo ros-noetic-ur-description \
     && rm -rf /var/lib/apt/lists/*
+# the arm on a 0.8 m pedestal (14 of its 30 test start poses go below its base): ur_gazebo's own files with the base
+# raised, and a visual-only pedestal
+COPY ur5e_pedestal.xacro load_ur5e_pedestal.launch.xml ur5e_gazebo.launch pedestal.sdf /opt/
+# self-collision off, as on the other arms: with it on, the arm caught on itself between test poses and Gazebo's
+# physics then wound its joints several turns past their limits, so no later start pose could be reached
+RUN sed -i 's|<selfCollide>true</selfCollide>|<selfCollide>false</selfCollide>|' /opt/ros/noetic/share/ur_gazebo/urdf/ur_macro.xacro

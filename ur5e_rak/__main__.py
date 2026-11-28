@@ -2,6 +2,7 @@
 
     reach  [--plant gazebo|light] [--pairs 30] [--shard i/n] [--threads 8] [--max-minutes M]
     status [--plant gazebo|light] [--watch S]      one line per run: done / running / stopped / waiting
+    pairs                                          check the candidate pairs in Gazebo -> pairs.json (before reach)
     capture                                        the set-up picture of Fig. 6a (beside a Gazebo started with up NAME --gpu)
 
 ``--plant gazebo`` runs beside a Gazebo started with ``ur5e_rak/docker/run.bash up NAME``; ``light`` is the
@@ -57,7 +58,7 @@ def status_text(plant: str) -> str:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m " + __package__, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("reach", "status", "capture"))
+    parser.add_argument("command", choices=("reach", "status", "capture", "pairs"))
     parser.add_argument("--plant", choices=("gazebo", "light"), default="gazebo")
     parser.add_argument("--pairs", type=int, default=30)
     parser.add_argument("--shard", default="0/1", help="i/n: every n-th pair from the i-th on")
@@ -68,6 +69,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "capture":
         from .capture import main as capture
         capture()
+        return 0
+    if args.command == "pairs":
+        from .pairs import check
+        print("wrote", check(args.pairs))
         return 0
     if args.command == "reach":
         from .run import reach

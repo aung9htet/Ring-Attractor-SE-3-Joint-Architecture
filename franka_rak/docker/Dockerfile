@@ -13,3 +13,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends ros-noetic-fran
     && rm -rf /var/lib/apt/lists/*
 # franka_gazebo's own panda.launch with the FR3 description (the released 0.10.1 has no FR3 launch)
 COPY fr3_gazebo.launch /opt/fr3_gazebo.launch
+# a visual-only pedestal under the base (the base is raised to 0.8 m in fr3_gazebo.launch)
+COPY pedestal.sdf /opt/pedestal.sdf

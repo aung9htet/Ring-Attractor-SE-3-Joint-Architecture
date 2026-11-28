@@ -35,6 +35,10 @@ one() {   # one SHARD
     local name=${robot}-rak-$1
     say "start Gazebo $name"
     if ! "$run" up "$name"; then say "FAILED to start $name"; return 1; fi
+    if [ ! -f ${robot}_rak/pairs.json ]; then
+        if ! "$run" exec "$name" -- "python3 -B -m ${robot}_rak pairs"; then say "FAILED: pair check [$name]"; "$run" down "$name" > /dev/null 2>&1; return 1; fi
+        say "pairs checked [$name]"
+    fi
     if "$run" exec "$name" -- "python3 -B -m ${robot}_rak reach --threads $THREADS --shard $1/$SHARDS"; then
         say "done [$name]"
     else

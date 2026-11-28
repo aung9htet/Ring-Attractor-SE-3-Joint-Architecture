@@ -20,8 +20,9 @@ from reaching_benchmark.plants.gazebo_robot import RosLink
 
 from .chains import JOINT_NAMES
 
-#: the trajectory controller ur_gazebo starts (its ur5e_controllers.yaml), with Universal Robots' own gains, untouched
-COMMAND_TOPIC = "/eff_joint_traj_controller/command"
+#: ur_gazebo's position trajectory controller (its ur5e_controllers.yaml), on the position interface: the effort one
+#: (the default) tracked 0.06 rad off with the wrists swinging, so the arm never settled at a start pose
+COMMAND_TOPIC = "/pos_joint_traj_controller/command"
 JOINT_STATES_TOPIC = "/joint_states"
 
 

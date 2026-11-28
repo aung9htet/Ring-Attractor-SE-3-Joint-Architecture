@@ -12,8 +12,8 @@
 set -uo pipefail
 robot=ur5e
 title="UR5e"
-launch='roslaunch ur_gazebo ur5e_bringup.launch gui:=false paused:=false'
-controller=eff_joint_traj_controller
+launch='roslaunch /opt/ur5e_gazebo.launch transmission_hw_interface:=hardware_interface/PositionJointInterface controllers:="joint_state_controller pos_joint_traj_controller" stopped_controllers:=""'
+controller=pos_joint_traj_controller
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 here="$repo_dir/${robot}_rak/docker"
