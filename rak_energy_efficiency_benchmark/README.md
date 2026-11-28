@@ -3,7 +3,8 @@
 How much energy and time each controller spends per 50 ms control tick while it reaches, measured on this machine's
 CPU. TIAGo only. SpiNNaker2 measurements of the RAK model are added later, beside the CPU runs.
 
-- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints. CPU power over the reach.
+- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints. Energy per tick (J) over the reach, and how many times
+  1 DoF's each DoF uses.
 - **Fig. 6d:** every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS). Energy per tick over the reach.
 - **Fig. 6e:** the same runs. Compute time (latency) per tick over the reach; the 50 ms tick (real time) is dotted.
 

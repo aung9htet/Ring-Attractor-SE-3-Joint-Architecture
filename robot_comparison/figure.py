@@ -9,7 +9,8 @@ Rows:
   top). TIAGo is the paper's run (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``); the others
   come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
   Every arm is asked for the full pose (orientation and position), Kangaroo's four-joint arm too;
-* **c**: the RAK model's CPU power over the reach (above idle, while it computes), TIAGo 1-7 DoF, from
+* **c**: the RAK model's CPU energy per tick over the reach (above idle), TIAGo 1-7 DoF; the legend gives each DoF's
+  median per tick and how many times 1 DoF's it is; from
   ``rak_energy_efficiency_benchmark/`` (the exported network of ``rak_tiago_inference``); SpiNNaker2 replaces it later;
 * **d, e**: every controller on TIAGo 7-DoF, energy per tick above idle and compute time per tick, over the reach
   (dotted: the 50 ms tick, real time). CPU runs; the SpiNNaker2 run of the RAK model is added later.
@@ -206,17 +207,21 @@ def main() -> None:
             t.set_color(robot[4])
         ax.tick_params(axis="x", length=0)
     panel(pos_ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.3, y=1.14, pad=13)
-    # c - the RAK model's CPU power over the reach, TIAGo 1-7 DoF
+    # c - the RAK model's energy per tick over the reach, TIAGo 1-7 DoF; legend: median per tick and times 1 DoF's
     ax = fig.add_subplot(middle[0, 1])
-    drawn = False
-    for n in range(1, 8):
-        curve = energy_curve("rak", n, "power_w")
+    curves = {n: energy_curve("rak", n, "energy_j") for n in range(1, 8)}
+    base = float(np.median(curves[1][1])) if curves.get(1) is not None else None
+    drawn, top = False, 0.0
+    for n, curve in curves.items():
         if curve is not None:
-            ax.plot(*curve, color=plt.cm.viridis((n - 1) / 6.0), lw=1.0, label="%d" % n)
-            drawn = True
+            level = float(np.median(curve[1]))
+            label = "%d: %.1f J" % (n, level) + ("" if base is None or n == 1 else " (%.1f×)" % (level / base))
+            ax.plot(*curve, color=plt.cm.viridis((n - 1) / 6.0), lw=1.0, label=label)
+            drawn, top = True, max(top, float(np.max(curve[1])))
     if drawn:
-        ax.set(xlabel="Reach time (s)", ylabel="CPU power above idle (W)", xlim=(0, None), ylim=(0, None))
-        ax.legend(title="DoF", fontsize=5, title_fontsize=5.5, frameon=False, ncol=2, loc="lower right")
+        ax.set(xlabel="Reach time (s)", ylabel="Energy per tick above idle (J)", xlim=(0, None), ylim=(0, 1.7 * top))
+        ax.legend(title="DoF: median per tick (× 1 DoF)", fontsize=5, title_fontsize=5.5, frameon=False, ncol=2,
+                  loc="upper center", columnspacing=1.0, handlelength=1.5)
     else:
         placeholder(ax, "not run yet")
     panel(ax, "c", "RAK model, TIAGo 1-7 DoF (CPU)", x=-.25)
