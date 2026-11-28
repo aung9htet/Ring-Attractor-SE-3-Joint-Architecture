@@ -1,0 +1,45 @@
+"""CPU package energy from the processor's own counter (RAPL, read through Linux powercap).
+
+``/sys/class/powercap/intel-rapl:0/energy_uj`` is the package's energy in microjoules since some start; it wraps at
+``max_energy_range_uj``. AMD Zen processors (this machine: Ryzen 9 7900X) report it under the same name. The counter
+is root-only by default; once after every boot::
+
+    sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj
+
+The counter covers the whole package (every core), so other programs add to it: run with the machine otherwise quiet.
+The idle power measured before each run is subtracted in the analysis.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+ROOT = "/sys/class/powercap/intel-rapl:0"
+
+
+class Rapl:
+    def __init__(self, root: str = ROOT) -> None:
+        self.path = os.path.join(root, "energy_uj")
+        try:
+            with open(os.path.join(root, "max_energy_range_uj"), encoding="ascii") as stream:
+                self.wrap = int(stream.read())
+            self.read()
+        except OSError as error:
+            raise RuntimeError("cannot read %s (%s). Once after every boot: sudo chmod a+r %s" % (self.path, error, self.path)) from error
+
+    def read(self) -> int:
+        with open(self.path, encoding="ascii") as stream:
+            return int(stream.read())
+
+    def joules(self, before: int, after: int) -> float:
+        return ((after - before) % self.wrap) * 1e-6
+
+
+def idle_power(rapl: Rapl, seconds: float = 10.0) -> float:
+    """The package's power (W) with nothing of ours running, over ``seconds``."""
+
+    e0, t0 = rapl.read(), time.perf_counter()
+    time.sleep(float(seconds))
+    e1, t1 = rapl.read(), time.perf_counter()
+    return rapl.joules(e0, e1) / (t1 - t0)

@@ -499,3 +499,16 @@ node and synapse, Git LFS). A runner that uses only those two files reaches with
 a SpiNNaker2 port. `python -m rak_tiago_inference check` shows the rebuilt network matches the original within one
 ring index on every DoF.
 
+
+## Energy and latency on the CPU (Fig. 6c–e)
+
+[rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) measures, per 50 ms tick of a reach on
+TIAGo's kinematic arm, each controller's compute time and the CPU package's energy (its RAPL counter). The RAK model
+runs from the exported network of `rak_tiago_inference` only, with 1 to 7 joints (Fig. 6c); every controller runs on
+TIAGo 7-DoF (Fig. 6d, e). SpiNNaker2 runs of the RAK model are added later.
+
+```bash
+sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj      # once after every boot
+nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &
+python3 -m rak_energy_efficiency_benchmark status --watch 60
+```

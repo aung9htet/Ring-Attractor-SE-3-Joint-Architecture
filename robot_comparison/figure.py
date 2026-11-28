@@ -9,7 +9,10 @@ Rows:
   top). TIAGo is the paper's run (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``); the others
   come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
   Every arm is asked for the full pose (orientation and position), Kangaroo's four-joint arm too;
-* **c, d, e**: energy efficiency, placeholders to be filled later.
+* **c**: the RAK model's CPU power over the reach (above idle, while it computes), TIAGo 1-7 DoF, from
+  ``rak_energy_efficiency_benchmark/`` (the exported network of ``rak_tiago_inference``); SpiNNaker2 replaces it later;
+* **d, e**: every controller on TIAGo 7-DoF, energy per tick above idle and compute time per tick, over the reach
+  (dotted: the 50 ms tick, real time). CPU runs; the SpiNNaker2 run of the RAK model is added later.
 
 Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data ``fig6b_reaches.csv``.
 """
@@ -76,6 +79,47 @@ def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
         return 1000.0 * workspace(get_chain(chain_name)).radius
     except Exception:  # noqa: BLE001  (a robot folder not there yet)
         return None
+
+
+ENERGY = os.path.join(REPO, "rak_energy_efficiency_benchmark", "results")
+ENERGY_CONTROLLERS = [("rak", "RAK (NEST)", "#3A3F44"), ("dls_ik", "DLS IK", "#7A7A7A"), ("ccd_ik", "CCD IK", "#A6761D"),
+                      ("mpc_nn_dynamics", "NN dynamics + MPC", "#1B9E77"), ("pets", "PETS", "#7570B3")]
+TICK_S = 0.05
+WINDOW = 10           # ticks averaged (0.5 s of reach time): a fast tick is shorter than the counter's ~1 ms update
+
+
+def energy_curve(controller: str, n: int, quantity: str):
+    """Over reach time, the median over the run's reaches of: ``power_w`` (CPU package power above idle while the
+    controller computes), ``energy_j`` (energy above idle per tick) or ``latency_s`` (compute time per tick); power and
+    energy averaged over WINDOW ticks. Drawn while at least half of the reaches are still going. None if not run."""
+
+    path = os.path.join(ENERGY, "%s_tiago%d.json" % (controller, n))
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as stream:
+        document = json.load(stream)
+    rows = document.get("rows", [])
+    if not rows:
+        return None
+    kernel = np.ones(WINDOW)
+    traces = []
+    for row in rows:
+        latency, energy = np.array(row["latency_s"]), np.array(row["energy_j"])
+        above = energy - float(row["idle_w"]) * latency
+        summed_l = np.convolve(latency, kernel, "same")
+        summed_e = np.convolve(above, kernel, "same")
+        count = np.convolve(np.ones_like(latency), kernel, "same")
+        traces.append({"power_w": summed_e / np.maximum(summed_l, 1e-12), "energy_j": summed_e / count,
+                       "latency_s": latency}[quantity])
+    length = max(len(t) for t in traces)
+    table = np.full((len(traces), length), np.nan)
+    for i, t in enumerate(traces):
+        table[i, :len(t)] = t
+    keep = np.sum(np.isfinite(table), axis=0) >= max(1, (len(traces) + 1) // 2)
+    median = np.nanmedian(table[:, keep], axis=0)
+    if quantity == "energy_j":
+        median = np.maximum(median, 1e-9)                  # log axis: an average at or below idle is drawn at 1 nJ
+    return np.arange(int(np.sum(keep))) * float(document.get("tick_s", TICK_S)), median
 
 
 def panel(ax, letter, title, x=-.15, y=1.11, pad=6):
@@ -151,16 +195,40 @@ def main() -> None:
             t.set_color(robot[4])
         ax.tick_params(axis="x", length=0)
     panel(pos_ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.3, y=1.14, pad=13)
+    # c - the RAK model's CPU power over the reach, TIAGo 1-7 DoF
     ax = fig.add_subplot(middle[0, 1])
-    placeholder(ax, "Energy efficiency\n(to come)")
-    panel(ax, "c", "Energy efficiency", x=-.08)
+    drawn = False
+    for n in range(1, 8):
+        curve = energy_curve("rak", n, "power_w")
+        if curve is not None:
+            ax.plot(*curve, color=plt.cm.viridis((n - 1) / 6.0), lw=1.0, label="%d" % n)
+            drawn = True
+    if drawn:
+        ax.set(xlabel="Reach time (s)", ylabel="CPU power above idle (W)", xlim=(0, None), ylim=(0, None))
+        ax.legend(title="DoF", fontsize=5, title_fontsize=5.5, frameon=False, ncol=2, loc="lower right")
+    else:
+        placeholder(ax, "not run yet")
+    panel(ax, "c", "RAK model, TIAGo 1-7 DoF (CPU)", x=-.25)
 
-    # d, e - energy
+    # d, e - every controller on TIAGo 7-DoF: energy and latency per tick over the reach
     bottom = rows_gs[2].subgridspec(1, 2, wspace=.3)
-    for letter, col in (("d", 0), ("e", 1)):
+    for letter, col, quantity, ylabel, title in (("d", 0, "energy_j", "Energy per tick above idle (J)", "Energy, TIAGo 7-DoF (CPU)"),
+                                                 ("e", 1, "latency_s", "Latency per tick (s)", "Latency, TIAGo 7-DoF (CPU)")):
         ax = fig.add_subplot(bottom[0, col])
-        placeholder(ax, "Energy efficiency\n(to come)")
-        panel(ax, letter, "Energy efficiency", x=-.06)
+        drawn = False
+        for key, label, colour in ENERGY_CONTROLLERS:
+            curve = energy_curve(key, 7, quantity)
+            if curve is not None:
+                ax.plot(*curve, color=colour, lw=1.0, label=label)
+                drawn = True
+        if drawn:
+            if quantity == "latency_s":
+                ax.axhline(TICK_S, color="#59646A", lw=.8, ls=":", zorder=1)
+            ax.set(yscale="log", xlabel="Reach time (s)", ylabel=ylabel, xlim=(0, None))
+            ax.legend(fontsize=5, frameon=False, loc="best")
+        else:
+            placeholder(ax, "not run yet")
+        panel(ax, letter, title, x=-.12)
 
     for ext in ("pdf", "svg", "png"):
         fig.savefig(os.path.join(FIGURES, "fig6_robots." + ext), dpi=300, facecolor="white",

@@ -918,14 +918,13 @@ L 494.475591 161.063678
 " style="fill: none; stroke: #c8cdd0; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_36">
-    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'" transform="translate(400.599778 208.626746)">Energy efficiency</text>
-    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'" transform="translate(412.889857 215.905324)">(to come)</text>
+    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'; text-anchor: middle" x="428.662513" y="212.266035" transform="rotate(-0 428.662513 212.266035)">not run yet</text>
    </g>
    <g id="text_37">
-    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="352.319343" y="148.322031" transform="rotate(-0 352.319343 148.322031)">c</text>
+    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="329.942896" y="148.322031" transform="rotate(-0 329.942896 148.322031)">c</text>
    </g>
    <g id="text_38">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="362.849435" y="155.063678" transform="rotate(-0 362.849435 155.063678)">Energy efficiency</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="362.849435" y="155.063678" transform="rotate(-0 362.849435 155.063678)">RAK model, TIAGo 1-7 DoF (CPU)</text>
    </g>
   </g>
   <g id="axes_8">
@@ -960,14 +959,13 @@ L 237.804587 309.504788
 " style="fill: none; stroke: #c8cdd0; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_39">
-    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'" transform="translate(111.022237 350.623234)">Energy efficiency</text>
-    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'" transform="translate(123.312315 357.901812)">(to come)</text>
+    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'; text-anchor: middle" x="139.084971" y="354.262523" transform="rotate(-0 139.084971 354.262523)">not run yet</text>
    </g>
    <g id="text_40">
-    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="28.519" y="298.180958" transform="rotate(-0 28.519 298.180958)">d</text>
+    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="16.672646" y="298.180958" transform="rotate(-0 16.672646 298.180958)">d</text>
    </g>
    <g id="text_41">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="303.504788" transform="rotate(-0 40.365354 303.504788)">Energy efficiency</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="303.504788" transform="rotate(-0 40.365354 303.504788)">Energy, TIAGo 7-DoF (CPU)</text>
    </g>
   </g>
   <g id="axes_9">
@@ -1002,14 +1000,13 @@ L 494.475591 309.504788
 " style="fill: none; stroke: #c8cdd0; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_42">
-    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'" transform="translate(367.69324 350.623234)">Energy efficiency</text>
-    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'" transform="translate(379.983318 357.901812)">(to come)</text>
+    <text style="fill: #8a9296; font: 6.5px 'DejaVu Sans'; text-anchor: middle" x="395.755974" y="354.262523" transform="rotate(-0 395.755974 354.262523)">not run yet</text>
    </g>
    <g id="text_43">
-    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="285.190003" y="298.180958" transform="rotate(-0 285.190003 298.180958)">e</text>
+    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="273.343649" y="298.180958" transform="rotate(-0 273.343649 298.180958)">e</text>
    </g>
    <g id="text_44">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="297.036357" y="303.504788" transform="rotate(-0 297.036357 303.504788)">Energy efficiency</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="297.036357" y="303.504788" transform="rotate(-0 297.036357 303.504788)">Latency, TIAGo 7-DoF (CPU)</text>
    </g>
   </g>
  </g>
