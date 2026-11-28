@@ -2,8 +2,9 @@
 
 The same task as every TIAGo reach of the paper: the 30 reported test pairs of the arm
 (``reaching_benchmark.targets.pose_pairs(chain, 30, TEST_SEED)``), placement at each pair's start, the travelling
-written goal, the 50 ms tick, the settle rule and the 25 s limit. Kangaroo's arms have four joints, so the task is the
-position alone (``default_task``); a reach succeeds within 5% of the arm's reach of the goal.
+written goal, the 50 ms tick, the settle rule and the 25 s limit. The task is the full pose (orientation and position),
+as on TIAGo 7-DoF, although the arm has four joints: every goal is the hand pose of a joint pose of the same arm, so it
+can be reached exactly. A reach succeeds within 5 deg and 5% of the arm's reach of the goal.
 
 The same RAK experiment as the TIAGo reaches in Gazebo (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``):
 the plain RAK model (``build_pose_ik``, matrix method), kernel seed 1, kappa 1, 8 NEST threads, ``PoseIkSession`` with
@@ -25,7 +26,7 @@ from reaching_benchmark.benchmark import test_pairs, tick_progress
 from reaching_benchmark.geometry.chains import get_chain, workspace
 from reaching_benchmark.geometry.rotations import wrap
 from reaching_benchmark.progress import Progress, say
-from reaching_benchmark.task import IkDesign, default_task
+from reaching_benchmark.task import IkDesign
 
 from . import chains as _chains  # noqa: F401  (registers the arms)
 
@@ -33,6 +34,7 @@ RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 PLANTS = ("mujoco", "light")
 ARMS = ("left", "right")
 KERNEL_SEED = 1
+TASK = "pose"                  # the full pose, as Fig. 6 compares the robots on SE(3) reaching
 
 
 def run_name(plant: str, arm: str, shard: Tuple[int, int] = (0, 1)) -> str:
@@ -85,7 +87,7 @@ def reach(arm: str, plant: str = "mujoco", pairs: int = 30, shard: Tuple[int, in
 
     started = time.time()
     chain = get_chain("kangaroo_%s4" % arm)
-    design = IkDesign(task=default_task(chain.n), kappa=1.0)
+    design = IkDesign(task=TASK, kappa=1.0)
     path = run_path(plant, arm, shard)
     earlier = read(path)
     rows: List[Dict[str, Any]] = list(earlier.get("rows", []))

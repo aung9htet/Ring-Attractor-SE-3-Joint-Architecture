@@ -8,7 +8,7 @@ Rows:
   capped interquartile whiskers, its success limit (5% of its arm's reach, dotted) and targets reached (numbers on
   top). TIAGo is the paper's run (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``); the others
   come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
-  Arms with six joints or more are asked for the full pose, Kangaroo's four for the position;
+  Every arm is asked for the full pose (orientation and position), Kangaroo's four-joint arm too;
 * **c, d, e**: energy efficiency, placeholders to be filled later.
 
 Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data ``fig6b_reaches.csv``.
@@ -125,7 +125,7 @@ def main() -> None:
                 ax.text(j, .5, "not run yet", ha="center", va="center", rotation=90, fontsize=5.2, color="#59646A",
                         transform=ax.get_xaxis_transform())
             continue
-        pose = key != "kangaroo"                                   # Kangaroo's 4 joints are asked for the position only
+        pose = True
         for ax, v in ((pos_ax, 100.0 * np.array([r["final_error_reach"] for r in rows])),
                       (deg_ax, np.array([r["final_error_deg"] for r in rows]) if pose else None)):
             if v is None:
@@ -142,7 +142,7 @@ def main() -> None:
         out += [[key, r["index"], r["final_error_reach"] * radius, 100.0 * r["final_error_reach"],
                  r["final_error_deg"] if pose else "", int(bool(r["reached"]))] for r in rows]
     for ax, limit, top_, ylabel in ((pos_ax, 100.0 * TOL_FRAC, 10.0, "Final position error (% of arm's reach)"),
-                                    (deg_ax, 5.0, 10.0, "Final orientation error (deg)")):
+                                    (deg_ax, 5.0, 12.0, "Final orientation error (deg)")):
         ax.axhline(limit, color="#59646A", lw=.8, ls=":", zorder=1)
         ax.set(ylim=(0, top_), xlim=(-.6, len(ROBOTS) - .4), xticks=range(len(ROBOTS)), ylabel=ylabel)
         ax.set_xticklabels([label.split("\n")[0].replace(" (left arm)", "\n(left arm)").replace("Franka Research 3", "FR3")

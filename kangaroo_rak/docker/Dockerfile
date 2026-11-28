@@ -27,6 +27,9 @@ ENV PYTHONPATH=/usr/local/nest/lib/python3.10/site-packages
 RUN echo 'source /opt/ros/humble/setup.bash' >> /etc/bash.bashrc
 ENV NVIDIA_DRIVER_CAPABILITIES=all
 
+# a virtual display: MuJoCo's window opens there, never on the desktop (this build of the plugin needs a display)
+RUN apt-get update && apt-get install -y --no-install-recommends xvfb && rm -rf /var/lib/apt/lists/*
+
 COPY kangaroo_sim.launch.py /opt/kangaroo_sim.launch.py
 
 # MuJoCo's Python bindings and software OpenGL, only for the set-up picture of Fig. 6a (kangaroo_rak/capture.py renders

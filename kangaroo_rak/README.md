@@ -6,7 +6,7 @@ MuJoCo is run through ROS 2 Humble, in lock step with the 50 ms control tick. Th
 unchanged; this folder only adds the robot and its runs.
 
 - **Same task as the paper's TIAGo reaches:** each arm's 30 reported test pairs, placement at each pair's start, the travelling written goal, the 50 ms tick, the settle rule and the 25 s limit.
-- **Position only:** Kangaroo's official arms have four joints, so the task is the position alone (as for TIAGo 4-DoF). A reach succeeds within 5% of the arm's reach of the goal.
+- **Full pose:** Kangaroo's official arms have four joints, but the task is still the full pose (orientation and position), as on the other robots of Fig. 6. Every goal is the hand pose of a joint pose of the same arm, so it can be reached exactly. A reach succeeds within 5° and 5% of the arm's reach of the goal.
 - **No new calibration:** the RAK model's calibrations do not depend on the arm, so it runs as it is.
 - **The same RAK experiment as on TIAGo in Gazebo** (`results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`): the plain RAK model (no predictive encoding), kernel seed 1, κ = 1, the default task settings, 8 NEST threads, and the same warm-up and placement. Only the arm and the simulator change.
 

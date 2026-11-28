@@ -37,17 +37,13 @@ run)
 up)
     name=${1:-}; [[ -n $name ]] || die 'up needs a NAME'
     build || die "building $KANGAROO_RAK_IMAGE failed"
-    [[ -n ${DISPLAY:-} ]] || die 'up needs a desktop session (DISPLAY): MuJoCo opens a window'
     [[ -z $(docker ps -aq -f "name=^${name}\$") ]] || die "a container named $name exists already: stop it with \"kangaroo_rak/docker/run.bash down $name\""
-    # the container runs detached and needs this file for as long as it lives, so it stays in /tmp
-    xauth_file=$(mktemp /tmp/kangaroo-rak-xauth.XXXXXX)
-    xauth nlist "$DISPLAY" | sed 's/^..../ffff/' | xauth -f "$xauth_file" nmerge -
-    chmod 644 "$xauth_file"
+    # MuJoCo's window goes to a virtual display (Xvfb) inside the container, never to the desktop: nothing pops up, and
+    # closing a window can no longer end the simulation
     docker run -d --init --name "$name" --shm-size 1g "${env_args[@]}" -e ROS_LOCALHOST_ONLY=1 \
         --gpus all -e NVIDIA_DRIVER_CAPABILITIES=all -e __NV_PRIME_RENDER_OFFLOAD=1 -e __GLX_VENDOR_LIBRARY_NAME=nvidia \
-        -e "DISPLAY=$DISPLAY" -e XAUTHORITY=/tmp/.xauth -v "$xauth_file:/tmp/.xauth:ro" -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
         -v "$repo_dir:/work" --entrypoint bash "$KANGAROO_RAK_IMAGE" \
-        -c 'source /opt/ros/humble/setup.bash; exec ros2 launch /opt/kangaroo_sim.launch.py' >/dev/null
+        -c 'Xvfb :99 -screen 0 1280x720x24 -nolisten tcp >/dev/null 2>&1 & export DISPLAY=:99; sleep 1; source /opt/ros/humble/setup.bash; exec ros2 launch /opt/kangaroo_sim.launch.py' >/dev/null
     started=$SECONDS
     until [[ $(docker exec "$name" bash -c 'source /opt/ros/humble/setup.bash; ros2 control list_controllers 2>/dev/null' | sed 's/\x1b\[[0-9;]*m//g' | grep -cE '^arm_(left|right)_controller .* active') == 2 ]]; do
         if [[ -z $(docker ps -q -f "name=^${name}\$") ]]; then
