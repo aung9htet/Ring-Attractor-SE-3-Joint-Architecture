@@ -3,7 +3,7 @@ controller's own), each built as in its paper run:
 
 * ``rak``: the RAK model from ``rak_tiago_inference/configs/tiago{n}/`` (config.json + weights.npz) only, through
   ``ExportedNetwork`` and ``ExportedLoop``: no calibration and nothing of ``ring_attractor_kinematics`` at run time.
-  NEST on the CPU, 8 threads as the paper's runs;
+  NEST on the CPU, 8 threads as the paper's runs (machine.env: THREADS);
 * ``dls_ik``, ``ccd_ik``: the classic solvers (``dls_ik.controller``, ``ccd_ik.controller``), one thread;
 * ``mpc_nn_dynamics``, ``pets``: the learned dynamics models trained for the paper (``results/<name>/training/model.pt``)
   with their MPC planners, in PyTorch on the CPU (``--device cuda``: on the GPU; the GPU's power is not measured).

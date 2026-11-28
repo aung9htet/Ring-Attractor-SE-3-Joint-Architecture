@@ -56,7 +56,7 @@ python3 -m kangaroo_rak status --watch 60     # one line per run: done / running
 tail -f kangaroo_rak/logs/*.log               # one line per reach, with a progress bar
 ```
 
-It needs a desktop session, because MuJoCo opens a window per simulation. It runs the RAK model on the left and the
+MuJoCo draws into a virtual screen inside its container (Xvfb), so no desktop is needed and no window opens. It runs the RAK model on the left and the
 right arm side by side, each with its own MuJoCo, then draws Fig. 6. Run it again after a
 stop and every run goes on where it stopped. Only one copy runs at a time.
 

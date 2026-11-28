@@ -1,6 +1,7 @@
 """``python -m rak_energy_efficiency_benchmark COMMAND``::
 
-    run    --controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets [--dof 7 | 1-7] [--pairs 5] [--threads 8] [--device cpu]
+    run    --controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets [--dof 7 | 1-7] [--pairs P] [--threads T]   (defaults: machine.env)
+           [--device cpu]
     status [--watch S]           one line per run: done / running / stopped / waiting
 
 Every run resumes where it stopped and shows a progress bar. ``run_all.bash`` runs them all, one after another (the
@@ -19,7 +20,10 @@ from typing import List, Optional
 HERE = os.path.dirname(os.path.abspath(__file__))
 #: (controller, DoF): 6c is the RAK model on TIAGo 1-7 DoF; 6d and 6e every controller on TIAGo 7-DoF
 RUNS = [("rak", n) for n in range(1, 8)] + [(c, 7) for c in ("dls_ik", "ccd_ik", "mpc_nn_dynamics", "pets")]
-PAIRS = 5
+from .machine import config  # noqa: E402
+
+MACHINE = config()                                     # machine.env: the defaults of run
+PAIRS = int(MACHINE.get("PAIRS", 5))
 
 
 def dofs(text: str) -> List[int]:
@@ -62,9 +66,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--controller", default="rak")
     parser.add_argument("--dof", default="7")
     parser.add_argument("--pairs", type=int, default=PAIRS)
-    parser.add_argument("--threads", type=int, default=8)
+    parser.add_argument("--threads", type=int, default=int(MACHINE.get("THREADS", 8)))
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--idle-s", type=float, default=10.0)
+    parser.add_argument("--idle-s", type=float, default=float(MACHINE.get("IDLE_S", 10)))
     parser.add_argument("--max-minutes", type=float, default=None)
     parser.add_argument("--watch", type=float, default=None)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)

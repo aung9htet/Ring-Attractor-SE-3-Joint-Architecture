@@ -32,23 +32,52 @@ benchmark of its own.
 
 ## Contents
 
-1. [Layout](#layout)
-2. [Install](#install)
-3. [Tests](#tests)
-4. [The reaching task](#the-reaching-task) (what every controller is measured on)
-5. [Results: how each one was produced](#results-how-each-one-was-produced)
-6. [Figures and analysis](#figures-and-analysis) (the paper's figures from `results/`; details in `analysis/README.md`)
-7. [Running the baselines (to fill Fig. 3b)](#running-the-baselines)
-8. [The learned baselines: protocol and settings](#the-learned-baselines-protocol-and-settings)
-9. [What each controller reads, is given and learns](#what-each-controller-reads-is-given-and-learns)
-10. [Gazebo](#gazebo)
-11. [Result files](#result-files)
-12. [Watching runs](#watching-runs)
-13. [The simulator](#the-simulator)
-14. [Code conventions](#code-conventions)
-15. [Licences and references](#licences-and-references)
-16. [Other robots (Fig. 6)](#other-robots-fig-6) (the same RAK experiment on PAL Kangaroo, Franka Research 3 and UR5e)
-17. [The RAK model as a fixed spiking network (towards SpiNNaker2)](#the-rak-model-as-a-fixed-spiking-network-towards-spinnaker2)
+1. [Reproducing every experiment](#reproducing-every-experiment) (where each figure's runs live, and the order)
+2. [Layout](#layout)
+3. [Install](#install)
+4. [Tests](#tests)
+5. [The reaching task](#the-reaching-task) (what every controller is measured on)
+6. [Results: how each one was produced](#results-how-each-one-was-produced)
+7. [Figures and analysis](#figures-and-analysis) (the paper's figures from `results/`; details in `analysis/README.md`)
+8. [Running the baselines (to fill Fig. 3b)](#running-the-baselines)
+9. [The learned baselines: protocol and settings](#the-learned-baselines-protocol-and-settings)
+10. [What each controller reads, is given and learns](#what-each-controller-reads-is-given-and-learns)
+11. [Gazebo](#gazebo)
+12. [Result files](#result-files)
+13. [Watching runs](#watching-runs)
+14. [The simulator](#the-simulator)
+15. [Code conventions](#code-conventions)
+16. [Licences and references](#licences-and-references)
+17. [Other robots (Fig. 6)](#other-robots-fig-6) (the same RAK experiment on PAL Kangaroo, Franka Research 3 and UR5e)
+18. [The RAK model as a fixed spiking network (towards SpiNNaker2)](#the-rak-model-as-a-fixed-spiking-network-towards-spinnaker2)
+19. [Energy and latency on the CPU (Fig. 6c–e)](#energy-and-latency-on-the-cpu-fig-6ce)
+
+## Reproducing every experiment
+
+Every experiment has its own folder with a README that gives the commands, the run times and what is written. Run
+everything from the repository root after [Install](#install). Each runner resumes where it stopped and shows a
+progress bar. The repository already holds every result, so the figures can be redrawn without running anything.
+
+| Experiment | Figures | README | Start it |
+|---|---|---|---|
+| RAK model on TIAGo: calibration, forward network, reaching (kinematic arm and Gazebo), joint and neuron loss, cost | Figs. 2–5 | [Results: how each one was produced](#results-how-each-one-was-produced), [Gazebo](#gazebo) | `docker/run.bash nest -- 'python3 -B -m ring_attractor_kinematics benchmark NAME'` |
+| Baselines on TIAGo: DLS IK, CCD IK, NN dynamics + MPC, PETS | Figs. 3b, 4 | [Running the baselines](#running-the-baselines) | see that section (Gazebo, one run at a time) |
+| PAL Kangaroo, left and right arm (MuJoCo) | Fig. 6a, b | [kangaroo_rak/](kangaroo_rak/README.md) | `nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &` |
+| Franka Research 3 (Gazebo) | Fig. 6a, b | [franka_rak/](franka_rak/README.md) | `nohup franka_rak/run_all.bash > /dev/null 2>&1 &` |
+| Universal Robots UR5e (Gazebo) | Fig. 6a, b | [ur5e_rak/](ur5e_rak/README.md) | `nohup ur5e_rak/run_all.bash > /dev/null 2>&1 &` |
+| The RAK model exported as a fixed spiking network, TIAGo 1–7 DoF | Fig. 6c–e input | [rak_tiago_inference/](rak_tiago_inference/README.md) | `docker/run.bash nest -- 'python3 -B -m rak_tiago_inference export --dof 1-7'` |
+| Energy and latency per tick on the CPU, every controller on TIAGo | Fig. 6c–e | [rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) | `sudo rak_energy_efficiency_benchmark/host.bash prepare`, then `nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &` |
+| Figures 1–5 from the results | Figs. 1–5 | [analysis/](analysis/README.md) | `docker/run.bash nest -- 'python3 -B -m analysis all'` |
+| Fig. 6 from the results | Fig. 6 | [robot_comparison/](robot_comparison/README.md) | `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'` |
+
+Order:
+1. **The TIAGo runs first:** the RAK model and the baselines. Everything else compares with them.
+2. **The robots of Fig. 6:** they need nothing from each other, but each Gazebo or MuJoCo uses several cores, so run
+   them one after another unless the machine is idle.
+3. **The export, then the energy runs:** the export (already in the repository) must come before the energy runs.
+   Run the energy runs on their own, with the machine idle: they pin their cores and fix the CPU clock, and anything
+   else running adds to the energy counter.
+4. **The figures, last.**
 
 ## Layout
 
@@ -449,11 +478,11 @@ repository changes.
 
 | Robot | Folder | Joints, task | Simulator | Image |
 | --- | --- | --- | --- | --- |
-| PAL Kangaroo (left and right arm) | [kangaroo_rak/](kangaroo_rak/README.md) | 4, position | MuJoCo, ROS 2 Humble | own (NEST compiled, ~15 min) |
+| PAL Kangaroo (left and right arm) | [kangaroo_rak/](kangaroo_rak/README.md) | 4, pose | MuJoCo, ROS 2 Humble | own (NEST compiled, ~15 min) |
 | Franka Research 3 | [franka_rak/](franka_rak/README.md) | 7, pose | Gazebo 11, ROS Noetic | model image + `franka_ros` |
 | Universal Robots UR5e | [ur5e_rak/](ur5e_rak/README.md) | 6, pose | Gazebo 11, ROS Noetic | model image + `universal_robot` |
 
-Each robot, in the background (Kangaroo needs a desktop session, because MuJoCo opens a window):
+Each robot, in the background (Kangaroo's MuJoCo draws into a virtual screen in its container, so no window opens):
 
 ```bash
 nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &      # Kangaroo, both arms side by side (~1-2 h)
@@ -507,8 +536,16 @@ TIAGo's kinematic arm, each controller's compute time and the CPU package's ener
 runs from the exported network of `rak_tiago_inference` only, with 1 to 7 joints (Fig. 6c); every controller runs on
 TIAGo 7-DoF (Fig. 6d, e). SpiNNaker2 runs of the RAK model are added later.
 
+Every run gets the same machine, set in `rak_energy_efficiency_benchmark/machine.env`:
+- pinned cores, with nothing else on them;
+- fixed threads and RAM, and no GPU;
+- CPU boost off, so the clock is steady.
+
+The README explains each setting and what it does not cover.
+
 ```bash
-sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj      # once after every boot
+sudo rak_energy_efficiency_benchmark/host.bash prepare          # apply machine.env on the host (after every boot)
 nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &
 python3 -m rak_energy_efficiency_benchmark status --watch 60
+sudo rak_energy_efficiency_benchmark/host.bash restore          # afterwards
 ```

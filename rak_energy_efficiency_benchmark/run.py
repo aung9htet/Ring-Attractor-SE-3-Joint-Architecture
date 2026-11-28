@@ -41,11 +41,15 @@ def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str =
     from reaching_benchmark.closed_loop import trial_row
     from reaching_benchmark.progress import Progress, say
 
+    from .machine import load, state
     from .meter import Meter
     from .power import Rapl, idle_power
 
     started = time.time()
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
+    machine = state()
+    if len(machine["cpus"]) < threads:
+        say("warning: %d threads on %d CPUs %s" % (threads, len(machine["cpus"]), machine["cpus"]))
     path = run_path(controller, n, device)
     earlier = read(path)
     rows: List[Dict[str, Any]] = list(earlier.get("rows", []))
@@ -72,13 +76,13 @@ def run(controller: str, n: int, pairs: int = 5, threads: int = 8, device: str =
         latency, energy = meter.stop()
         full = trial_row(trial, loop.design)
         row = {k: full[k] for k in KEEP if k in full}
-        row.update(index=pair.index, idle_w=idle_w, latency_s=latency, energy_j=energy)
+        row.update(index=pair.index, idle_w=idle_w, loadavg=load(), latency_s=latency, energy_j=energy)
         rows.append(row)
         rows.sort(key=lambda r: r["index"])
         progress.finish(bool(row["reached"]), "%s pair %d: %d ticks, median latency %.3g s, %.3g J (package) | %d done" % (
             label, pair.index, len(latency), sorted(latency)[len(latency) // 2], sum(energy), len(rows)))
         write(path, {"controller": controller, "arm": "tiago%d" % n, "plant": "light", "device": device, "tick_s": loop.dt,
-                     "design": loop.design.describe(), "described": described, "planned": pairs, "rows": rows,
+                     "design": loop.design.describe(), "described": described, "machine": machine, "planned": pairs, "rows": rows,
                      "wall_s": earlier.get("wall_s", 0.0) + time.time() - started})
     progress.close()
     return path

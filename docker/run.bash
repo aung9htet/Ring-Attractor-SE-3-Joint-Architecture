@@ -2,6 +2,7 @@
 # Containers for this repo: tests, calibration, benchmarks of every model, and the simulator.
 #
 #   docker/run.bash nest [--image baselines] [--cuda] [--out DIR] -- COMMAND        one-shot, no network
+#        [--rapl] [--cpuset CPUS] [--memory SIZE]       measurement options (rak_energy_efficiency_benchmark)
 #   docker/run.bash sim  [--port 8765] [--out DIR] -- COMMAND                      the same, with one port published on localhost
 #   docker/run.bash gazebo up NAME [--image baselines] [--cuda] [--gpu] [--port 8765] [--out DIR]
 #                                                       start Gazebo with the TIAGo in an empty world, in the background
@@ -16,6 +17,9 @@
 # learned baselines (mpc_nn_dynamics, pets) need; --cuda gives the container the NVIDIA GPUs for computing (PyTorch).
 # Gazebo: the world is gazebo/ring_ik.world (ground, light, one camera); --gpu renders through the desktop's X server,
 # which only the camera picture needs.  The port is the one a simulator started with "gazebo exec" will serve on.
+# --rapl mounts the CPU's energy counter read-only; --cpuset CPUS pins the container to those CPUs, in its own cgroup
+# (bench.slice, outside system.slice, which rak_energy_efficiency_benchmark/host.bash keeps off them); --memory SIZE
+# caps its RAM, without swap.
 # Progress bars of long runs go to stderr and redraw in place when this script's stderr is a terminal; with stderr
 # redirected (nohup, a log file) they print one line per trial instead.  REACHING_PROGRESS=bar|lines|off overrides.
 # The image has no pytest; tests use unittest:
@@ -28,7 +32,7 @@ source "$repo_dir/docker/image.env"
 setup='source /opt/ros/noetic/setup.bash; source /tiago_public_ws/devel/setup.bash; source /usr/local/nest/bin/nest_vars.sh; export PYTHONPATH=/work:${PYTHONPATH:-}; cd /work'
 banner='^\s*$|-- N E S T --|Copyright \(C\) 2004|Version: HEAD|Built: |This program is provided|NO WARRANTY|Problems or suggestions|Visit https://www.nest|Type .nest.help'
 die() { echo "Error: $*" >&2; exit 1; }
-usage() { sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 # how reaching_benchmark/progress.py draws: in place on a terminal, line by line otherwise (inside the container stderr is never one)
 progress_mode() { if [[ -n ${REACHING_PROGRESS:-} ]]; then echo "$REACHING_PROGRESS"; elif [[ -t 2 ]]; then echo bar; else echo lines; fi; }
 
@@ -113,13 +117,15 @@ PY
     esac
     exit 0
 fi
-out=; port=8765; image=model; cuda=0; rapl=0
+out=; port=8765; image=model; cuda=0; rapl=0; cpuset=; memory=
 while (($#)); do
     case "$1" in
         --out) out=$2; shift 2 ;;
         --image) image=$2; shift 2 ;;
         --cuda) cuda=1; shift ;;
         --rapl) rapl=1; shift ;;
+        --cpuset) cpuset=$2; shift 2 ;;
+        --memory) memory=$2; shift 2 ;;
         --port) port=$2; shift 2 ;;
         --) shift; break ;;
         *) die "unknown option $1 (put -- before the command)" ;;
@@ -138,6 +144,8 @@ fi
 ((cuda)) && args+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility)
 # --rapl: the CPU's energy counter (Docker hides /sys/.../powercap), read-only at /rapl (rak_energy_efficiency_benchmark)
 ((rapl)) && args+=(-v /sys/devices/virtual/powercap/intel-rapl:/rapl:ro -e "RAPL_ROOT=/rapl/intel-rapl:0")
+[[ -z $cpuset ]] || args+=(--cpuset-cpus "$cpuset" --cgroup-parent bench.slice)
+[[ -z $memory ]] || args+=(--memory "$memory" --memory-swap "$memory")
 args+=(-e "REACHING_PROGRESS=$(progress_mode)" -e "COLUMNS=${COLUMNS:-$(tput cols 2>/dev/null || echo 120)}")
 # stdout goes through the banner filter; stderr (progress bars, tracebacks) goes straight to this script's stderr, so a
 # bar can redraw in place
