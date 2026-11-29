@@ -1,4 +1,4 @@
-"""The connection to Gazebo with the robot: this repo's TIAGo link (``reaching_benchmark.plants.gazebo_robot.RosLink``:
+"""The connection to Gazebo with the robot: this repo's TIAGo link (``benchmark.plants.gazebo_robot.RosLink``:
 joint states in, arm targets out, physics in lock step through ``/gazebo/pause_physics`` and ``unpause_physics``),
 with this robot's joint names and trajectory controller. Only what is named after the TIAGo is repeated here (the
 start-up, the joint names of the callbacks and commands); stepping and reading are inherited unchanged. The robot is
@@ -16,7 +16,7 @@ from sensor_msgs.msg import JointState
 from std_srvs.srv import Empty
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
-from reaching_benchmark.plants.gazebo_robot import RosLink
+from benchmark.plants.gazebo_robot import RosLink
 
 from .chains import JOINT_NAMES
 

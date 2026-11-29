@@ -1,4 +1,4 @@
-"""The exported network as the controller of this repo's shared closed loop (``reaching_benchmark.closed_loop``): every
+"""The exported network as the controller of this repo's shared closed loop (``benchmark.closed_loop``): every
 tick the loop moves the plant toward :meth:`ExportedLoop.targets` (the decoded written goals) and then
 :meth:`ExportedLoop.advance` runs one tick of the network on the plant's new joint angles and the travelling goal.
 The plant is the kinematic arm or TIAGo in Gazebo (``tiago{n}``: TIAGo's first n arm joints; the others hold)."""
@@ -10,9 +10,9 @@ from typing import Any
 
 import numpy as np
 
-from reaching_benchmark.closed_loop import ClosedLoop
-from reaching_benchmark.geometry.chains import get_chain
-from reaching_benchmark.task import IkDesign
+from benchmark.closed_loop import ClosedLoop
+from benchmark.geometry.chains import get_chain
+from benchmark.task import IkDesign
 
 from .network import ExportedNetwork
 
@@ -39,7 +39,7 @@ class ExportedLoop(ClosedLoop):
 def make_robot(plant: str, chain_name: str) -> Any:
     chain = get_chain(chain_name)
     if plant == "light":
-        from reaching_benchmark.plants.light_robot import LightRobot
+        from benchmark.plants.light_robot import LightRobot
         return LightRobot(chain)
-    from reaching_benchmark.plants.gazebo_robot import GazeboRobot, RosLink
+    from benchmark.plants.gazebo_robot import GazeboRobot, RosLink
     return GazeboRobot(chain, RosLink(camera_topic=None))

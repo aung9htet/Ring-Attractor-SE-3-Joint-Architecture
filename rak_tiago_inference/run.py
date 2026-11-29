@@ -2,7 +2,7 @@
 ``configs/tiago{n}/`` alone), in Gazebo (lock step) or on the kinematic plant.
 
 The same task as every TIAGo reach of the paper: the 30 reported test pairs of the arm
-(``reaching_benchmark.targets.pose_pairs(chain, 30, TEST_SEED)``), placement at each pair's start, the travelling
+(``benchmark.targets.pose_pairs(chain, 30, TEST_SEED)``), placement at each pair's start, the travelling
 written goal, the 50 ms tick, the settle rule and the 25 s limit. With six joints or more the task is the full pose,
 below it the position (as exported): a reach succeeds within 5 deg and 5% of the arm's reach of the goal.
 
@@ -20,10 +20,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from reaching_benchmark.benchmark import test_pairs, tick_progress
-from reaching_benchmark.geometry.chains import get_chain, workspace
-from reaching_benchmark.geometry.rotations import wrap
-from reaching_benchmark.progress import Progress, say
+from benchmark.runner import test_pairs, tick_progress
+from benchmark.geometry.chains import get_chain, workspace
+from benchmark.geometry.rotations import wrap
+from benchmark.progress import Progress, say
 
 from .export import CONFIGS
 
@@ -73,7 +73,7 @@ def reach(n: int, plant: str = "gazebo", pairs: int = 30, shard: Tuple[int, int]
         return path
     if rows:
         say("%s: resuming after %d pairs" % (label, len(rows)))
-    from reaching_benchmark.closed_loop import trial_row
+    from benchmark.closed_loop import trial_row
 
     from .loop import ExportedLoop, make_robot
     from .network import ExportedNetwork

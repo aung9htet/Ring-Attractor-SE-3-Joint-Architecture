@@ -1,6 +1,6 @@
 """One Kangaroo arm in MuJoCo as the robot of the closed loop, over a :class:`~kangaroo_rak.link.Ros2Link`.
 
-The calls and their behaviour are those of this repo's Gazebo robot (``reaching_benchmark.plants.gazebo_robot.GazeboRobot``):
+The calls and their behaviour are those of this repo's Gazebo robot (``benchmark.plants.gazebo_robot.GazeboRobot``):
 ``follow`` sends the joint targets and lets one tick of physics pass, ``reset`` moves the arm to a start and waits
 until it is there and still. Only what the reaches use is here (no joint lock or push). That module imports ROS 1 (``rospy``) on load and
 this image is ROS 2, so the few methods are repeated here, line for line, rather than inherited (the file stays
@@ -14,9 +14,9 @@ from typing import Any, List, Sequence
 
 import numpy as np
 
-from reaching_benchmark.geometry.chains import Chain
+from benchmark.geometry.chains import Chain
 
-#: as reaching_benchmark/plants/gazebo_robot.py: still = moved less than this over this many ticks
+#: as benchmark/plants/gazebo_robot.py: still = moved less than this over this many ticks
 STILL_RAD = 0.003
 STILL_TICKS = 6
 

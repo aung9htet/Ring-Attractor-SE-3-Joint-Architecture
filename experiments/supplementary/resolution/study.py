@@ -66,7 +66,7 @@ def rows() -> List[Dict[str, Any]]:
         for config in plan["configs"]:
             s = summary(read(result_path(config, n)))
             if s:
-                from ring_attractor_kinematics.configuration import load_inference
+                from rak_training.model.configuration import load_inference
                 out.append(dict(s, config=config, resolution_ms=load_inference(config).resolution_ms, dof=n))
     return out
 
@@ -85,7 +85,7 @@ def select() -> str:
     """The coarsest configuration whose every DoF reaches as well as the paper's runs (``selection`` of
     experiment.yaml); written to ``ring_attractor_kinematics/configuration/inference/selected.yaml``."""
 
-    from ring_attractor_kinematics.configuration import SELECTED, load_inference
+    from rak_training.model.configuration import SELECTED, load_inference
     plan, table = load(), rows()
     rule = plan["selection"]
     passing = []
@@ -108,7 +108,7 @@ def select() -> str:
 
 
 def status_text() -> str:
-    from reaching_benchmark.progress import bar, clock
+    from benchmark.progress import bar, clock
     plan = load()
     lines = ["Resolution study, TIAGo %d-%d DoF, %d reaches per run" % (plan["dofs"][0], plan["dofs"][-1], plan["pairs"]), ""]
     for config in plan["configs"]:

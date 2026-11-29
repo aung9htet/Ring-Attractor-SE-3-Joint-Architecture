@@ -1,6 +1,6 @@
 """Per tick of a reach: how long the controller computed (latency) and the CPU package energy spent meanwhile.
 
-Every controller of the shared closed loop (``reaching_benchmark.closed_loop.ClosedLoop``) does its work in two hooks
+Every controller of the shared closed loop (``benchmark.closed_loop.ClosedLoop``) does its work in two hooks
 per 50 ms tick: ``targets()`` (where the joints go) and ``advance()`` (it sees the new joint angles; for the RAK model,
 one 50 ms network step). The meter wraps both on the loop object, times them with ``perf_counter`` and reads the
 energy counter around them. The plant's step between them is not counted. Only ticks of a reach are recorded (between

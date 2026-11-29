@@ -4,7 +4,7 @@
 #
 #   nohup docker/run_tiago_stuck.bash > /dev/null 2>&1 &         (start it in the background)
 #   tail -f logs/stuck_*.log                                      (watch it: one line per trial, a heartbeat every minute)
-#   python3 -m reaching_benchmark status --watch 60               (or every run at once, with its bar)
+#   python3 -m benchmark status --watch 60               (or every run at once, with its bar)
 #
 # The stuck joint is each pair's pre-assigned one (the RAK model's joint-loss joints); from the start of the reach its
 # trajectory target stays at its start angle, whatever the controller asks, and the controller is not told. Sticking it
@@ -24,7 +24,7 @@ mkdir -p logs
 # one copy at a time: a second one would start Gazebos with the same names and stop the first one's
 exec 9> logs/.run_tiago_stuck.lock
 if ! flock -n 9; then
-    echo "docker/run_tiago_stuck.bash is already running (python3 -m reaching_benchmark status --stuck shows it)" >&2
+    echo "docker/run_tiago_stuck.bash is already running (python3 -m benchmark status --stuck shows it)" >&2
     exit 1
 fi
 SHARDS=${SHARDS:-3}
@@ -64,14 +64,14 @@ sharded() {   # sharded TAG BASE_PORT COMMAND [gazebo options]: COMMAND --shard 
 
 rak() {       # rak TAG BASE_PORT [--variant V]
     local tag=$1 base=$2; shift 2
-    sharded "$tag" "$base" "python3 -B -m ring_attractor_kinematics benchmark joint_loss_gazebo --condition lock --onset 0 --seed 1 --threads $THREADS $*"
+    sharded "$tag" "$base" "python3 -B -m experiments.rak benchmark joint_loss_gazebo --condition lock --onset 0 --seed 1 --threads $THREADS $*"
 }
 
 reactive() {
     local name=tiago-st-reactive
     up "$name" 8890 || return 1
-    step "$name" 'python3 -B -m dls_ik reach --plant gazebo --stuck'
-    step "$name" 'python3 -B -m ccd_ik reach --plant gazebo --stuck'
+    step "$name" 'python3 -B -m baselines.dls_ik reach --plant gazebo --stuck'
+    step "$name" 'python3 -B -m baselines.ccd_ik reach --plant gazebo --stuck'
     down "$name"
 }
 
@@ -88,7 +88,7 @@ rak rak 8860 >> logs/stuck_rak.log 2>&1 &
 rak rak-pe 8870 --variant predictive_encoding >> logs/stuck_rak_pe.log 2>&1 &
 reactive >> logs/stuck_reactive.log 2>&1 &
 wait
-docker/run.bash nest -- 'python3 -B -m ring_attractor_kinematics summarise joint_loss_gazebo'
+docker/run.bash nest -- 'python3 -B -m experiments.rak summarise joint_loss_gazebo'
 say "phase 2: NN dynamics + MPC and PETS ($SHARDS Gazebos each)"
 learned mpc_nn_dynamics 8900 >> logs/stuck_mpc_nn_dynamics.log 2>&1 &
 learned pets 8910 >> logs/stuck_pets.log 2>&1 &

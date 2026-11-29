@@ -114,7 +114,7 @@ rak_tiago_inference/
   3. a silent ring means: keep the joint where it is.
 
 The travelling goal (the goal moved toward the final one at 1 rad/s and 0.3 reach/s) and the arm's motion are this
-repository's closed loop (`reaching_benchmark.closed_loop`). They are the same for any back end.
+repository's closed loop (`benchmark.closed_loop`). They are the same for any back end.
 
 ## Is the export complete? (`check`)
 

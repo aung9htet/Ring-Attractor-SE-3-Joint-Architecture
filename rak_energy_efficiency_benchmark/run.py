@@ -71,9 +71,9 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
     configuration on the fast image is measured on machine.env's fast set-up (FAST_CPUS). ``results_dir``: write
     ``<results_dir>/tiago_<n>_dof.json`` instead of ``results/<controller>_tiago<n>.json``."""
 
-    from reaching_benchmark.benchmark import test_pairs, tick_progress
-    from reaching_benchmark.closed_loop import trial_row
-    from reaching_benchmark.progress import Progress, say
+    from benchmark.runner import test_pairs, tick_progress
+    from benchmark.closed_loop import trial_row
+    from benchmark.progress import Progress, say
 
     from .meter import Meter
     from .power import Rapl, idle_power, idle_trace
@@ -82,7 +82,7 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
     inference = None
     if config is not None:
-        from ring_attractor_kinematics.configuration import load_inference
+        from rak_training.model.configuration import load_inference
         inference = load_inference(config)
     used = resources(threads, device, "fast" if inference is not None and inference.image == "fast" else "default")
     if not used["as_set_up"]:

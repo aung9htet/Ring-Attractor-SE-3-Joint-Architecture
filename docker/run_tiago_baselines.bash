@@ -4,7 +4,7 @@
 #   nohup docker/run_tiago_baselines.bash > /dev/null 2>&1 &      (start it in the background)
 #   tail -f logs/tiago_*.log                                      (watch it: one line per trial or training episode,
 #                                                                   a heartbeat every minute while one runs)
-#   python3 -m reaching_benchmark status --watch 60               (or every run at once, with its bar)
+#   python3 -m benchmark status --watch 60               (or every run at once, with its bar)
 #
 # What runs at the same time, each in a Gazebo of its own (Gazebo's physics settings are unchanged, so every run is
 # measured exactly as the RAK model's Gazebo runs were):
@@ -47,8 +47,8 @@ step() {   # step NAME COMMAND
 reactive() {
     local name=tiago-bl-reactive
     up "$name" 8790 || return 1
-    step "$name" 'python3 -B -m dls_ik reach --plant gazebo'
-    step "$name" 'python3 -B -m ccd_ik reach --plant gazebo'
+    step "$name" 'python3 -B -m baselines.dls_ik reach --plant gazebo'
+    step "$name" 'python3 -B -m baselines.ccd_ik reach --plant gazebo'
     down "$name"
 }
 
@@ -80,5 +80,5 @@ learned mpc_nn_dynamics 8770 >> logs/tiago_mpc_nn_dynamics.log 2>&1 &
 learned pets 8780 >> logs/tiago_pets.log 2>&1 &
 wait
 say "comparison"
-docker/run.bash nest -- 'python3 -B -m reaching_benchmark compare reach_gazebo'
+docker/run.bash nest -- 'python3 -B -m benchmark compare reach_gazebo'
 say "all done"

@@ -22,7 +22,7 @@ from typing import List, Optional
 
 
 def status_text(plant: str) -> str:
-    from reaching_benchmark.progress import bar, clock
+    from benchmark.progress import bar, clock
 
     CHAIN_NAME = "ur5e"                                   # (chains.py needs NumPy; status runs on the host)
     RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")

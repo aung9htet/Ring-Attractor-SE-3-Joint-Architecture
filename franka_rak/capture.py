@@ -13,7 +13,7 @@ AZIMUTH, ELEVATION, MARGIN = math.radians(30), math.radians(12), 1.2   # as Kang
 
 
 def main() -> None:
-    from reaching_benchmark.geometry.chains import get_chain
+    from benchmark.geometry.chains import get_chain
     from robot_comparison.capture import gazebo_picture
 
     from .chains import CHAIN_NAME

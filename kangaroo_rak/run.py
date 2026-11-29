@@ -1,7 +1,7 @@
 """Reaches on a Kangaroo arm with the RAK model, in MuJoCo (lock step through ROS 2) or on the kinematic plant.
 
 The same task as every TIAGo reach of the paper: the 30 reported test pairs of the arm
-(``reaching_benchmark.targets.pose_pairs(chain, 30, TEST_SEED)``), placement at each pair's start, the travelling
+(``benchmark.targets.pose_pairs(chain, 30, TEST_SEED)``), placement at each pair's start, the travelling
 written goal, the 50 ms tick, the settle rule and the 25 s limit. The task is the full pose (orientation and position),
 as on TIAGo 7-DoF, although the arm has four joints: every goal is the hand pose of a joint pose of the same arm, so it
 can be reached exactly. A reach succeeds within 5 deg and 5% of the arm's reach of the goal.
@@ -22,11 +22,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from reaching_benchmark.benchmark import test_pairs, tick_progress
-from reaching_benchmark.geometry.chains import get_chain, workspace
-from reaching_benchmark.geometry.rotations import wrap
-from reaching_benchmark.progress import Progress, say
-from reaching_benchmark.task import IkDesign
+from benchmark.runner import test_pairs, tick_progress
+from benchmark.geometry.chains import get_chain, workspace
+from benchmark.geometry.rotations import wrap
+from benchmark.progress import Progress, say
+from benchmark.task import IkDesign
 
 from . import chains as _chains  # noqa: F401  (registers the arms)
 
@@ -62,7 +62,7 @@ def write(path: str, document: Dict[str, Any]) -> None:
 
 def make_robot(plant: str, chain: Any, arm: str) -> Any:
     if plant == "light":
-        from reaching_benchmark.plants.light_robot import LightRobot
+        from benchmark.plants.light_robot import LightRobot
         return LightRobot(chain)
     from .link import Ros2Link
     from .robot import KangarooRobot
@@ -73,8 +73,8 @@ def make_session(chain: Any, design: IkDesign, robot: Any, threads: int) -> Tupl
     """The RAK model's closed loop and what it is (stored in the run file)."""
 
     import nest
-    from ring_attractor_kinematics.control.session import PoseIkSession
-    from ring_attractor_kinematics.network.factory import build_pose_ik
+    from rak_inference.session import PoseIkSession
+    from rak_training.model.network.factory import build_pose_ik
     nest.set_verbosity("M_ERROR")
     _, network = build_pose_ik(nest, chain.name, design, threads=threads, seed=KERNEL_SEED)
     return PoseIkSession(network, robot=robot), {"model": "RAK model (spiking, NEST), matrix method", "kernel_seed": KERNEL_SEED,
@@ -102,7 +102,7 @@ def reach(arm: str, plant: str = "mujoco", pairs: int = 30, shard: Tuple[int, in
         say("%s: resuming after %d pairs" % (label, len(rows)))
     robot = make_robot(plant, chain, arm)
     try:
-        from ring_attractor_kinematics.control.session import trial_row
+        from rak_inference.session import trial_row
         loop, described = make_session(chain, design, robot, threads)
         loop.warm_up()
         progress = Progress(label, len(mine), len(rows), earlier.get("wall_s", 0.0), sum(bool(r["reached"]) for r in rows))

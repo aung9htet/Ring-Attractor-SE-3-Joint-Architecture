@@ -38,7 +38,7 @@ def dofs(text: str) -> List[int]:
 
 
 def status_text() -> str:
-    from reaching_benchmark.progress import bar, clock
+    from benchmark.progress import bar, clock
     lines = ["Energy benchmark, TIAGo (kinematic arm), %d reaches per run" % PAIRS, ""]
     for controller, n in RUNS:
         path = os.path.join(HERE, "results", "%s_tiago%d.json" % (controller, n))

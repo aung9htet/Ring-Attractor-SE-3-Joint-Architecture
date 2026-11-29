@@ -27,14 +27,14 @@ def make_loop(controller: str, n: int, threads: int = 8, device: str = "cpu", co
     """The closed loop of ``controller`` on ``tiago{n}`` (kinematic arm) and its description; ``config``: the RAK
     model's inference configuration (None: ``ExportedNetwork`` as the paper's runs)."""
 
-    from reaching_benchmark.geometry.chains import get_chain
-    from reaching_benchmark.plants.light_robot import LightRobot
-    from reaching_benchmark.task import IkDesign, default_task
+    from benchmark.geometry.chains import get_chain
+    from benchmark.plants.light_robot import LightRobot
+    from benchmark.task import IkDesign, default_task
 
     chain = get_chain("tiago%d" % n)
     robot = LightRobot(chain)
     if controller == "rak" and config is not None:
-        from ring_attractor_kinematics.configuration import load_inference
+        from rak_training.model.configuration import load_inference
         from rak_tiago_inference.loop import ExportedLoop
         from rak_tiago_inference.network_improved import make_network
         folder = os.path.join(REPO, "rak_tiago_inference", "configs", chain.name)
@@ -55,17 +55,17 @@ def make_loop(controller: str, n: int, threads: int = 8, device: str = "cpu", co
                                               "synapses": network.config["synapses"]}
     if controller in ("dls_ik", "ccd_ik"):
         import importlib
-        module = importlib.import_module(controller + ".controller")
+        module = importlib.import_module("baselines." + controller + ".controller")
         design = IkDesign(task=default_task(chain.n), kappa=1.0)
         return module.make_loop(chain, design, robot), {"controller": controller, "threads": 1}
     if controller in ("mpc_nn_dynamics", "pets"):
         import importlib
 
         import torch
-        from learned_dynamics.controller import MpcLoop
-        from learned_dynamics.protocol import build_planner, design_for, load_model
-        from learned_dynamics.setup import setup
-        config = importlib.import_module(controller + ".config").CONFIG
+        from baselines.learned_dynamics.controller import MpcLoop
+        from baselines.learned_dynamics.protocol import build_planner, design_for, load_model
+        from baselines.learned_dynamics.setup import setup
+        config = importlib.import_module("baselines." + controller + ".config").CONFIG
         torch.set_num_threads(int(threads))
         torch_device, info = setup(LEARNED_SEED, device)
         model = load_model(config, chain, torch_device)

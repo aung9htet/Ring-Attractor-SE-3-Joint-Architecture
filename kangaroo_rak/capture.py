@@ -22,8 +22,8 @@ def main() -> str:
     import matplotlib.pyplot as plt
     import mujoco
 
-    from reaching_benchmark.benchmark import test_pairs
-    from reaching_benchmark.geometry.chains import get_chain
+    from benchmark.runner import test_pairs
+    from benchmark.geometry.chains import get_chain
 
     from . import chains as _chains  # noqa: F401  (registers the arms)
 

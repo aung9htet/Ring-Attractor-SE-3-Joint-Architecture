@@ -24,14 +24,14 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
-from reaching_benchmark.geometry.chains import get_chain, workspace
-from reaching_benchmark.geometry.kinematics import position
-from reaching_benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, wrap
-from reaching_benchmark.limits import travel, travel_position
-from reaching_benchmark.statistics import mcnemar, paired, censored, success_summary
-from reaching_benchmark.benchmark import STUCK_ONSET_S
-from reaching_benchmark.targets import disabled_joints
-from ring_attractor_kinematics.neurons.ring_layout import RingMap
+from benchmark.geometry.chains import get_chain, workspace
+from benchmark.geometry.kinematics import position
+from benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, wrap
+from benchmark.limits import travel, travel_position
+from benchmark.statistics import mcnemar, paired, censored, success_summary
+from benchmark.runner import STUCK_ONSET_S
+from benchmark.targets import disabled_joints
+from rak_training.model.neurons.ring_layout import RingMap
 
 from .common import DATA, EXPORT, FIGURES as FIG, HASHES, RAK, RESULTS, ensure_dirs, read, relative
 

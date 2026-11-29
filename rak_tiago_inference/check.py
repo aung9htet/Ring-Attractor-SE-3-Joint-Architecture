@@ -21,10 +21,10 @@ TOLERANCE_INDEX = 1.0
 
 
 def inputs(n: int):
-    from reaching_benchmark.benchmark import test_pairs
-    from reaching_benchmark.geometry import kinematics
-    from reaching_benchmark.geometry.chains import get_chain
-    from reaching_benchmark.geometry.rotations import lift_pitch_yaw
+    from benchmark.runner import test_pairs
+    from benchmark.geometry import kinematics
+    from benchmark.geometry.chains import get_chain
+    from benchmark.geometry.rotations import lift_pitch_yaw
 
     chain = get_chain("tiago%d" % n)
     pair = test_pairs(chain, 1)[0]
@@ -36,7 +36,7 @@ def inputs(n: int):
 def original(n: int) -> Dict[str, np.ndarray]:
     import nest
 
-    from ring_attractor_kinematics.network.factory import build_pose_ik
+    from rak_training.model.network.factory import build_pose_ik
     nest.set_verbosity("M_ERROR")
     _, net = build_pose_ik(nest, "tiago%d" % n, threads=THREADS, seed=KERNEL_SEED)
     targets, counts = [], []

@@ -17,8 +17,8 @@ if __name__ == "__main__":
         from .figure import main
         main()
     elif args == ["capture-tiago"]:
-        from reaching_benchmark.geometry.chains import get_chain
-        from reaching_benchmark.plants.gazebo_robot import GazeboRobot, RosLink
+        from benchmark.geometry.chains import get_chain
+        from benchmark.plants.gazebo_robot import GazeboRobot, RosLink
 
         from .capture import gazebo_picture
         chain = get_chain("tiago7")

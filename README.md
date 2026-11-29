@@ -16,7 +16,7 @@ produced again with the commands below, and every figure redrawn from them.
 | `pets/` | **PETS** (Chua et al., NeurIPS 2018) | An ensemble of probabilistic neural-network models of the arm's response, learned from data, with model-predictive control by the cross-entropy method over trajectories sampled from the ensemble. |
 | `jacobian_transpose_ik/` | Jacobian transpose | The gradient of the task error; used only as an exact-loop reference beside the RAK model's trials and in the simulator (no benchmark of its own). |
 
-Shared by all: `reaching_benchmark/` (the task, the arms, the plants, the closed loop, the runner, the results files,
+Shared by all: `benchmark/` (the task, the arms, the plants, the closed loop, the runner, the results files,
 statistics, progress bars, status and comparison) and, for the two learned models, `learned_dynamics/`.
 
 **What "cascade" means, and how it relates to CCD.** The RAK model decides how far each joint moves with a *cascade*:
@@ -86,7 +86,7 @@ Order (the Step column):
 ## Layout
 
 ```
-reaching_benchmark/          shared by every model; never imports a model
+benchmark/          shared by every model; never imports a model
   geometry/                  rotations, arms (chains), forward kinematics                        NumPy only
   task.py                    IkDesign: the task, goal travel, step limits, when a trial ends and counts as reached
   targets.py                 start poses and goals, and their seeds (TEST_SEED: the reported pairs; TRAIN_SEED: training)
@@ -98,7 +98,7 @@ reaching_benchmark/          shared by every model; never imports a model
   summary.py, compare.py     the shared reaching summary; every model side by side
   results.py                 where results live and how run files are named
   statistics.py              Wilson intervals, McNemar, paired bootstrap, censoring
-  progress.py, status.py     progress bars; python -m reaching_benchmark status
+  progress.py, status.py     progress bars; python -m benchmark status
 ring_attractor_kinematics/   the RAK model
   config.py                  every design constant of the network (sizes, sheets, gain pairs, observer)
   neurons/, spiking/         the LIF neuron, tuning, ring and sheet layout; populations, rings, sheets in NEST
@@ -152,7 +152,7 @@ run on the GPU.
 
 ## The reaching task
 
-Every controller is measured on the same task (`reaching_benchmark/task.py`, `reaching_benchmark/closed_loop.py`):
+Every controller is measured on the same task (`benchmark/task.py`, `benchmark/closed_loop.py`):
 
 * **Arms.** *TIAGo arm, 7 DoF* (`tiago7`): the arm of PAL Robotics' TIAGo, from the shoulder (`arm_1`) to the tool flange
   (`arm_tool_link`), with the joint limits of its robot description. *TIAGo arm, 4 DoF* (`tiago4`): its first four joints
@@ -161,12 +161,12 @@ Every controller is measured on the same task (`reaching_benchmark/task.py`, `re
 * **Plants.** The *kinematic plant* (`light`): every joint moves toward its target as if to arrive after 1/κ (κ = 1 s⁻¹),
   no dynamics. *Gazebo*: the TIAGo arm with its trajectory controller and physics, advanced in lock step with the
   controller, 50 ms per tick.
-* **Pairs.** 30 start–goal pairs per arm from `TEST_SEED` (`reaching_benchmark/targets.py`): each goal is the pose of
+* **Pairs.** 30 start–goal pairs per arm from `TEST_SEED` (`benchmark/targets.py`): each goal is the pose of
   another joint configuration within 0.8 rad of the start joint by joint, so every goal can be reached.
 * **The written goal.** The goal a controller is given travels toward the final goal at 1 rad/s (lift, pitch, yaw) and
   0.3 reach/s (position), the same for every controller.
 * **Step limits.** A joint may be told to move at most 8 *steps* per tick; a step is 1/200 of its range on a circular
-  joint, 1/140 on a bounded one (`reaching_benchmark/limits.py`); a step toward a limit fades over the last 5 steps.
+  joint, 1/140 on a bounded one (`benchmark/limits.py`); a step toward a limit fades over the last 5 steps.
 * **Errors.** Position error is the Euclidean distance from the hand to the goal; orientation error is the angle of the
   one rotation that turns the hand onto the goal (combining lift, pitch and yaw).
 * **End and success.** A trial ends when the written goal has arrived and the hand moved less than 0.5° and 0.4% of
@@ -174,7 +174,7 @@ Every controller is measured on the same task (`reaching_benchmark/task.py`, `re
   within 5% of reach (40.3 mm on the 7-DoF TIAGo arm), only what the task asks. The tolerances only judge a trial;
   no controller and no trial ending reads them.
 * **Re-scoring.** The runs stored here were made when the position tolerance was 4% of reach, and were scored again at 5%
-  on 27 November 2026 without running them again (`python3 -B -m reaching_benchmark rescore`, then
+  on 27 November 2026 without running them again (`python3 -B -m benchmark rescore`, then
   `python3 -B -m ring_attractor_kinematics benchmark twins` for the exact-loop twins and the joint-loss reachability
   check, `benchmark screening` and `benchmark joint_map` run again, and every summary recomputed). Reached is decided from the stored final errors, exactly; the time from which the hand
   stays in tolerance is read from the stored time course (one sample every 0.2 s), so it can be up to 0.2 s late.
@@ -263,8 +263,8 @@ it stopped. On this machine it takes about 1 hour (one after the other it took a
 
 ```bash
 docker/run.bash gazebo up rak-gazebo
-docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m dls_ik reach --plant gazebo'    # ~0.5 h
-docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m ccd_ik reach --plant gazebo'    # ~0.5–1 h
+docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m baselines.dls_ik reach --plant gazebo'    # ~0.5 h
+docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m baselines.ccd_ik reach --plant gazebo'    # ~0.5–1 h
 docker/run.bash gazebo down rak-gazebo
 ```
 
@@ -272,8 +272,8 @@ docker/run.bash gazebo down rak-gazebo
 
 ```bash
 docker/run.bash gazebo up rak-gazebo-gpu --image baselines --cuda
-docker/run.bash gazebo exec rak-gazebo-gpu -- 'python3 -B -m mpc_nn_dynamics all --plant gazebo'   # ~2–3 h
-docker/run.bash gazebo exec rak-gazebo-gpu -- 'python3 -B -m pets all --plant gazebo'              # ~4–5 h
+docker/run.bash gazebo exec rak-gazebo-gpu -- 'python3 -B -m baselines.mpc_nn_dynamics all --plant gazebo'   # ~2–3 h
+docker/run.bash gazebo exec rak-gazebo-gpu -- 'python3 -B -m baselines.pets all --plant gazebo'              # ~4–5 h
 docker/run.bash gazebo down rak-gazebo-gpu
 ```
 
@@ -285,7 +285,7 @@ is scored in one batch).
 **3. Side by side:**
 
 ```bash
-docker/run.bash nest -- 'python3 -B -m reaching_benchmark compare reach_gazebo'
+docker/run.bash nest -- 'python3 -B -m benchmark compare reach_gazebo'
 ```
 
 This writes `results/comparison/reach_gazebo.json` and prints a table: targets reached with Wilson 95% intervals, median
@@ -379,7 +379,7 @@ stored intact `reach_gazebo` run. In one command, in the background (about 2–3
 
 ```bash
 nohup docker/run_tiago_stuck.bash > /dev/null 2>&1 &
-python3 -m reaching_benchmark status --stuck --watch 60    # one line per controller: done / running / stopped / waiting
+python3 -m benchmark status --stuck --watch 60    # one line per controller: done / running / stopped / waiting
 tail -f logs/stuck*.log                                    # one line per trial
 ```
 
@@ -387,7 +387,7 @@ It runs the RAK model and the RAK model with predictive encoding (`benchmark joi
 `--variant predictive_encoding` for the second), DLS IK and CCD IK (`reach --plant gazebo --stuck`) at the same time,
 then NN dynamics + MPC and PETS (`reach --plant gazebo --stuck`, with their stored trained models), each over
 `SHARDS` Gazebos (default 3), and redraws Fig. 5. Every step resumes where it stopped. Any one of them can be run on its
-own beside a Gazebo, e.g. `docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m dls_ik reach --plant gazebo --stuck'`.
+own beside a Gazebo, e.g. `docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m baselines.dls_ik reach --plant gazebo --stuck'`.
 
 ## Result files
 
@@ -395,7 +395,7 @@ own beside a Gazebo, e.g. `docker/run.bash gazebo exec rak-gazebo -- 'python3 -B
 results/<model>/<benchmark>/<run>.json     every trial of one run, written after every trial
 results/<model>/<benchmark>/summary.json   computed from the run files of that folder only
 results/<model>/training/                  the learned baselines' data, model and training record
-results/comparison/<benchmark>.json        every model side by side (python -m reaching_benchmark compare)
+results/comparison/<benchmark>.json        every model side by side (python -m benchmark compare)
 ```
 
 A run file is named `<arm>[_<task>][_kappa<κ>][_seed<s>][_<variant>][_<condition>][_shard<i>of<n>]`, each part only when it
@@ -417,8 +417,8 @@ redraws in place in a terminal and prints one line per trial when redirected. `R
 To see every run of every model at once, on the host (standard library only):
 
 ```bash
-python3 -m reaching_benchmark status --watch 60
-python3 -m reaching_benchmark status joint_loss dls_ik/reach_gazebo
+python3 -m benchmark status --watch 60
+python3 -m benchmark status joint_loss dls_ik/reach_gazebo
 ```
 
 A run file not written for much longer than a trial (about 8 min for the RAK model on the 7-DoF TIAGo arm) means its
@@ -535,9 +535,9 @@ sudo rak_energy_efficiency_benchmark/host.bash restore          # afterwards
 
 * Imports only at the top of a module. NEST, ROS and PyTorch are imported only by the modules that need them; each command
   line loads its command's module by name, so one command's imports never slow down or break another.
-* `reaching_benchmark/` never imports a model. Model packages import `reaching_benchmark/` and not each other, except
+* `benchmark/` never imports a model. Model packages import `benchmark/` and not each other, except
   that the RAK model uses DLS IK and the Jacobian transpose as exact-loop references (`rules/references.py`).
-* `reaching_benchmark/geometry/`, `ring_attractor_kinematics/neurons/`, `network/*_wiring.py` and `rules/` run without NEST.
+* `benchmark/geometry/`, `ring_attractor_kinematics/neurons/`, `network/*_wiring.py` and `rules/` run without NEST.
 
 ## Licences and references
 

@@ -4,7 +4,7 @@ The numbers are the robot's URDF, as ``franka_description`` 0.10.1 (ROS Noetic) 
 (``xacro robots/fr3/fr3.urdf.xacro hand:=false``): each joint's origin (xyz, rpy), its axis (local z for all seven),
 limits and velocity limits. The chain was checked against that URDF in the image.
 
-:func:`register` adds the arm to the shared chain table (``reaching_benchmark.geometry.chains.CHAINS``) at run time, so
+:func:`register` adds the arm to the shared chain table (``benchmark.geometry.chains.CHAINS``) at run time, so
 every part of this repo finds it with ``get_chain("fr3")``; no file outside this folder changes.
 """
 
@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from reaching_benchmark.geometry.chains import CHAINS, Chain, Joint
-from reaching_benchmark.geometry.rotations import rpy_matrix
+from benchmark.geometry.chains import CHAINS, Chain, Joint
+from benchmark.geometry.rotations import rpy_matrix
 
 H = float(np.pi / 2.0)
 CHAIN_NAME = "fr3"

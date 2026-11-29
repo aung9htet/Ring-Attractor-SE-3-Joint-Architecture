@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from ..common import RAK, read
-from ring_attractor_kinematics.benchmarks.screening import GATE, NEW_SOURCES, NOMINAL
-from ring_attractor_kinematics.rules.observer_rule import CODES
+from experiments.rak.screening import GATE, NEW_SOURCES, NOMINAL
+from rak_training.model.rules.observer_rule import CODES
 from .style import DOUBLE, LABELS, MM, MUTED, colour, panel, recessive_grid, save, setup
 
 

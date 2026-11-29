@@ -9,7 +9,7 @@ One decision: the URDF allows two full turns (+-2 pi) on every joint but the elb
 turn (+-pi), as the elbow is, so that each angle has one place on its joint ring; the test pairs and every reach keep
 to that range.
 
-:func:`register` adds the arm to the shared chain table (``reaching_benchmark.geometry.chains.CHAINS``) at run time, so
+:func:`register` adds the arm to the shared chain table (``benchmark.geometry.chains.CHAINS``) at run time, so
 every part of this repo finds it with ``get_chain("ur5e")``; no file outside this folder changes.
 """
 
@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from reaching_benchmark.geometry.chains import CHAINS, Chain, Joint
-from reaching_benchmark.geometry.rotations import rpy_matrix
+from benchmark.geometry.chains import CHAINS, Chain, Joint
+from benchmark.geometry.rotations import rpy_matrix
 
 PI = float(np.pi)
 CHAIN_NAME = "ur5e"

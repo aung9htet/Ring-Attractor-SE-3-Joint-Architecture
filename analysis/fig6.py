@@ -82,7 +82,7 @@ def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
             import franka_rak  # noqa: F401
         elif chain_name == "ur5e":
             import ur5e_rak  # noqa: F401
-        from reaching_benchmark.geometry.chains import get_chain, workspace
+        from benchmark.geometry.chains import get_chain, workspace
         return 1000.0 * workspace(get_chain(chain_name)).radius
     except Exception:  # noqa: BLE001  (a robot folder not there yet)
         return None

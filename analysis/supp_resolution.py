@@ -45,7 +45,7 @@ def draw() -> None:
     for r in table:
         r["speed_up"] = paper[r["dof"]]["ms_per_s"] / r["ms_per_s"] if r["dof"] in paper else float("nan")
     try:
-        from ring_attractor_kinematics.configuration import load_inference, selected
+        from rak_training.model.configuration import load_inference, selected
         chosen = load_inference(selected()).resolution_ms
     except (OSError, KeyError, ValueError):
         chosen = None

@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from reaching_benchmark.geometry.chains import get_chain
-from reaching_benchmark.geometry.rotations import nearest_rotation, rotation_angle
-from reaching_benchmark.statistics import censored
+from benchmark.geometry.chains import get_chain
+from benchmark.geometry.rotations import nearest_rotation, rotation_angle
+from benchmark.statistics import censored
 
 from .common import DATA, RAK, ensure_dirs, read, relative, write_json
 

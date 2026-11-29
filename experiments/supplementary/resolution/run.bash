@@ -50,7 +50,7 @@ for config in $(python3 -c "import yaml; print(' '.join(yaml.safe_load(open('$st
     fi
 done
 python3 -m $module table
-python3 -m $module select && say "selected: $(python3 -c "from ring_attractor_kinematics.configuration import selected; print(selected())")"
+python3 -m $module select && say "selected: $(python3 -c "from rak_training.model.configuration import selected; print(selected())")"
 say "figures"
 docker/run.bash nest -- "python3 -B -m figures.supplementary.resolution && python3 -B -m robot_comparison figure"
 say "all done"

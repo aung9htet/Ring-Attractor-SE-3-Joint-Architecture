@@ -12,7 +12,7 @@
 #   docker/run.bash build-fast                         build the speed test's fast image (NEST 3.10 for this CPU)
 #
 # COMMAND is one shell string.  It runs in /work (this repo, mounted read-write: calibration writes
-# ring_attractor_kinematics/artifacts/, benchmarks write results/) with NEST and every package of this repo on the
+# rak_training/calibration/artifacts/, experiments write results/) with NEST and every package of this repo on the
 # Python path.  --out DIR is mounted at /out.
 # --image baselines runs the baselines image (the model image plus PyTorch: docker/Dockerfile.baselines), which the
 # learned baselines (mpc_nn_dynamics, pets) need; --cuda gives the container the NVIDIA GPUs for computing (PyTorch).
@@ -26,7 +26,7 @@
 # --image fast runs the fast image (docker/Dockerfile.nest_fast: NEST 3.10 compiled for this CPU, no ROS), which
 # only the RAK model's inference configurations use (experiments/supplementary/resolution/).
 #
-#   docker/run.bash sim -- 'python3 -B -m ring_attractor_kinematics simulator --chain tiago7'
+#   docker/run.bash sim -- 'python3 -B -m rak_inference simulator --chain tiago7'
 set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$repo_dir/docker/image.env"
@@ -34,7 +34,7 @@ setup='source /opt/ros/noetic/setup.bash; source /tiago_public_ws/devel/setup.ba
 banner='^\s*$|-- N E S T --|Copyright \(C\) 2004|Version: HEAD|Built: |This program is provided|NO WARRANTY|Problems or suggestions|Visit https://www.nest|Type .nest.help'
 die() { echo "Error: $*" >&2; exit 1; }
 usage() { sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
-# how reaching_benchmark/progress.py draws: in place on a terminal, line by line otherwise (inside the container stderr is never one)
+# how benchmark/progress.py draws: in place on a terminal, line by line otherwise (inside the container stderr is never one)
 progress_mode() { if [[ -n ${REACHING_PROGRESS:-} ]]; then echo "$REACHING_PROGRESS"; elif [[ -t 2 ]]; then echo bar; else echo lines; fi; }
 
 # the image of --image NAME: model (default) or baselines

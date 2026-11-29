@@ -8,8 +8,8 @@ from typing import Any, Dict
 
 import numpy as np
 
-from reaching_benchmark.geometry.chains import Chain
-from reaching_benchmark.plants.gazebo_robot import GazeboRobot
+from benchmark.geometry.chains import Chain
+from benchmark.plants.gazebo_robot import GazeboRobot
 
 
 class ArmRobot(GazeboRobot):

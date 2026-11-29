@@ -6,7 +6,7 @@ chain per number of joints in ``dofs``, named ``<arm>_<n>_dof`` (``tiago_7_dof``
 next joint's origin (``shorter: next_joint_origin``) or at the same tool (``keep_tool``). ``legacy`` names the same
 chain as the paper's stored results do (``tiago7``); both names are registered.
 
-:func:`register` adds every chain to the shared table (``reaching_benchmark.geometry.chains.CHAINS``), so every
+:func:`register` adds every chain to the shared table (``benchmark.geometry.chains.CHAINS``), so every
 controller finds it with ``get_chain``. Adding a robot: a folder with its ``robot.yaml`` (and ``docker/`` if it needs
 its own image); nothing else changes. Built exactly as the arms of the paper's runs were (same operations, same
 order), so the chains are the same to the last bit.
@@ -20,8 +20,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import yaml
 
-from reaching_benchmark.geometry.chains import CHAINS, Chain, Joint
-from reaching_benchmark.geometry.rotations import rpy_matrix
+from benchmark.geometry.chains import CHAINS, Chain, Joint
+from benchmark.geometry.rotations import rpy_matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FLIP = None            # rpy_matrix(pi, 0, 0), made on first use (Rot(-z, q) = Rx(pi) Rz(q) Rx(pi))

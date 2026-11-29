@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 
 from ..common import RAK, read
-from ring_attractor_kinematics.rules.observer_rule import CODES
+from rak_training.model.rules.observer_rule import CODES
 from .style import DOUBLE, LABELS, MM, colour, panel, recessive_grid, save, setup
 
 SHOWN = ("M0", "M1", "M2", "MB", "observer")

@@ -18,7 +18,7 @@ used unchanged.
   - **On a pedestal:** the base is raised to 0.9 m (`ur5e_pedestal.xacro`, with a visual-only pedestal, `pedestal.sdf`), because 14 of the 30 start poses go below the base.
   - **Position controller:** the package's `pos_joint_traj_controller` (position interface). Its default effort controller tracked 0.06 rad off, with the wrists swinging, so the arm never settled at a start pose.
   - **Self-collision off,** as on the other arms. With it on, the arm caught on itself between poses and Gazebo's physics then wound its joints several turns past their limits.
-- **Test pairs (`pairs.py`, `pairs.json`):** drawn as for every arm (`reaching_benchmark.targets.pose_pairs`, the test seed), then checked once in Gazebo. In order, the arm is placed at each candidate's start and then its goal pose. A candidate is kept when both placements end within 0.05 rad of every joint, and the first 30 kept are the test pairs. All of the first 30 candidates were kept, so they are the arm's usual 30 test pairs. Every reach row records its `candidate` number.
+- **Test pairs (`pairs.py`, `pairs.json`):** drawn as for every arm (`benchmark.targets.pose_pairs`, the test seed), then checked once in Gazebo. In order, the arm is placed at each candidate's start and then its goal pose. A candidate is kept when both placements end within 0.05 rad of every joint, and the first 30 kept are the test pairs. All of the first 30 candidates were kept, so they are the arm's usual 30 test pairs. Every reach row records its `candidate` number.
 - **Image:** this repo's model image (ROS Noetic, Gazebo 11, NEST) plus `ros-noetic-ur-gazebo` and `ros-noetic-ur-description`. The model image's ROS apt key had expired, so the Dockerfile installs the current one first.
 
 ## Layout

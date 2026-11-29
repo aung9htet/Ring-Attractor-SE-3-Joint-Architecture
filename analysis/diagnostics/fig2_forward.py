@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from ..common import RAK, read
-from reaching_benchmark.geometry.chains import MODEL_NAMES
+from benchmark.geometry.chains import MODEL_NAMES
 from .style import DOUBLE, INK, MM, MUTED, colour, panel, recessive_grid, save, setup
 
 

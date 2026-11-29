@@ -3,7 +3,7 @@
 
 :class:`Trainer` is the parent every configuration uses: :meth:`Trainer.build` builds the network a ``RobotConfig``
 asks for (the closed-loop pose IK, or the forward network alone) with the shared calibrations
-(``ring_attractor_kinematics/artifacts/``, robot-independent), through a :class:`RecordingBackend`; :meth:`Trainer.save`
+(``rak_training/calibration/artifacts/``, robot-independent), through a :class:`RecordingBackend`; :meth:`Trainer.save`
 writes the recorded calls (``network.npz``, ``network.json``), the state for running (``state.pkl``), every named
 group (``groups.json``) and a manifest. A robot that needs something else overrides one method.
 """
@@ -34,13 +34,13 @@ class Trainer:
         self.config = config
 
     def design(self) -> Any:
-        from ring_attractor_kinematics.config import IkDesign, default_task
-        from reaching_benchmark.geometry.chains import get_chain
+        from rak_training.model.config import IkDesign, default_task
+        from benchmark.geometry.chains import get_chain
         task = self.config.task if self.config.task != "default" else default_task(get_chain(self.config.chain).n)
         return IkDesign(task=task)
 
     def build(self, backend: Any) -> Any:
-        from ring_attractor_kinematics.network.factory import build_forward, build_pose_ik
+        from rak_training.model.network.factory import build_forward, build_pose_ik
         options: Dict[str, Any] = dict(self.config.options)
         if self.config.network == "forward":
             return build_forward(backend, self.config.chain, threads=BUILD_THREADS, seed=BUILD_SEED, **options)[1]
@@ -88,7 +88,7 @@ class Trainer:
                 for block in iter(lambda: stream.read(1 << 20), b""):
                     h.update(block)
             return h.hexdigest()
-        from ring_attractor_kinematics.calibration.artifacts import ARTIFACTS
+        from rak_training.calibration.artifacts import ARTIFACTS
         commit = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
         manifest = {"config": self.config.describe(), "built_s": round(seconds, 1), "calls": calls,
                     "build_kernel": {"threads": BUILD_THREADS, "seed": BUILD_SEED},

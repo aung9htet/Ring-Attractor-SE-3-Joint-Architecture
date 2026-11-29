@@ -57,7 +57,7 @@ def gazebo_picture(name: str, chain: Any, link: Any, robot: Any, base_link: str,
     from geometry_msgs.msg import Point, Pose, Quaternion
     from sensor_msgs.msg import Image
 
-    from reaching_benchmark.benchmark import test_pairs
+    from benchmark.runner import test_pairs
 
     start = test_pairs(chain, 1)[0].start
     try:

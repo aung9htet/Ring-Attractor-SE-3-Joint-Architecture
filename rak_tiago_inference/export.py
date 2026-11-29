@@ -1,7 +1,7 @@
 """Export the RAK model for TIAGo with n joints (chain ``tiago{n}``) as a fixed spiking network: two files that hold
 everything needed to run it, with no calibration and no code of this repository.
 
-The network is built once by this repository (``ring_attractor_kinematics.network.factory.build_pose_ik``, kernel seed
+The network is built once by this repository (``rak_training.model.network.factory.build_pose_ik``, kernel seed
 1, 8 threads, the plain RAK model), exactly as for the paper's TIAGo reaches. Building it is the set-up: calibration
 and decoders turn into weights and bias currents. Nothing is simulated yet (time 0). From then on the network does not
 change; per 50 ms tick the host only writes inputs and reads outputs (see README.md). This module reads the built
@@ -49,9 +49,9 @@ def ids(collection: Any) -> List[int]:
 def export(n: int, out: str = CONFIGS) -> str:
     import nest
 
-    from reaching_benchmark.geometry.chains import workspace
-    from ring_attractor_kinematics.network.factory import build_pose_ik
-    from ring_attractor_kinematics.neurons.ring_layout import STIMULUS_HALF_WIDTH, STIMULUS_RATE_HZ, STIMULUS_WEIGHT
+    from benchmark.geometry.chains import workspace
+    from rak_training.model.network.factory import build_pose_ik
+    from rak_training.model.neurons.ring_layout import STIMULUS_HALF_WIDTH, STIMULUS_RATE_HZ, STIMULUS_WEIGHT
 
     started = time.time()
     nest.set_verbosity("M_ERROR")

@@ -4,7 +4,7 @@ The numbers are the robot's URDF (PAL's ``kangaroo_mujoco`` 4-DoF model), copied
 migration (``ring_so3/chains.py`` at commit 39a3ad9 of ``origin/kangaroo-migration``), where they are tested against
 the URDF. Joint 2's upper limit is the value measured on the robot in the SO-2 repo (narrower than the URDF's).
 
-:func:`register` adds the two arms to the shared chain table (``reaching_benchmark.geometry.chains.CHAINS``) at run
+:func:`register` adds the two arms to the shared chain table (``benchmark.geometry.chains.CHAINS``) at run
 time, so every controller of this repo finds them with ``get_chain``; no file outside this folder changes.
 """
 
@@ -14,8 +14,8 @@ from typing import List, Tuple
 
 import numpy as np
 
-from reaching_benchmark.geometry.chains import CHAINS, Chain, Joint
-from reaching_benchmark.geometry.rotations import rpy_matrix
+from benchmark.geometry.chains import CHAINS, Chain, Joint
+from benchmark.geometry.rotations import rpy_matrix
 
 _KANGAROO_JOINTS = (   # name, xyz, rpy, axis sign, lower, upper, velocity limit (the URDF of the robot)
     ("arm_%s_1_joint", (0.0, 0.0, 0.0), (3.1416, 0.0, 3.1416), -1, -2.6179938779914944, 2.6179938779914944, 1.95),

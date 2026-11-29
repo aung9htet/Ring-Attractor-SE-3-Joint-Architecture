@@ -2,7 +2,7 @@
 
 Ported unchanged in behaviour from the SO-3 repo's Kangaroo migration (``ring_so3/kangaroo/link.py`` at commit 39a3ad9 of
 ``origin/kangaroo-migration``); the only addition is ``physics_step_s``, the name this repo's robot loop
-(``reaching_benchmark.plants.gazebo_robot.GazeboRobot``) reads. SO-3's notes follow.
+(``benchmark.plants.gazebo_robot.GazeboRobot``) reads. SO-3's notes follow.
 
 Topics and messages taken from the SO-2 repo (``kangaroo_ring_controller/arm.py``: ``/joint_states``,
 ``/arm_<side>_controller/joint_trajectory``, a one-point ``JointTrajectory`` stamped 0, so the controller starts

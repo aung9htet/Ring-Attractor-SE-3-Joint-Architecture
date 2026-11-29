@@ -2,7 +2,7 @@
 
 Some pose pairs drawn within the joint limits cannot be taken by the UR5e in Gazebo: the arm stops on the way, 2 to
 3 rad short of the start. A reach from there starts from the wrong pose. So the pairs are drawn as for every arm
-(``reaching_benchmark.targets.pose_pairs``, the test seed), in order, and each candidate is checked once in Gazebo:
+(``benchmark.targets.pose_pairs``, the test seed), in order, and each candidate is checked once in Gazebo:
 the arm is placed at its start and then at its goal pose, as a reach does (``GazeboRobot.reset``, from wherever the
 arm is). A candidate is kept when both placements end within ``KEEP_RAD`` of every joint; the first 30 kept are the
 test pairs, numbered 0 to 29. The check is written to ``pairs.json`` (kept and rejected candidates, the joint
@@ -17,9 +17,9 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-from reaching_benchmark.geometry.rotations import wrap
-from reaching_benchmark.progress import Progress, say
-from reaching_benchmark.targets import TEST_SEED, PosePair, pose_pairs
+from benchmark.geometry.rotations import wrap
+from benchmark.progress import Progress, say
+from benchmark.targets import TEST_SEED, PosePair, pose_pairs
 
 from . import chains as _chains  # noqa: F401  (registers the arm)
 
@@ -35,7 +35,7 @@ def offset(robot: Any, q: np.ndarray) -> np.ndarray:
 def check(count: int = 30, candidates: int = CANDIDATES) -> str:
     """Place the arm at each candidate in Gazebo (beside ``ur5e_rak/docker/run.bash up NAME``); writes ``pairs.json``."""
 
-    from reaching_benchmark.geometry.chains import get_chain
+    from benchmark.geometry.chains import get_chain
     from .link import ArmLink
     from .robot import ArmRobot
 

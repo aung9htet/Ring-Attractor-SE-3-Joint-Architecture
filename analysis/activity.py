@@ -14,7 +14,7 @@ import json
 
 import numpy as np
 
-from reaching_benchmark.geometry.kinematics import position
+from benchmark.geometry.kinematics import position
 
 from .common import DATA, RAK, ensure_dirs, relative, write_json
 
@@ -26,7 +26,7 @@ THREADS = 8
 def main() -> None:
     import nest
 
-    from ring_attractor_kinematics.network.factory import build_forward
+    from rak_training.model.network.factory import build_forward
 
     ensure_dirs()
     doc = json.loads(SOURCE.read_text())
