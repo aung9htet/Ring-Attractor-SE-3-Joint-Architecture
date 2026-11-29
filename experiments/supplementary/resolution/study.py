@@ -1,8 +1,8 @@
-"""The resolution study's files and numbers: ``experiment.yaml``, one result file per (configuration, DoF), the
-reference (the paper's runs), the table, and the choice of the configuration Fig. 6c, d draws.
+"""The resolution study's files and numbers: ``experiment.yaml``, one result file per (inference settings, DoF), the
+reference (the paper's runs), the table, and the choice of the settings Fig. 6c, d draw.
 
 Standard library and PyYAML only (``table``, ``status`` and ``select`` run on the host); the runs themselves go through
-``rak_energy_efficiency_benchmark.run.run`` (meter, energy counter, machine checks, resume, progress bar).
+``experiments.energy.run.run`` (meter, energy counter, machine checks, resume, progress bar).
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-RESULTS = os.path.join(HERE, "results")
+RESULTS = os.path.join(REPO, "results", "supplementary", "resolution")
+SELECTED = os.path.join(HERE, "selected.yaml")       # read by analysis/fig6.py
 
 
 def load() -> Dict[str, Any]:
@@ -25,8 +26,8 @@ def load() -> Dict[str, Any]:
         return yaml.safe_load(stream)
 
 
-def result_path(config: str, n: int) -> str:
-    return os.path.join(RESULTS, config, "tiago_%d_dof.json" % n)
+def result_path(settings: str, n: int) -> str:
+    return os.path.join(RESULTS, settings, "tiago_%d_dof.json" % n)
 
 
 def reference_path(n: int) -> str:
@@ -43,7 +44,7 @@ def read(path: str) -> Dict[str, Any]:
 def summary(document: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """A run's numbers: reaching (reached, median final errors) and metrics.run (ms/s, J/s)."""
 
-    from rak_energy_efficiency_benchmark import metrics
+    from experiments.energy import metrics
     if not document or metrics.problems(document):
         return None
     rows, m = document["rows"], metrics.run(document)
@@ -63,11 +64,11 @@ def rows() -> List[Dict[str, Any]]:
         ref = summary(read(reference_path(n)))
         if ref:
             out.append(dict(ref, config="paper", resolution_ms=0.1, dof=n))
-        for config in plan["configs"]:
+        for config in plan["settings"]:
             s = summary(read(result_path(config, n)))
             if s:
-                from rak_training.model.configuration import load_inference
-                out.append(dict(s, config=config, resolution_ms=load_inference(config).resolution_ms, dof=n))
+                from rak_inference.model import settings as inference_settings
+                out.append(dict(s, config=config, resolution_ms=float(inference_settings(config)["resolution_ms"]), dof=n))
     return out
 
 
@@ -83,13 +84,13 @@ def table_text() -> str:
 
 def select() -> str:
     """The coarsest configuration whose every DoF reaches as well as the paper's runs (``selection`` of
-    experiment.yaml); written to ``ring_attractor_kinematics/configuration/inference/selected.yaml``."""
+    experiment.yaml); written to ``selected.yaml`` beside it, which Fig. 6c, d read (analysis/fig6.py)."""
 
-    from rak_training.model.configuration import SELECTED, load_inference
+    from rak_inference.model import settings as inference_settings
     plan, table = load(), rows()
     rule = plan["selection"]
     passing = []
-    for config in plan["configs"]:
+    for config in plan["settings"]:
         mine = {r["dof"]: r for r in table if r["config"] == config}
         ref = {r["dof"]: r for r in table if r["config"] == "paper"}
         if set(mine) != set(plan["dofs"]) or any(mine[n]["reaches"] < plan["pairs"] for n in plan["dofs"]):
@@ -99,7 +100,7 @@ def select() -> str:
             passing.append(config)
     if not passing:
         raise SystemExit("no configuration passes (or none is complete): see the table")
-    chosen = max(passing, key=lambda c: load_inference(c).resolution_ms)
+    chosen = max(passing, key=lambda c: float(inference_settings(c)["resolution_ms"]))
     with open(SELECTED, "w", encoding="utf-8") as stream:
         stream.write("# written by: python -m experiments.supplementary.resolution select (%s)\n"
                      "# the coarsest NEST step whose every DoF reaches as well as the paper's runs; Fig. 6c, d draws it\n"
@@ -111,7 +112,7 @@ def status_text() -> str:
     from benchmark.progress import bar, clock
     plan = load()
     lines = ["Resolution study, TIAGo %d-%d DoF, %d reaches per run" % (plan["dofs"][0], plan["dofs"][-1], plan["pairs"]), ""]
-    for config in plan["configs"]:
+    for config in plan["settings"]:
         for n in plan["dofs"]:
             path, done, age = result_path(config, n), 0, None
             if os.path.exists(path):

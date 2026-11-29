@@ -7,10 +7,10 @@ kinematic arm), 30 reaches per run. Only the step differs between the four confi
 - **NEST:** 3.10, built for this CPU (`docker/Dockerfile.nest_fast`);
 - **the inference code:** the improved inference (`rak_tiago_inference/network_improved.py`). At 0.1 ms it gives the same spikes as the exported network, which `tune` checks.
 - **threads and OpenMP:** chosen once by `tune`;
-- **the machine:** `rak_energy_efficiency_benchmark/machine.env`'s fast set-up: 8 cores, both threads of each, the clock fixed;
+- **the machine:** `experiments/energy/machine.env`'s fast set-up: 8 cores, both threads of each, the clock fixed;
 - **the task:** fixed 25 s reaches, with 2 s of idle on each side recorded in even 50 ms bins.
 
-The reference is the paper's runs (`rak_energy_efficiency_benchmark/results/rak_tiago{n}.json`: NEST 2023, 0.1 ms,
+The reference is the paper's runs (`results/energy/rak_tiago{n}.json`: NEST 2023, 0.1 ms,
 8 threads); nothing of it is rerun. The coarsest step that reaches as well as the paper's runs on every DoF
 (`experiment.yaml`: `selection`) becomes Fig. 6c, d's RAK model
 (`ring_attractor_kinematics/configuration/inference/selected.yaml`).
@@ -25,11 +25,11 @@ The reference is the paper's runs (`rak_energy_efficiency_benchmark/results/rak_
 | `../../../figures/supplementary/resolution.py` | the figure: `figures/supplementary/output/supp_resolution.*` |
 
 ```bash
-sudo rak_energy_efficiency_benchmark/host.bash prepare           # if not prepared already
+sudo experiments/energy/host.bash prepare           # if not prepared already
 nohup experiments/supplementary/resolution/run.bash > /dev/null 2>&1 &      # about 6 h
 tail -f experiments/supplementary/resolution/logs/run.log
 python3 -m experiments.supplementary.resolution status --watch 60
 python3 -m experiments.supplementary.resolution table           # every run beside the paper's
-sudo rak_energy_efficiency_benchmark/host.bash restore           # afterwards
+sudo experiments/energy/host.bash restore           # afterwards
 docker/run.bash nest -- 'python3 -B -m figures.supplementary.resolution'    # the figure again
 ```

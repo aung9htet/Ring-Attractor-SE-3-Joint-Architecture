@@ -1,12 +1,12 @@
-"""``python -m rak_energy_efficiency_benchmark COMMAND``::
+"""``python -m experiments.energy COMMAND``::
 
     run    --controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets [--dof 7 | 1-7] [--pairs P] [--threads T]   (defaults: machine.env)
            [--device cpu]
     status [--watch S]           one line per run: done / running / stopped / waiting
     compare                      every result file (CPU and SpiNNaker2 alike): ms/s and J/s (metrics.py)
 
-run --controller rak --config NAME: the RAK model as an inference configuration says
-(ring_attractor_kinematics/configuration/inference/; the resolution study: experiments/supplementary/resolution/).
+run --controller rak --settings NAME: the RAK model run with those inference settings (rak_inference/settings/;
+default paper; the resolution study: experiments/supplementary/resolution/).
 
 Every run resumes where it stopped and shows a progress bar. ``run_all.bash`` runs them all, one after another (the
 power counter covers the whole CPU, so runs must not overlap). Fig. 6c, d: ``python -m robot_comparison figure``.
@@ -86,7 +86,7 @@ def compare_text() -> str:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m rak_energy_efficiency_benchmark", description=__doc__,
+    parser = argparse.ArgumentParser(prog="python -m experiments.energy", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("run", "status", "compare"))
     parser.add_argument("--controller", default="rak")
@@ -101,7 +101,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--watch", type=float, default=None)
     parser.add_argument("--even-idle-bins", action="store_true",
                         help="idle recordings in even bins that take --idle-around-s (power.idle_trace)")
-    parser.add_argument("--config", default=None, help="the RAK model's inference configuration (default: as the paper's runs)")
+    parser.add_argument("--settings", default=None, help="the RAK model's inference settings (rak_inference/settings/; default paper)")
     parser.add_argument("--results-dir", default=None, help="write <dir>/tiago_<n>_dof.json instead of results/")
     parser.add_argument("--any-resources", action="store_true",
                         help="run on a machine not set up as machine.env says (recorded in the result file)")
@@ -110,7 +110,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .run import run
         for n in dofs(args.dof):
             print("wrote", run(args.controller, n, args.pairs, args.threads, args.device, args.idle_s, args.max_minutes, args.any_resources,
-                                      args.idle_around_s, args.reach_s, args.even_idle_bins, args.config, args.results_dir))
+                                      args.idle_around_s, args.reach_s, args.even_idle_bins, args.settings, args.results_dir))
         return 0
     if args.command == "compare":
         print(compare_text())

@@ -1,18 +1,16 @@
-"""Export the RAK model for TIAGo with n joints (chain ``tiago{n}``) as a fixed spiking network: two files that hold
-everything needed to run it, with no calibration and no code of this repository.
+"""A trained network in a plain form for other simulators and hardware (SpiNNaker2): ``python -m rak_training export
+NAME`` writes ``rak_robot_config/NAME/trained/export/``:
 
-The network is built once by this repository (``rak_training.model.network.factory.build_pose_ik``, kernel seed
-1, 8 threads, the plain RAK model), exactly as for the paper's TIAGo reaches. Building it is the set-up: calibration
-and decoders turn into weights and bias currents. Nothing is simulated yet (time 0). From then on the network does not
-change; per 50 ms tick the host only writes inputs and reads outputs (see README.md). This module reads the built
-network back from NEST and writes:
+``config.json`` (readable): the arm and task, timing, neuron models and their parameters, every group of nodes, and the
+inputs and outputs with how to encode and decode them (rak_inference/README.md explains each).
 
-``configs/tiago{n}/config.json`` (readable): the arm and task, timing, neuron models and their parameters, every group
-of nodes, and the inputs and outputs with how to encode and decode them.
+``weights.npz``: every node (model, per-node parameters), every synapse in CSR form by source (``indptr`` over node
+ids, ``target``, ``weight`` in pA, ``delay`` and ``receptor`` where they vary; float64, as NEST holds them), and the
+goal-position encoders.
 
-``configs/tiago{n}/weights.npz``: every node (model, per-node parameters), every synapse in CSR form by source
-(``indptr`` over node ids, ``target``, ``weight`` in pA as float32, ``delay`` and ``receptor`` where they vary), and
-the goal-position encoders.
+The network is the trained one (``rak_inference.load``: the recorded build replayed), read back from NEST at time 0:
+nothing is simulated before. Per 50 ms tick the host then only writes inputs and reads outputs, which is what
+``rak_inference.RakModel``'s lean loop (``encode`` / ``step`` / ``decode``) does in NEST.
 """
 
 from __future__ import annotations
@@ -25,9 +23,6 @@ from typing import Any, Dict, List
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIGS = os.path.join(HERE, "configs")
-KERNEL_SEED = 1
-THREADS = 8
 CHUNK = 2000                       # source nodes per GetConnections call
 #: per-node parameters kept for each model (everything that sets the dynamics; the rest are NEST bookkeeping)
 NEURON_PARAMS = ("C_m", "E_L", "I_e", "V_m", "V_min", "V_reset", "V_th", "t_ref", "tau_m")
@@ -46,16 +41,17 @@ def ids(collection: Any) -> List[int]:
     return [int(i) for i in collection.tolist()]
 
 
-def export(n: int, out: str = CONFIGS) -> str:
+def export(config_name: str) -> str:
     import nest
 
     from benchmark.geometry.chains import workspace
-    from rak_training.model.network.factory import build_pose_ik
+    import rak_robot_config
+    from rak_inference.load import load
     from rak_training.model.neurons.ring_layout import STIMULUS_HALF_WIDTH, STIMULUS_RATE_HZ, STIMULUS_WEIGHT
 
     started = time.time()
-    nest.set_verbosity("M_ERROR")
-    chain, net = build_pose_ik(nest, "tiago%d" % n, threads=THREADS, seed=KERNEL_SEED)
+    net = load(config_name)
+    chain = net.chain
     design = net.ik_design
     nodes = nest.GetNodes()
     node_ids = np.array(nodes.tolist(), dtype=np.int64)
@@ -84,8 +80,8 @@ def export(n: int, out: str = CONFIGS) -> str:
         order = np.lexsort((np.asarray(got["target"]), s))
         s = s[order]
         targets.append(np.asarray(got["target"], dtype=np.uint32)[order])
-        weights.append(np.asarray(got["weight"], dtype=np.float32)[order])
-        delays.append(np.asarray(got["delay"], dtype=np.float32)[order])
+        weights.append(np.asarray(got["weight"], dtype=np.float64)[order])
+        delays.append(np.asarray(got["delay"], dtype=np.float64)[order])
         receptors.append(np.asarray(got["receptor"], dtype=np.uint8)[order])
         counts += np.bincount(s - 1, minlength=node_ids.size)
         synapse_models |= set(got["synapse_model"])
@@ -136,7 +132,7 @@ def export(n: int, out: str = CONFIGS) -> str:
         "task": design.task, "ik_design": design.describe(), "method": net.method,
         "timing": {"tick_ms": float(net.options.tick_ms), "resolution_ms": float(nest.GetKernelStatus("resolution")),
                    "delays_ms": [float(v) for v in delay_values]},
-        "nest": {"version": nest.__version__, "kernel_seed": KERNEL_SEED, "threads": THREADS},
+        "nest": {"version": nest.__version__, "kernel_seed": int(nest.GetKernelStatus("rng_seed")), "threads": int(nest.GetKernelStatus("local_num_threads"))},
         "ring_size": int(net.calibrations.ring_size),
         "models": {name: {"count": int(models.count(name)), "parameters": list(PARAMS[name])} for name in model_names},
         "groups": groups(models),
@@ -146,7 +142,7 @@ def export(n: int, out: str = CONFIGS) -> str:
                                  "in id order), indptr/target/weight[/delay][/receptor] (CSR synapses by source id; ids "
                                  "start at 1, indptr is indexed by id - 1), goal_source_<i>/gain_x and /bias"},
     }
-    folder = os.path.join(out, chain.name)
+    folder = os.path.join(rak_robot_config.load(config_name).trained, "export")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "config.json"), "w", encoding="utf-8") as stream:
         json.dump(config, stream, indent=1)

@@ -67,7 +67,7 @@ progress bar. The repository already holds every result, so the figures can be r
 | 2 | Franka Research 3 (Gazebo) | Fig. 6a, b | [franka_rak/](franka_rak/README.md) | `nohup franka_rak/run_all.bash > /dev/null 2>&1 &` |
 | 2 | Universal Robots UR5e (Gazebo) | Fig. 6a, b | [ur5e_rak/](ur5e_rak/README.md) | `nohup ur5e_rak/run_all.bash > /dev/null 2>&1 &` |
 | 3 | The RAK model exported as a fixed spiking network, TIAGo 1–7 DoF | input of Fig. 6c | [rak_tiago_inference/](rak_tiago_inference/README.md) | `docker/run.bash nest -- 'python3 -B -m rak_tiago_inference export --dof 1-7'` |
-| 3 | Energy and latency per tick on the CPU: the RAK model on TIAGo 1–7 DoF, every controller on 7 DoF | Fig. 6c, d | [rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) | `sudo rak_energy_efficiency_benchmark/host.bash prepare`, then `nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &`, then `sudo rak_energy_efficiency_benchmark/host.bash restore` |
+| 3 | Energy and latency per tick on the CPU: the RAK model on TIAGo 1–7 DoF, every controller on 7 DoF | Fig. 6c, d | [experiments/energy/](experiments/energy/README.md) | `sudo experiments/energy/host.bash prepare`, then `nohup experiments/energy/run_all.bash > /dev/null 2>&1 &`, then `sudo experiments/energy/host.bash restore` |
 | 3 | Supplementary: the RAK model at NEST steps 0.1, 0.2, 0.5, 1 ms (accuracy, latency, energy), TIAGo 1–7 DoF; picks Fig. 6c, d's RAK | Supp. resolution, Fig. 6c, d | [experiments/supplementary/resolution/](experiments/supplementary/resolution/README.md) | `nohup experiments/supplementary/resolution/run.bash > /dev/null 2>&1 &` (machine prepared, after the energy runs) |
 | 4 | Figs. 1–5 and the supplementary tables, from the results | Figs. 1–5 | [analysis/](analysis/README.md) | `docker/run.bash nest -- 'python3 -B -m analysis all'`, then on the host `python3 -B -m analysis.architecture.render_figure1_b_final` (Fig. 1 PDF, needs Chrome) |
 | 4 | Fig. 6 from the results | Fig. 6 | [robot_comparison/](robot_comparison/README.md) | `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'` |
@@ -121,7 +121,7 @@ analysis/                    the paper's figures from results/: python -m analys
 kangaroo_rak/, franka_rak/,  the RAK model on PAL Kangaroo (MuJoCo), Franka Research 3 and UR5e (Gazebo): each its own
   ur5e_rak/                  arm, Docker image, runner, results/ and README (Fig. 6b)
 rak_tiago_inference/         the RAK model for TIAGo 1-7 DoF exported as a fixed spiking network (config.json, weights.npz)
-rak_energy_efficiency_benchmark/  energy and latency per tick on the CPU, every controller on TIAGo (Fig. 6c, d)
+experiments/energy/  energy and latency per tick on the CPU, every controller on TIAGo (Fig. 6c, d)
 robot_comparison/            Fig. 6 from the robots' and the energy runs' results; setups/ holds the robot pictures
 ```
 
@@ -508,14 +508,14 @@ docker/run.bash nest -- 'python3 -B -m rak_tiago_inference check --dof 1-7'     
 
 ## Energy and latency on the CPU (Fig. 6c, d)
 
-[rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) measures, per 50 ms tick of a reach on
+[experiments/energy/](experiments/energy/README.md) measures, per 50 ms tick of a reach on
 TIAGo's kinematic arm, each controller's compute time and the CPU package's energy (its RAPL counter). The RAK model
 runs from the exported network of `rak_tiago_inference` only, with 1 to 7 joints (Fig. 6c); every controller runs on
 TIAGo 7-DoF (Fig. 6d), 30 reaches of a fixed 25 s each, with 2 s of idle before and after. Every device, CPU and
 SpiNNaker2, is compared in the same units: J/s and ms/s, per second of reach time (`metrics.py`). The folder's README says what a SpiNNaker2 run must record to be comparable.
 SpiNNaker2 runs of the RAK model are added later.
 
-Every run gets the same machine, set in `rak_energy_efficiency_benchmark/machine.env`:
+Every run gets the same machine, set in `experiments/energy/machine.env`:
 - pinned cores, with nothing else on them;
 - fixed threads and RAM, and no GPU;
 - CPU boost off, so the clock is steady.
@@ -523,12 +523,12 @@ Every run gets the same machine, set in `rak_energy_efficiency_benchmark/machine
 The README explains each setting and what it does not cover.
 
 ```bash
-sudo rak_energy_efficiency_benchmark/host.bash prepare          # apply machine.env on the host (after every boot)
-nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &
-python3 -m rak_energy_efficiency_benchmark status --watch 60    # one line per run: done / running / waiting
-tail -f rak_energy_efficiency_benchmark/logs/run_all.log        # one line per reach
-python3 -m rak_energy_efficiency_benchmark compare              # every result file: ms/s and J/s
-sudo rak_energy_efficiency_benchmark/host.bash restore          # afterwards
+sudo experiments/energy/host.bash prepare          # apply machine.env on the host (after every boot)
+nohup experiments/energy/run_all.bash > /dev/null 2>&1 &
+python3 -m experiments.energy status --watch 60    # one line per run: done / running / waiting
+tail -f experiments/energy/logs/run_all.log        # one line per reach
+python3 -m experiments.energy compare              # every result file: ms/s and J/s
+sudo experiments/energy/host.bash restore          # afterwards
 ```
 
 ## Code conventions

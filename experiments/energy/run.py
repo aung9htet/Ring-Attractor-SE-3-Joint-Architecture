@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional
 from .controllers import HERE, make_loop
 from .machine import load, resources, same_set_up
 
-RESULTS = os.path.join(HERE, "results")
+RESULTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "results", "energy")
 KEEP = ("reached", "final_error_deg", "final_error_reach", "duration_s")
 
 
@@ -56,19 +56,19 @@ def manifest(folder: str = RESULTS) -> None:
             sets.append(entry)
         entry["files"].append({"file": name, "as_set_up": res["as_set_up"], "differences": res["differences"]})
     write(os.path.join(folder, "resources.json"), {
-        "what": "the resources each result file of this folder was measured on (rak_energy_efficiency_benchmark/machine.env)",
+        "what": "the resources each result file of this folder was measured on (experiments/energy/machine.env)",
         "set_ups": sets})
 
 
 def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str = "cpu", idle_s: float = 10.0,
         max_minutes: Optional[float] = None, any_resources: bool = False, idle_around_s: float = 2.0,
-        reach_s: float = 25.0, even_idle_bins: bool = False, config: Optional[str] = None,
+        reach_s: float = 25.0, even_idle_bins: bool = False, settings: Optional[str] = None,
         results_dir: Optional[str] = None) -> str:
     """Every reach: placed; ``idle_around_s`` of idle recorded; ``reach_s`` of reach time, metered tick by tick,
     never stopping early (so every trace is the same length); ``idle_around_s`` of idle recorded again.
     ``even_idle_bins``: the idle recordings in even bins that take ``idle_around_s`` (power.idle_trace); the file
-    then says ``"idle_bins": "even"``. ``config``: the RAK model's inference configuration (controllers.make_loop); a
-    configuration on the fast image is measured on machine.env's fast set-up (FAST_CPUS). ``results_dir``: write
+    then says ``"idle_bins": "even"``. ``settings``: the RAK model's inference settings (controllers.make_loop); settings
+    on the fast image is measured on machine.env's fast set-up (FAST_CPUS). ``results_dir``: write
     ``<results_dir>/tiago_<n>_dof.json`` instead of ``results/<controller>_tiago<n>.json``."""
 
     from benchmark.runner import test_pairs, tick_progress
@@ -80,11 +80,11 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
 
     started = time.time()
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
-    inference = None
-    if config is not None:
-        from rak_training.model.configuration import load_inference
-        inference = load_inference(config)
-    used = resources(threads, device, "fast" if inference is not None and inference.image == "fast" else "default")
+    image = "model"
+    if settings is not None:
+        from rak_inference.model import settings as inference_settings
+        image = inference_settings(settings)["image"]
+    used = resources(threads, device, "fast" if image == "fast" else "default")
     if not used["as_set_up"]:
         problem = "not as machine.env sets it up: %s" % "; ".join(used["differences"])
         if not any_resources:
@@ -97,7 +97,7 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
                            % (path, earlier.get("resources", {}).get("label", "not recorded")))
     rows: List[Dict[str, Any]] = list(earlier.get("rows", []))
     done = {r["index"] for r in rows}
-    loop, described = make_loop(controller, n, threads, device, config)
+    loop, described = make_loop(controller, n, threads, device, settings)
     if abs(loop.design.trial_s - reach_s) > 1e-9:                  # the loop runs design.trial_s of reach time
         import dataclasses
         loop.design = dataclasses.replace(loop.design, trial_s=float(reach_s))
@@ -136,7 +136,7 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
                      "reach_s": reach_s, "stops_early": False, "idle_around_s": idle_around_s, "rows": rows,
                      "wall_s": earlier.get("wall_s", 0.0) + time.time() - started,
                      **({"idle_bins": "even"} if even_idle_bins else {}),
-                     **({"config": config} if config is not None else {})})
+                     **({"settings": settings} if settings is not None else {})})
         manifest(os.path.dirname(path))
     progress.close()
     return path

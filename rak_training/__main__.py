@@ -4,6 +4,7 @@
                               the decoders every network is built with (rak_training/calibration/artifacts/; ~75 min)
     train NAME [NAME ..] | all    build rak_robot_config/NAME and save it to rak_robot_config/NAME/trained/
     verify NAME [NAME ..] | all   is trained/ exactly the build? every connection and every output of 60 ticks
+    export NAME [NAME ..] | all   trained/ in a plain form for other hardware (SpiNNaker2): trained/export/
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
     parser = argparse.ArgumentParser(prog="python -m rak_training", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("train", "verify"))
+    parser.add_argument("command", choices=("train", "verify", "export"))
     parser.add_argument("names", nargs="+", help="rak_robot_config folders, or all")
     args = parser.parse_args(argv)
     import rak_robot_config
@@ -37,6 +38,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .train import train
         for name in names:
             print("trained", name, "->", train(name), flush=True)
+        return 0
+    if args.command == "export":
+        from .export import export
+        for name in names:
+            print("exported", name, "->", export(name), flush=True)
         return 0
     from .verify import verify
     return 0 if all([verify(name) for name in names]) else 1

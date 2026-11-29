@@ -264,3 +264,24 @@ def held_pose_row(network: Any, q: np.ndarray, ticks: List[Any]) -> Dict[str, An
         "pitch_deg": float(np.degrees(pitch)),
         "sheet_spikes": counts.sum(axis=1).tolist(),
     }
+
+
+class LeanSession(ClosedLoop):
+    """The lean loop (``RakModel.tick``) as the closed loop's controller: every tick the plant moves toward the
+    decoded joint targets, then one tick of the network on the new joint angles and the travelling goal. The default
+    network only (method matrix), as the energy runs; the full session (:class:`PoseIkSession`) does every method."""
+
+    def __init__(self, model: Any, robot: Any) -> None:
+        net = model.network
+        super().__init__(net.chain, net.ik_design, robot, float(net.options.tick_ms) / 1000.0, int(net.calibrations.ring_size))
+        self.model = model
+        self.joint_goal: Optional[np.ndarray] = None
+
+    def targets(self) -> np.ndarray:
+        if self.joint_goal is None:
+            return self.q.copy()
+        return np.where(np.isfinite(self.joint_goal), self.joint_goal, self.q)
+
+    def advance(self, ahead: bool = True) -> Any:
+        self.joint_goal = self.model.tick(self.q, self.written_lpy, self.written_position)
+        return self.joint_goal

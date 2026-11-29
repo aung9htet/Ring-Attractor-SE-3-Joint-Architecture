@@ -1,4 +1,4 @@
-# rak_energy_efficiency_benchmark: energy and latency on TIAGo, on the CPU (Fig. 6c, d)
+# experiments.energy: energy and latency on TIAGo, on the CPU (Fig. 6c, d)
 
 How much energy and time each controller spends per 50 ms control tick while it reaches, measured on this machine's
 CPU. TIAGo only. SpiNNaker2 measurements of the RAK model are added later, beside the CPU runs.
@@ -29,7 +29,7 @@ Every device is compared on the same two numbers, computed by the same code (`me
   numbers: each tick lasts at least 50 ms, and any rest is spent at baseline power. A run slower than real time is
   the same both ways.
 
-`python3 -m rak_energy_efficiency_benchmark compare` prints every result file, CPU and SpiNNaker2 alike, with these
+`python3 -m experiments.energy compare` prints every result file, CPU and SpiNNaker2 alike, with these
 numbers and the resources it was measured on. A file that cannot be compared is listed with the reason.
 
 ## What is measured
@@ -66,7 +66,7 @@ time; Fig. 6c, d (latency graphs) show by how much.
 ## Layout
 
 ```
-rak_energy_efficiency_benchmark/
+experiments/energy/
   machine.env       the machine set-up: CPUs, threads, RAM, clock, reaches per run (change it here)
   host.bash         sudo host.bash prepare | restore: applies machine.env on the host; show: the current state
   metrics.py        J/s and ms/s from any result file, CPU or SpiNNaker2 (the numbers compared)
@@ -75,7 +75,7 @@ rak_energy_efficiency_benchmark/
   meter.py          per tick: latency and energy around the controller's two hooks
   controllers.py    the five controllers on TIAGo's kinematic arm (RAK from rak_tiago_inference only)
   run.py            one run (a controller, a DoF), resumable -> results/<controller>_tiago<n>.json
-  __main__.py       python -m rak_energy_efficiency_benchmark run | status
+  __main__.py       python -m experiments.energy run | status
   run_all.bash      every run, one after another, then Fig. 6
   results/          per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
     resources.json  the whole folder: each set-up of resources, and the files measured with it
@@ -140,13 +140,13 @@ to match.
 From the repository root:
 
 ```bash
-rak_energy_efficiency_benchmark/host.bash show                    # current state; "prepared" or what is missing
-sudo rak_energy_efficiency_benchmark/host.bash prepare            # apply machine.env (after every boot)
-nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &   # RAK 1-7 DoF, the others on 7 DoF, then Fig. 6
-python3 -m rak_energy_efficiency_benchmark status --watch 60      # one line per run: done / running / stopped / waiting
-python3 -m rak_energy_efficiency_benchmark compare                # every result: ms/s, J/s, resources
-tail -f rak_energy_efficiency_benchmark/logs/run_all.log          # one line per reach
-sudo rak_energy_efficiency_benchmark/host.bash restore            # afterwards: the machine as before
+experiments/energy/host.bash show                    # current state; "prepared" or what is missing
+sudo experiments/energy/host.bash prepare            # apply machine.env (after every boot)
+nohup experiments/energy/run_all.bash > /dev/null 2>&1 &   # RAK 1-7 DoF, the others on 7 DoF, then Fig. 6
+python3 -m experiments.energy status --watch 60      # one line per run: done / running / stopped / waiting
+python3 -m experiments.energy compare                # every result: ms/s, J/s, resources
+tail -f experiments/energy/logs/run_all.log          # one line per reach
+sudo experiments/energy/host.bash restore            # afterwards: the machine as before
 ```
 
 On this machine all runs take about 6–7 hours, most of it PETS (about 3 h: 0.6 s of computing per 50 ms tick) and
@@ -156,9 +156,9 @@ goes on where it stopped. To measure again from scratch, move `results/` away fi
 One run by hand, with the same set-up (the baselines image has NEST and PyTorch):
 
 ```bash
-source rak_energy_efficiency_benchmark/machine.env
+source experiments/energy/machine.env
 docker/run.bash nest --image baselines --rapl --cpuset "$BENCH_CPUS" --memory "$MEMORY" -- \
-    'python3 -B -m rak_energy_efficiency_benchmark run --controller rak --dof 1-7'
+    'python3 -B -m experiments.energy run --controller rak --dof 1-7'
 ```
 
 Options of `run` (defaults from `machine.env`): `--controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets`, `--dof 7`,
@@ -212,6 +212,6 @@ Points to keep in mind:
   read the host's CPU counter (`power.py`) during the run and report it beside the chip's numbers.
 
 Write it as `results/rak_tiago{n}_spinnaker2.json`; `run.py`'s `run_path(controller, n, "spinnaker2")` gives the
-name. Then `python3 -m rak_energy_efficiency_benchmark compare` checks it and prints it beside the CPU run, and
+name. Then `python3 -m experiments.energy compare` checks it and prints it beside the CPU run, and
 `python -m robot_comparison figure` draws it: dashed in Fig. 6c, and as "RAK (SpiNNaker2)" in d and e
 (`ENERGY_CONTROLLERS` in `robot_comparison/figure.py`).

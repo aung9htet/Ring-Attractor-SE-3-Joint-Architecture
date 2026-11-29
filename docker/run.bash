@@ -2,7 +2,7 @@
 # Containers for this repo: tests, calibration, benchmarks of every model, and the simulator.
 #
 #   docker/run.bash nest [--image baselines] [--cuda] [--out DIR] -- COMMAND        one-shot, no network
-#        [--rapl] [--cpuset CPUS] [--memory SIZE]       measurement options (rak_energy_efficiency_benchmark)
+#        [--rapl] [--cpuset CPUS] [--memory SIZE]       measurement options (experiments.energy)
 #   docker/run.bash sim  [--port 8765] [--out DIR] -- COMMAND                      the same, with one port published on localhost
 #   docker/run.bash gazebo up NAME [--image baselines] [--cuda] [--gpu] [--port 8765] [--out DIR]
 #                                                       start Gazebo with the TIAGo in an empty world, in the background
@@ -19,7 +19,7 @@
 # Gazebo: the world is gazebo/ring_ik.world (ground, light, one camera); --gpu renders through the desktop's X server,
 # which only the camera picture needs.  The port is the one a simulator started with "gazebo exec" will serve on.
 # --rapl mounts the CPU's energy counter read-only; --cpuset CPUS pins the container to those CPUs, in its own cgroup
-# (bench.slice, outside system.slice, which rak_energy_efficiency_benchmark/host.bash keeps off them); --memory SIZE
+# (bench.slice, outside system.slice, which experiments/energy/host.bash keeps off them); --memory SIZE
 # caps its RAM, without swap.
 # Progress bars of long runs go to stderr and redraw in place when this script's stderr is a terminal; with stderr
 # redirected (nohup, a log file) they print one line per trial instead.  REACHING_PROGRESS=bar|lines|off overrides.
@@ -147,7 +147,7 @@ else
     args+=(--network none)
 fi
 ((cuda)) && args+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility)
-# --rapl: the CPU's energy counter (Docker hides /sys/.../powercap), read-only at /rapl (rak_energy_efficiency_benchmark)
+# --rapl: the CPU's energy counter (Docker hides /sys/.../powercap), read-only at /rapl (experiments.energy)
 ((rapl)) && args+=(-v /sys/devices/virtual/powercap/intel-rapl:/rapl:ro -e "RAPL_ROOT=/rapl/intel-rapl:0")
 [[ -z $cpuset ]] || args+=(--cpuset-cpus "$cpuset" --cgroup-parent bench.slice)
 [[ -z $memory ]] || args+=(--memory "$memory" --memory-swap "$memory")

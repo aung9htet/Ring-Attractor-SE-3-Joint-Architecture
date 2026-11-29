@@ -15,7 +15,7 @@ Rows:
   (``power_trace``); the legend gives J/s above idle per second of reach time (in c with its multiple of 1 DoF's).
   Right, latency: compute time per second of reach time over the reach (ms/s; dotted: 1000 ms/s, real time), the
   legend each run's ms/s (in c with its multiple of 1 DoF's). CPU solid, SpiNNaker2 dashed.
-  Units and their definitions: ``rak_energy_efficiency_benchmark/metrics.py``, the same for every device.
+  Units and their definitions: ``experiments/energy/metrics.py``, the same for every device.
 
 Writes ``analysis/figures/fig6_robots.{pdf,svg,png}`` and the panel data ``analysis/source_data/plotexports/``
 ``fig6b_reaches.csv`` and ``fig6cd_energy.csv`` (each curve with the resources it was measured on).
@@ -103,7 +103,7 @@ def energy_path(controller: str, n: int, device: str = "cpu") -> str:
     """The result file a Fig. 6c, d series is drawn from. The RAK model on the CPU: the inference configuration
     ``ring_attractor_kinematics/configuration/inference/selected.yaml`` names (the resolution study's
     ``results/<selected>/tiago_<n>_dof.json``: the fastest step that reaches as well as the paper's runs), or, before
-    one is selected, the paper's runs. Everything else: ``rak_energy_efficiency_benchmark/results/``."""
+    one is selected, the paper's runs. Everything else: ``results/energy/``."""
 
     if controller == "rak" and device == "cpu" and os.path.exists(SELECTED):
         import yaml
@@ -155,7 +155,7 @@ def energy_curve(controller: str, n: int, quantity: str, device: str = "cpu"):
         summed_e = np.convolve(above, kernel, "same")
         count = np.convolve(np.ones_like(latency), kernel, "same")
         tick = float(document.get("tick_s", TICK_S))
-        # j_per_s, ms_per_s: per second of reach time (rak_energy_efficiency_benchmark/metrics.py), J/s above baseline
+        # j_per_s, ms_per_s: per second of reach time (experiments/energy/metrics.py), J/s above baseline
         traces.append({"power_w": summed_e / np.maximum(summed_l, 1e-12), "energy_j": summed_e / count,
                        "j_per_s": summed_e / count / tick, "latency_s": latency, "ms_per_s": 1e3 * latency / tick}[quantity])
     length = max(len(t) for t in traces)
@@ -174,7 +174,7 @@ def energy_curve(controller: str, n: int, quantity: str, device: str = "cpu"):
 def power_trace(controller: str, n: int, device: str = "cpu"):
     """Idle -> reach -> idle, the median over the run's reaches: the device's power with its baseline (J/s), over
     -IDLE..0 s (idle just before the reach), 0..25 s (the reach, in reach time, never ended early) and 25..25+IDLE s
-    (idle just after). During the reach, J/s per second of reach time, *paced* (rak_energy_efficiency_benchmark/
+    (idle just after). During the reach, J/s per second of reach time, *paced* (experiments/energy/
     metrics.py): a tick computed in under 50 ms is filled up with baseline power, as on a device that waits for real
     time; one slower than real time spends more than a second of computing per second of reach. Reach part averaged
     over WINDOW ticks. Also returns the run's J/s above baseline (metrics.run). None if not run, or without the idle
@@ -205,7 +205,7 @@ def power_trace(controller: str, n: int, device: str = "cpu"):
     times = np.concatenate([(np.arange(len(before)) - len(before)) * tick, np.arange(len(reach)) * tick,
                             len(reach) * tick + np.arange(len(after)) * tick])
     values = np.concatenate([before, reach, after])
-    from rak_energy_efficiency_benchmark import metrics
+    from experiments.energy import metrics
     above = metrics.run(document)["j_per_s_above_paced"]
     ENERGY_DATA.extend((controller, device, n, "j_per_s_total_paced", resources["label"], "%.2f" % t, "%.6g" % v)
                        for t, v in zip(times, values))
@@ -215,7 +215,7 @@ def power_trace(controller: str, n: int, device: str = "cpu"):
 def run_metric(controller: str, n: int, device: str, key: str):
     """metrics.run of a run's file (``key``, e.g. ms_per_s), or None if not run or not measured as set up."""
 
-    from rak_energy_efficiency_benchmark import metrics
+    from experiments.energy import metrics
     path = energy_path(controller, n, device)
     if not os.path.exists(path):
         return None

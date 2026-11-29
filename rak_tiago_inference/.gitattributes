@@ -1,2 +1,0 @@
-# the exported weights are large: stored with Git LFS (git lfs install, before adding or cloning)
-configs/**/weights.npz filter=lfs diff=lfs merge=lfs -text

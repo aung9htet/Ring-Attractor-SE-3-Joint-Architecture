@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The host's side of the energy runs, from machine.env (changes last until reboot or "restore"):
 #
-#   sudo rak_energy_efficiency_benchmark/host.bash prepare    before the runs
-#   sudo rak_energy_efficiency_benchmark/host.bash restore    after them (or reboot)
-#        rak_energy_efficiency_benchmark/host.bash show       the current state; "show --check" fails unless prepared
+#   sudo experiments/energy/host.bash prepare    before the runs
+#   sudo experiments/energy/host.bash restore    after them (or reboot)
+#        experiments/energy/host.bash show       the current state; "show --check" fails unless prepared
 #
 # prepare: makes the CPU's energy counter readable; moves every other program (user.slice, system.slice, init.scope)
 # onto HOST_CPUS, so BENCH_CPUS and RESERVED_CPUS are left to the run container (run_all.bash pins it there, in
