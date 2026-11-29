@@ -172,7 +172,7 @@ def tiago_chain(n: int = 7) -> Chain:
                  description="TIAGo arm, arm_1 .. arm_%d, ending at the origin of %s" % (n, following[0]))
 
 
-#: the twelve arms of the tests and benchmarks
+#: the twelve arms of the benchmarks
 MODEL_NAMES: List[str] = ["generic%d" % n for n in range(2, 8)] + ["tiago%d" % n for n in range(2, 8)]
 CHAINS: Dict[str, Chain] = {**{"generic%d" % n: generic_chain(n) for n in range(1, 8)},
                             **{"tiago%d" % n: tiago_chain(n) for n in range(1, 8)}}

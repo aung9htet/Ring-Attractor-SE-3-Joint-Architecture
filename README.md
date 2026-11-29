@@ -2,7 +2,8 @@
 
 This repository holds a spiking neural network that takes a robot arm's hand to a goal **pose** (position and
 orientation together), the controllers it is compared with, the shared benchmark they are all measured on, and every
-result. Everything runs in Docker; every result in `results/` can be produced again with the commands below.
+result. Everything runs in Docker; every result (in `results/` and in each experiment folder's `results/`) can be
+produced again with the commands below, and every figure redrawn from them.
 
 **The models**, one package each:
 
@@ -32,25 +33,24 @@ benchmark of its own.
 
 ## Contents
 
-1. [Reproducing every experiment](#reproducing-every-experiment) (where each figure's runs live, and the order)
+1. [Reproducing every experiment](#reproducing-every-experiment) (every figure's runs, where they live, and the order)
 2. [Layout](#layout)
 3. [Install](#install)
-4. [Tests](#tests)
-5. [The reaching task](#the-reaching-task) (what every controller is measured on)
-6. [Results: how each one was produced](#results-how-each-one-was-produced)
-7. [Figures and analysis](#figures-and-analysis) (the paper's figures from `results/`; details in `analysis/README.md`)
-8. [Running the baselines (to fill Fig. 3b)](#running-the-baselines)
-9. [The learned baselines: protocol and settings](#the-learned-baselines-protocol-and-settings)
-10. [What each controller reads, is given and learns](#what-each-controller-reads-is-given-and-learns)
-11. [Gazebo](#gazebo)
-12. [Result files](#result-files)
-13. [Watching runs](#watching-runs)
-14. [The simulator](#the-simulator)
-15. [Code conventions](#code-conventions)
-16. [Licences and references](#licences-and-references)
-17. [Other robots (Fig. 6)](#other-robots-fig-6) (the same RAK experiment on PAL Kangaroo, Franka Research 3 and UR5e)
-18. [The RAK model as a fixed spiking network (towards SpiNNaker2)](#the-rak-model-as-a-fixed-spiking-network-towards-spinnaker2)
-19. [Energy and latency on the CPU (Fig. 6c–e)](#energy-and-latency-on-the-cpu-fig-6ce)
+4. [The reaching task](#the-reaching-task) (what every controller is measured on)
+5. [Results: how each one was produced](#results-how-each-one-was-produced) (the RAK model on TIAGo, Figs. 2–5)
+6. [Figures and analysis](#figures-and-analysis) (Figs. 1–5 from `results/`; details in `analysis/README.md`)
+7. [Running the baselines](#running-the-baselines) (Figs. 1a, 3, 4, 5d)
+8. [The learned baselines: protocol and settings](#the-learned-baselines-protocol-and-settings)
+9. [What each controller reads, is given and learns](#what-each-controller-reads-is-given-and-learns)
+10. [Gazebo](#gazebo)
+11. [Result files](#result-files)
+12. [Watching runs](#watching-runs)
+13. [The simulator](#the-simulator) (an interactive demo; no figure uses it)
+14. [Other robots (Fig. 6)](#other-robots-fig-6) (the same RAK experiment on PAL Kangaroo, Franka Research 3 and UR5e)
+15. [The RAK model as a fixed spiking network (towards SpiNNaker2)](#the-rak-model-as-a-fixed-spiking-network-towards-spinnaker2)
+16. [Energy and latency on the CPU (Fig. 6c, d)](#energy-and-latency-on-the-cpu-fig-6c-d)
+17. [Code conventions](#code-conventions)
+18. [Licences and references](#licences-and-references)
 
 ## Reproducing every experiment
 
@@ -58,26 +58,29 @@ Every experiment has its own folder with a README that gives the commands, the r
 everything from the repository root after [Install](#install). Each runner resumes where it stopped and shows a
 progress bar. The repository already holds every result, so the figures can be redrawn without running anything.
 
-| Experiment | Figures | README | Start it |
-|---|---|---|---|
-| RAK model on TIAGo: calibration, forward network, reaching (kinematic arm and Gazebo), joint and neuron loss, cost | Figs. 2–5 | [Results: how each one was produced](#results-how-each-one-was-produced), [Gazebo](#gazebo) | `docker/run.bash nest -- 'python3 -B -m ring_attractor_kinematics benchmark NAME'` |
-| Baselines on TIAGo: DLS IK, CCD IK, NN dynamics + MPC, PETS | Figs. 3b, 4 | [Running the baselines](#running-the-baselines) | see that section (Gazebo, one run at a time) |
-| PAL Kangaroo, left and right arm (MuJoCo) | Fig. 6a, b | [kangaroo_rak/](kangaroo_rak/README.md) | `nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &` |
-| Franka Research 3 (Gazebo) | Fig. 6a, b | [franka_rak/](franka_rak/README.md) | `nohup franka_rak/run_all.bash > /dev/null 2>&1 &` |
-| Universal Robots UR5e (Gazebo) | Fig. 6a, b | [ur5e_rak/](ur5e_rak/README.md) | `nohup ur5e_rak/run_all.bash > /dev/null 2>&1 &` |
-| The RAK model exported as a fixed spiking network, TIAGo 1–7 DoF | Fig. 6c–e input | [rak_tiago_inference/](rak_tiago_inference/README.md) | `docker/run.bash nest -- 'python3 -B -m rak_tiago_inference export --dof 1-7'` |
-| Energy and latency per tick on the CPU, every controller on TIAGo | Fig. 6c–e | [rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) | `sudo rak_energy_efficiency_benchmark/host.bash prepare`, then `nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &` |
-| Figures 1–5 from the results | Figs. 1–5 | [analysis/](analysis/README.md) | `docker/run.bash nest -- 'python3 -B -m analysis all'` |
-| Fig. 6 from the results | Fig. 6 | [robot_comparison/](robot_comparison/README.md) | `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'` |
+| Step | Experiment | Figures | README | Start it |
+|---|---|---|---|---|
+| 1 | RAK model on TIAGo: calibration, forward network, reaching (kinematic arm and Gazebo), joint and neuron loss, cost | Figs. 2–5 | [Results: how each one was produced](#results-how-each-one-was-produced), [Gazebo](#gazebo) | `docker/run.bash nest -- 'python3 -B -m ring_attractor_kinematics benchmark NAME'`, one per row of its table |
+| 1 | Baselines on TIAGo in Gazebo: DLS IK, CCD IK, NN dynamics + MPC, PETS | Figs. 1a, 3, 4 | [Running the baselines](#running-the-baselines) | `nohup docker/run_tiago_baselines.bash > /dev/null 2>&1 &` |
+| 1 | One joint stuck from the start, every controller, TIAGo in Gazebo | Fig. 5d | [Gazebo](#gazebo) | `nohup docker/run_tiago_stuck.bash > /dev/null 2>&1 &` (after the two above) |
+| 2 | PAL Kangaroo, left and right arm (MuJoCo) | Fig. 6a, b | [kangaroo_rak/](kangaroo_rak/README.md) | `nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &` |
+| 2 | Franka Research 3 (Gazebo) | Fig. 6a, b | [franka_rak/](franka_rak/README.md) | `nohup franka_rak/run_all.bash > /dev/null 2>&1 &` |
+| 2 | Universal Robots UR5e (Gazebo) | Fig. 6a, b | [ur5e_rak/](ur5e_rak/README.md) | `nohup ur5e_rak/run_all.bash > /dev/null 2>&1 &` |
+| 3 | The RAK model exported as a fixed spiking network, TIAGo 1–7 DoF | input of Fig. 6c | [rak_tiago_inference/](rak_tiago_inference/README.md) | `docker/run.bash nest -- 'python3 -B -m rak_tiago_inference export --dof 1-7'` |
+| 3 | Energy and latency per tick on the CPU: the RAK model on TIAGo 1–7 DoF, every controller on 7 DoF | Fig. 6c, d | [rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) | `sudo rak_energy_efficiency_benchmark/host.bash prepare`, then `nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &`, then `sudo rak_energy_efficiency_benchmark/host.bash restore` |
+| 4 | Figs. 1–5 and the supplementary tables, from the results | Figs. 1–5 | [analysis/](analysis/README.md) | `docker/run.bash nest -- 'python3 -B -m analysis all'`, then on the host `python3 -B -m analysis.architecture.render_figure1_b_final` (Fig. 1 PDF, needs Chrome) |
+| 4 | Fig. 6 from the results | Fig. 6 | [robot_comparison/](robot_comparison/README.md) | `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'` |
 
-Order:
-1. **The TIAGo runs first:** the RAK model and the baselines. Everything else compares with them.
+Order (the Step column):
+1. **The TIAGo runs first:** the RAK model and the baselines, then the stuck-joint runs, which compare each controller
+   with its own intact run. Everything else compares with them.
 2. **The robots of Fig. 6:** they need nothing from each other, but each Gazebo or MuJoCo uses several cores, so run
    them one after another unless the machine is idle.
-3. **The export, then the energy runs:** the export (already in the repository) must come before the energy runs.
-   Run the energy runs on their own, with the machine idle: they pin their cores and fix the CPU clock, and anything
-   else running adds to the energy counter.
-4. **The figures, last.**
+3. **The export, then the energy runs:** the energy runs read the exported network. `config.json` of every DoF is in
+   the repository; `weights.npz` is stored through Git LFS (or made again by the export). Run the energy runs on their
+   own, with the machine idle: they pin their cores and fix the CPU clock, and anything else running adds to the
+   energy counter. They take about 15 h on this machine (PETS alone about 4 h).
+4. **The figures, last.** The robot and energy runners also redraw Fig. 6 when they finish.
 
 ## Layout
 
@@ -110,11 +113,15 @@ jacobian_transpose_ik/       rule.py
 learned_dynamics/            setup (device, determinism), kinematics (PyTorch), data, model, train, planner, controller,
                              protocol (the shared protocol and command line of the two learned baselines)
 mpc_nn_dynamics/, pets/      config.py (each model's settings), __main__.py
-tests/                       unittest; tests that need NEST, ROS or PyTorch skip themselves where it is missing
 docker/                      run.bash (every container), image.env (pinned images), Dockerfile.baselines
 gazebo/                      the Gazebo world
 results/                     every run and summary, one folder per model and benchmark (see Result files)
 analysis/                    the paper's figures from results/: python -m analysis; figures/ and source_data/ are its output
+kangaroo_rak/, franka_rak/,  the RAK model on PAL Kangaroo (MuJoCo), Franka Research 3 and UR5e (Gazebo): each its own
+  ur5e_rak/                  arm, Docker image, runner, results/ and README (Fig. 6b)
+rak_tiago_inference/         the RAK model for TIAGo 1-7 DoF exported as a fixed spiking network (config.json, weights.npz)
+rak_energy_efficiency_benchmark/  energy and latency per tick on the CPU, every controller on TIAGo (Fig. 6c, d)
+robot_comparison/            Fig. 6 from the robots' and the energy runs' results; setups/ holds the robot pictures
 ```
 
 ## Install
@@ -142,17 +149,6 @@ What runs where: the RAK model runs in NEST on the CPU (NEST has no GPU back end
 on the CPU; DLS IK and CCD IK need little; only the two learned baselines' training and planning
 run on the GPU.
 
-## Tests
-
-```bash
-docker/run.bash nest -- 'python3 -B -m unittest discover -s tests'                                 # ~2.5 min
-docker/run.bash nest --image baselines --cuda -- 'python3 -B -m unittest tests.test_learned'       # ~15 s
-docker/run.bash nest -- 'RAK_REGRESSION=1 python3 -B -m unittest tests.test_regression_rak'        # ~4 min
-```
-
-The last one replays two stored RAK trials (a kinematic reach and a joint-loss trial) with the code as it is and checks
-they come out number for number: the guard against any change to the model's behaviour.
-
 ## The reaching task
 
 Every controller is measured on the same task (`reaching_benchmark/task.py`, `reaching_benchmark/closed_loop.py`):
@@ -179,8 +175,7 @@ Every controller is measured on the same task (`reaching_benchmark/task.py`, `re
 * **Re-scoring.** The runs stored here were made when the position tolerance was 4% of reach, and were scored again at 5%
   on 27 November 2026 without running them again (`python3 -B -m reaching_benchmark rescore`, then
   `python3 -B -m ring_attractor_kinematics benchmark twins` for the exact-loop twins and the joint-loss reachability
-  check, `benchmark screening` and `benchmark joint_map` run again, and every summary recomputed; `logs/rescore.sh`
-  is the exact sequence). Reached is decided from the stored final errors, exactly; the time from which the hand
+  check, `benchmark screening` and `benchmark joint_map` run again, and every summary recomputed). Reached is decided from the stored final errors, exactly; the time from which the hand
   stays in tolerance is read from the stored time course (one sample every 0.2 s), so it can be up to 0.2 s late.
   Each re-scored run file says so under `scoring`.
 
@@ -375,7 +370,7 @@ Physics is paused; every 50 ms tick sends the joint targets to the arm's traject
 tick of physics pass, so a controller of any speed sees the same arm. The mobile base is not anchored and is put back at
 the origin before each trial. Add `--gpu` to `up` only for the camera picture in the simulator.
 
-**One joint stuck, every controller** (Fig. 5f; `results/<model>/joint_loss_gazebo/`): the 30 Gazebo reaches again, with
+**One joint stuck, every controller** (Fig. 5d; `results/<model>/joint_loss_gazebo/`): the 30 Gazebo reaches again, with
 each pair's pre-assigned joint (the joint-loss joints) stuck from the start of the reach, so no controller has done
 part of the reach before it sticks: its trajectory target stays at its start angle, whatever the controller asks, and
 the controller is not told. Each controller is compared with its own
@@ -443,28 +438,6 @@ docker/run.bash sim -- 'python3 -B -m ring_attractor_kinematics simulator --chai
 docker/run.bash gazebo exec rak-gazebo -- 'python3 -B -m ring_attractor_kinematics simulator --chain tiago7 --gazebo'
 ```
 
-## Code conventions
-
-* Imports only at the top of a module. NEST, ROS and PyTorch are imported only by the modules that need them; each command
-  line loads its command's module by name, so one command's imports never slow down or break another.
-* `reaching_benchmark/` never imports a model. Model packages import `reaching_benchmark/` and not each other, except
-  that the RAK model uses DLS IK and the Jacobian transpose as exact-loop references (`rules/references.py`).
-* `reaching_benchmark/geometry/`, `ring_attractor_kinematics/neurons/`, `network/*_wiring.py` and `rules/` run without NEST.
-
-## Licences and references
-
-* Nagabandi, A., Kahn, G., Fearing, R. S. & Levine, S. Neural network dynamics for model-based deep reinforcement learning
-  with model-free fine-tuning. *IEEE International Conference on Robotics and Automation* (2018).
-* Chua, K., Calandra, R., McAllister, R. & Levine, S. Deep reinforcement learning in a handful of trials using
-  probabilistic dynamics models. *Advances in Neural Information Processing Systems 31* (2018).
-* Wampler, C. W. Manipulator inverse kinematic solutions based on vector formulations and damped least-squares methods.
-  *IEEE Transactions on Systems, Man, and Cybernetics* 16, 93–101 (1986).
-* Wang, L.-C. T. & Chen, C. C. A combined optimization method for solving the inverse kinematics problems of mechanical
-  manipulators. *IEEE Transactions on Robotics and Automation* 7, 489–499 (1991).
-* Kenwright, B. Inverse kinematics: cyclic coordinate descent (CCD). *Journal of Graphics Tools* 16, 177–217 (2012).
-
-The learned baselines are reimplemented here in PyTorch from these papers; their original code is not used.
-
 ## Other robots (Fig. 6)
 
 Fig. 6 compares robots. Each runs the same RAK experiment as the TIAGo reaches in Gazebo
@@ -473,7 +446,7 @@ Fig. 6 compares robots. Each runs the same RAK experiment as the TIAGo reaches i
 - the arm's 30 test pairs, the same placement, tick, settle rule and 25 s limit.
 
 Only the robot changes. Each robot has a self-contained folder: its arm from the official URDF, its own Docker image, a
-runner with a progress bar, tests and a README. Importing the folder registers the arm; nothing else in this
+runner with a progress bar, and a README. Importing the folder registers the arm; nothing else in this
 repository changes.
 
 | Robot | Folder | Joints, task | Simulator | Image |
@@ -503,39 +476,42 @@ franka_rak/docker/run.bash exec fr3 -- 'python3 -B -m franka_rak reach'
 franka_rak/docker/run.bash down fr3
 ```
 
-Tests per robot: `<robot>_rak/docker/run.bash run -- 'python3 -B -m unittest discover -s <robot>_rak/tests -t .'`.
-They check the arm against the robot's URDF in its image, and run a reach on the kinematic plant.
-
 **Fig. 6** ([robot_comparison/](robot_comparison/README.md)):
 
 ```bash
 docker/run.bash nest -- 'python3 -B -m robot_comparison figure'          # -> robot_comparison/figures/fig6_robots.*
 ```
 
-The figure has three rows:
+The figure has four rows:
 - **a:** each robot's set-up, a picture from `robot_comparison/setups/<robot>.png`;
-- **b:** every robot's 30 reaches, as final position error with its success limit and targets reached (Kangaroo: left arm);
-- **c–e:** energy efficiency.
+- **b:** every robot's 30 reaches: final position and orientation error, with the success limits and targets reached
+  (Kangaroo: left arm);
+- **c:** the RAK model on TIAGo 1–7 DoF: energy (J/s through idle, the reach and idle again) and latency (ms/s over the
+  reach), from [the energy runs](#energy-and-latency-on-the-cpu-fig-6c-d);
+- **d:** the same two graphs for every controller on TIAGo 7-DoF.
 
-Missing pictures, runs not finished and the energy panels are drawn as placeholders. The set-up pictures are in
-`robot_comparison/setups/`; how each was made, and the commands to make them again, are in `robot_comparison/README.md`.
+A run not finished yet is drawn as a placeholder. How each set-up picture was made, and the commands to make them
+again, are in `robot_comparison/README.md`.
 
 ## The RAK model as a fixed spiking network (towards SpiNNaker2)
 
 [rak_tiago_inference/](rak_tiago_inference/README.md) exports the RAK model for TIAGo with 1 to 7 joints as fixed
 spiking networks: per DoF, a readable `config.json` (inputs, outputs, timing, neuron models) and a `weights.npz` (every
 node and synapse, Git LFS). A runner that uses only those two files reaches with TIAGo in Gazebo, as the reference for
-a SpiNNaker2 port. `python -m rak_tiago_inference check` shows the rebuilt network matches the original within one
-ring index on every DoF.
+a SpiNNaker2 port. `check` shows the rebuilt network matches the original within one ring index on every DoF.
 
+```bash
+docker/run.bash nest -- 'python3 -B -m rak_tiago_inference export --dof 1-7'      # ~30 min: configs/tiago{n}/
+docker/run.bash nest -- 'python3 -B -m rak_tiago_inference check --dof 1-7'       # the export against the original
+```
 
-## Energy and latency on the CPU (Fig. 6c–e)
+## Energy and latency on the CPU (Fig. 6c, d)
 
 [rak_energy_efficiency_benchmark/](rak_energy_efficiency_benchmark/README.md) measures, per 50 ms tick of a reach on
 TIAGo's kinematic arm, each controller's compute time and the CPU package's energy (its RAPL counter). The RAK model
 runs from the exported network of `rak_tiago_inference` only, with 1 to 7 joints (Fig. 6c); every controller runs on
-TIAGo 7-DoF (Fig. 6d, e), 30 reaches of a fixed 25 s each, with 2 s of idle before and after. Every device, CPU and SpiNNaker2, is compared in the same units: J/s and ms/s, per second
-of reach time (`metrics.py`). The folder's README says what a SpiNNaker2 run must record to be comparable.
+TIAGo 7-DoF (Fig. 6d), 30 reaches of a fixed 25 s each, with 2 s of idle before and after. Every device, CPU and
+SpiNNaker2, is compared in the same units: J/s and ms/s, per second of reach time (`metrics.py`). The folder's README says what a SpiNNaker2 run must record to be comparable.
 SpiNNaker2 runs of the RAK model are added later.
 
 Every run gets the same machine, set in `rak_energy_efficiency_benchmark/machine.env`:
@@ -548,6 +524,30 @@ The README explains each setting and what it does not cover.
 ```bash
 sudo rak_energy_efficiency_benchmark/host.bash prepare          # apply machine.env on the host (after every boot)
 nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &
-python3 -m rak_energy_efficiency_benchmark status --watch 60
+python3 -m rak_energy_efficiency_benchmark status --watch 60    # one line per run: done / running / waiting
+tail -f rak_energy_efficiency_benchmark/logs/run_all.log        # one line per reach
+python3 -m rak_energy_efficiency_benchmark compare              # every result file: ms/s and J/s
 sudo rak_energy_efficiency_benchmark/host.bash restore          # afterwards
 ```
+
+## Code conventions
+
+* Imports only at the top of a module. NEST, ROS and PyTorch are imported only by the modules that need them; each command
+  line loads its command's module by name, so one command's imports never slow down or break another.
+* `reaching_benchmark/` never imports a model. Model packages import `reaching_benchmark/` and not each other, except
+  that the RAK model uses DLS IK and the Jacobian transpose as exact-loop references (`rules/references.py`).
+* `reaching_benchmark/geometry/`, `ring_attractor_kinematics/neurons/`, `network/*_wiring.py` and `rules/` run without NEST.
+
+## Licences and references
+
+* Nagabandi, A., Kahn, G., Fearing, R. S. & Levine, S. Neural network dynamics for model-based deep reinforcement learning
+  with model-free fine-tuning. *IEEE International Conference on Robotics and Automation* (2018).
+* Chua, K., Calandra, R., McAllister, R. & Levine, S. Deep reinforcement learning in a handful of trials using
+  probabilistic dynamics models. *Advances in Neural Information Processing Systems 31* (2018).
+* Wampler, C. W. Manipulator inverse kinematic solutions based on vector formulations and damped least-squares methods.
+  *IEEE Transactions on Systems, Man, and Cybernetics* 16, 93–101 (1986).
+* Wang, L.-C. T. & Chen, C. C. A combined optimization method for solving the inverse kinematics problems of mechanical
+  manipulators. *IEEE Transactions on Robotics and Automation* 7, 489–499 (1991).
+* Kenwright, B. Inverse kinematics: cyclic coordinate descent (CCD). *Journal of Graphics Tools* 16, 177–217 (2012).
+
+The learned baselines are reimplemented here in PyTorch from these papers; their original code is not used.

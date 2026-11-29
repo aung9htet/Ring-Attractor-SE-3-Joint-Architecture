@@ -12,7 +12,7 @@ used unchanged.
 
 ## Where the robot comes from
 
-- **Arm:** from the URDF that `ur_description` generates (`urdf/ur5e.xacro`), `base_link` to `tool0`. `tests/test_chains.py` regenerates the URDF in the image and checks that the chain equals it (1e-7 at 25 random poses; the URDF writes π/2 as 1.570796327).
+- **Arm:** from the URDF that `ur_description` generates (`urdf/ur5e.xacro`), `base_link` to `tool0`. The chain was checked against that URDF, regenerated in the image: equal to 1e-7 at 25 random poses (the URDF writes π/2 as 1.570796327).
 - **Joint limits narrowed:** the URDF allows two full turns (±2π) on every joint but the elbow. Here each is limited to one turn (±π), as the elbow is, so every angle has one place on its joint ring. The test pairs keep to that range.
 - **Simulation:** a copy of `ur_gazebo`'s `ur5e_bringup.launch` (`docker/ur5e_gazebo.launch`), headless, with three changes:
   - **On a pedestal:** the base is raised to 0.9 m (`ur5e_pedestal.xacro`, with a visual-only pedestal, `pedestal.sdf`), because 14 of the 30 start poses go below the base.
@@ -31,16 +31,14 @@ ur5e_rak/
   run.py, __main__.py      python -m ur5e_rak pairs | reach | status | capture
   run_all.bash             the run, then Fig. 6, in one command
   docker/                  Dockerfile, image.env, run.bash (build | up | exec | down | run)
-  tests/                   unittest
   results/<plant>.json     the run, written after every reach (created by the run)
   logs/                    run_all.bash's logs (not committed)
 ```
 
-## Build, test, run
+## Build and run
 
 ```bash
 ur5e_rak/docker/run.bash build                                         # once (a few minutes)
-ur5e_rak/docker/run.bash run -- 'python3 -B -m unittest discover -s ur5e_rak/tests -t .'
 nohup ur5e_rak/run_all.bash > /dev/null 2>&1 &                         # the pair check (if pairs.json is missing), the 30 reaches, then Fig. 6
 python3 -m ur5e_rak status --watch 60                                  # done / running / stopped / waiting, time left
 tail -f ur5e_rak/logs/*.log                                            # one line per reach

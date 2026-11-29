@@ -10,10 +10,11 @@ Rows:
   come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
   Every arm is asked for the full pose (orientation and position), Kangaroo's four-joint arm too;
 * **c**: the RAK model on TIAGo 1-7 DoF, **d**: every controller on TIAGo 7-DoF (the RAK model on the CPU and on
-  SpiNNaker2 when run): energy per second (J/s, baseline included) over idle (2 s) -> reach (25 s of reach time,
-  shaded, never ended early) -> idle (2 s), median over the reaches (``power_trace``). The legends give J/s above idle
-  per second of reach time, and in c its multiple of 1 DoF's. CPU solid, SpiNNaker2 dashed;
-* **e**: the same runs: compute time per second of reach time (ms/s; dotted: 1000 ms/s, real time).
+  SpiNNaker2 when run), each as two graphs. Left, energy: J/s with the baseline included over idle (2 s) -> reach
+  (25 s of reach time, between dashed lines, never ended early) -> idle (2 s), median over the reaches
+  (``power_trace``); the legend gives J/s above idle per second of reach time (in c with its multiple of 1 DoF's).
+  Right, latency: compute time per second of reach time over the reach (ms/s; dotted: 1000 ms/s, real time), the
+  legend each run's ms/s (in c with its multiple of 1 DoF's). CPU solid, SpiNNaker2 dashed.
   Units and their definitions: ``rak_energy_efficiency_benchmark/metrics.py``, the same for every device.
 
 Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data
@@ -86,9 +87,21 @@ def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
 
 ENERGY = os.path.join(REPO, "rak_energy_efficiency_benchmark", "results")
 #: (controller, label, colour, device): device "cpu" reads results/<c>_tiago7.json, another results/<c>_tiago7_<device>.json
-ENERGY_CONTROLLERS = [("rak", "RAK (NEST, CPU)", "#3A3F44", "cpu"), ("rak", "RAK (SpiNNaker2)", "#D95F02", "spinnaker2"),
-                      ("dls_ik", "DLS IK", "#7A7A7A", "cpu"), ("ccd_ik", "CCD IK", "#A6761D", "cpu"),
-                      ("mpc_nn_dynamics", "NN dynamics + MPC", "#1B9E77", "cpu"), ("pets", "PETS", "#7570B3", "cpu")]
+ENERGY_CONTROLLERS = [("rak", "RAK (CPU)", "#6a4ce2", "cpu"), ("rak", "RAK (SpiNNaker2)", "#f47230", "spinnaker2"),
+                      ("dls_ik", "DLS IK", "#00b894", "cpu"), ("ccd_ik", "CCD IK", "#f2a600", "cpu"),
+                      ("mpc_nn_dynamics", "NN dynamics + MPC", "#ee7fac", "cpu"), ("pets", "PETS", "#008a17", "cpu")]
+#: Fig. 6c, TIAGo 1..7 DoF: a distinct hue each, in a fixed colour-blind-checked order (7 DoF = RAK's colour in d, e)
+DOF_COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]
+
+
+def phases(ax, end: float) -> None:
+    """Dashed lines where the reach starts and ends, and what each part is: idle, reach, idle."""
+
+    for x in (0.0, end):
+        ax.axvline(x, color="#59646A", lw=.7, ls="--", zorder=1)
+    lo, hi = ax.get_xlim()
+    for x, text in (((lo + 0.0) / 2, "idle"), (end / 2, "reach"), ((end + hi) / 2, "idle")):
+        ax.text(x, .985, text, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=5.2, color="#59646A")
 TICK_S = 0.05
 ENERGY_DATA: List[tuple] = []   # the drawn curves of c-e, for fig6cde_energy.csv
 WINDOW = 10           # ticks averaged (0.5 s of reach time): a fast tick is shorter than the counter's ~1 ms update
@@ -111,7 +124,7 @@ def energy_curve(controller: str, n: int, quantity: str, device: str = "cpu"):
     if not rows:
         return None
     if not resources.get("as_set_up"):
-        print("Fig. 6c-e: %s left out, not measured as machine.env sets up (%s)"
+        print("Fig. 6c, d: %s left out, not measured as machine.env sets up (%s)"
               % (os.path.basename(path), "; ".join(resources.get("differences", ["no resources recorded"]))))
         return None
     kernel = np.ones(WINDOW)
@@ -180,6 +193,46 @@ def power_trace(controller: str, n: int, device: str = "cpu"):
     return times, values, above, len(reach) * tick
 
 
+def run_metric(controller: str, n: int, device: str, key: str):
+    """metrics.run of a run's file (``key``, e.g. ms_per_s), or None if not run or not measured as set up."""
+
+    from rak_energy_efficiency_benchmark import metrics
+    path = os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as stream:
+        document = json.load(stream)
+    if not document.get("rows") or not (document.get("resources") or {}).get("as_set_up") or metrics.problems(document):
+        return None
+    return metrics.run(document)[key]
+
+
+def latency(ax, series, title: str, relative: bool = False, ncol: int = 3, headroom: float = 15.0) -> None:
+    """Compute time per second of reach time (ms/s) over the reach, one curve per (controller, DoF, label, colour,
+    device); the legend gives each run's ms/s (and with ``relative``, its multiple of the first one's)."""
+
+    drawn, base = False, None
+    for key, n, label, colour, device in series:
+        curve = energy_curve(key, n, "ms_per_s", device)
+        value = run_metric(key, n, device, "ms_per_s")
+        if curve is None or value is None:
+            continue
+        base = value if base is None else base
+        text = None
+        if device == "cpu":
+            text = "%s: %.0f" % (label, value) + (" (%.1f×)" % (value / base) if relative and value != base else "")
+        ax.plot(*curve, color=colour, lw=1.0, label=text, ls=(0, (3, 1.5)) if device != "cpu" else "-")
+        drawn = True
+    if not drawn:
+        placeholder(ax, "not run yet")
+        return
+    ax.axhline(1000.0, color="#59646A", lw=.8, ls=":", zorder=1, label="real time")
+    ax.set(yscale="log", xlabel="Reach time (s)", ylabel="Compute time (ms/s)", xlim=(0, None))
+    ax.set_ylim(top=ax.get_ylim()[1] * headroom)
+    ax.legend(title=title, fontsize=5, title_fontsize=5.5, frameon=False, loc="upper center", bbox_to_anchor=(.5, 1.0),
+              ncol=ncol, columnspacing=1.0, handlelength=1.5)
+
+
 def panel(ax, letter, title, x=-.15, y=1.11, pad=6):
     ax.text(x, y, letter, transform=ax.transAxes, fontweight="bold", fontsize=9, va="bottom")
     ax.set_title(title, loc="left", pad=pad)
@@ -195,8 +248,8 @@ def placeholder(ax, text):
 
 def main() -> None:
     os.makedirs(FIGURES, exist_ok=True)
-    fig = plt.figure(figsize=(WIDTH, 150 / 25.4))
-    rows_gs = fig.add_gridspec(3, 1, left=.08, right=.98, bottom=.07, top=.94, hspace=.55, height_ratios=[1, 1.15, 1])
+    fig = plt.figure(figsize=(WIDTH, 205 / 25.4))
+    rows_gs = fig.add_gridspec(4, 1, left=.08, right=.98, bottom=.05, top=.95, hspace=.55, height_ratios=[1, 1.05, 1, 1])
 
     # a - the set-ups
     top = rows_gs[0].subgridspec(1, len(ROBOTS), wspace=.08)
@@ -214,10 +267,9 @@ def main() -> None:
         if j == 0:
             panel(ax, "a", "Robot set-ups", x=-.12, y=1.04)
 
-    # b - the reaches; c - energy
-    middle = rows_gs[1].subgridspec(1, 2, wspace=.3, width_ratios=[2, 1])
-    pair = middle[0, 0].subgridspec(1, 2, wspace=.32)
-    pos_ax, deg_ax = fig.add_subplot(pair[0, 0]), fig.add_subplot(pair[0, 1])
+    # b - the reaches
+    middle = rows_gs[1].subgridspec(1, 2, wspace=.22)
+    pos_ax, deg_ax = fig.add_subplot(middle[0, 0]), fig.add_subplot(middle[0, 1])
     out = []
     for j, (key, label, chain_name, pattern, colour) in enumerate(ROBOTS):
         rows = run_rows(pattern)
@@ -243,7 +295,7 @@ def main() -> None:
                     color=colour, fontweight="bold", transform=pos_ax.get_xaxis_transform())
         out += [[key, r["index"], r["final_error_reach"] * radius, 100.0 * r["final_error_reach"],
                  r["final_error_deg"] if pose else "", int(bool(r["reached"]))] for r in rows]
-    for ax, limit, top_, ylabel in ((pos_ax, 100.0 * TOL_FRAC, 10.0, "Final position error (% of arm's reach)"),
+    for ax, limit, top_, ylabel in ((pos_ax, 100.0 * TOL_FRAC, 10.0, "Final position error (% of reach)"),
                                     (deg_ax, 5.0, 12.0, "Final orientation error (deg)")):
         ax.axhline(limit, color="#59646A", lw=.8, ls=":", zorder=1)
         ax.set(ylim=(0, top_), xlim=(-.6, len(ROBOTS) - .4), xticks=range(len(ROBOTS)), ylabel=ylabel)
@@ -252,9 +304,11 @@ def main() -> None:
         for t, robot in zip(ax.get_xticklabels(), ROBOTS):
             t.set_color(robot[4])
         ax.tick_params(axis="x", length=0)
-    panel(pos_ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.3, y=1.14, pad=13)
-    # c - the RAK model, TIAGo 1-7 DoF: idle -> reach -> idle; legend: J/s above baseline and its multiple of 1 DoF's
-    ax = fig.add_subplot(middle[0, 1])
+    panel(pos_ax, "b", "RAK model on each robot, 30 targets (numbers: reached)", x=-.12, y=1.2, pad=13)
+
+    # c - the RAK model, TIAGo 1-7 DoF: energy (idle -> reach -> idle) and latency (over the reach)
+    row_c = rows_gs[2].subgridspec(1, 2, wspace=.22)
+    ax = fig.add_subplot(row_c[0, 0])
     drawn, chips, base, end = False, False, None, None
     for n in range(1, 8):
         for device in ("cpu", "spinnaker2"):
@@ -267,48 +321,47 @@ def main() -> None:
             label = None
             if device == "cpu":
                 label = "%d: %.0f" % (n, above) + ("" if base is None or n == 1 else " (%.1f×)" % (above / base))
-            ax.plot(times, values, color=plt.cm.viridis((n - 1) / 6.0), lw=.9, ls="-" if device == "cpu" else "--", label=label)
+            ax.plot(times, values, color=DOF_COLOURS[n - 1], lw=.9, ls="-" if device == "cpu" else (0, (3, 1.5)), label=label)
             drawn, chips = True, chips or device != "cpu"
     if drawn:
-        ax.axvspan(0, end, color="#59646A", alpha=.07, lw=0, zorder=0)
         ax.set(xlabel="Time from reach start (s)", ylabel="Energy per second (J/s)", ylim=(0, None))
         ax.set_xlim(left=ax.get_xlim()[0], right=ax.get_xlim()[1])
-        ax.set_ylim(top=ax.get_ylim()[1] * 1.6)
+        ax.set_ylim(top=ax.get_ylim()[1] * 2.1)
+        phases(ax, end)
         ax.legend(title="DoF: J/s above idle (× 1 DoF)" + ("; dashed: SpiNNaker2" if chips else ""), fontsize=5,
-                  title_fontsize=5.5, frameon=False, ncol=2, loc="upper center", columnspacing=1.0, handlelength=1.5)
+                  title_fontsize=5.5, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(.5, .93),
+                  columnspacing=1.0, handlelength=1.5)
     else:
         placeholder(ax, "not run yet")
-    panel(ax, "c", "RAK model, TIAGo 1-7 DoF" + ("" if chips else " (CPU)"), x=-.25)
+    panel(ax, "c", "RAK model, TIAGo 1-7 DoF" + ("" if chips else " (CPU)") + ": energy", x=-.12)
+    ax = fig.add_subplot(row_c[0, 1])
+    latency(ax, [("rak", n, "%d" % n, DOF_COLOURS[n - 1], device) for n in range(1, 8) for device in ("cpu", "spinnaker2")],
+            "DoF: ms/s (× 1 DoF)", relative=True, ncol=4, headroom=4.0)
+    ax.set_title("Latency", loc="left", pad=6)
 
-    # d, e - every controller on TIAGo 7-DoF: energy and latency per tick over the reach
-    bottom = rows_gs[2].subgridspec(1, 2, wspace=.3)
-    for letter, col, quantity, ylabel, title in (("d", 0, "j_per_s", "Energy per second (J/s)", "Energy, TIAGo 7-DoF (legend: above idle)"),
-                                                 ("e", 1, "ms_per_s", "Compute time (ms/s)", "Latency, TIAGo 7-DoF")):
-        ax = fig.add_subplot(bottom[0, col])
-        drawn = False
-        end = None
-        for key, label, colour, device in ENERGY_CONTROLLERS:
-            if quantity == "j_per_s":
-                trace = power_trace(key, 7, device)
-                curve = None if trace is None else trace[:2]
-                if trace is not None:
-                    label, end = "%s: %.3g J/s" % (label, trace[2]), trace[3]
-            else:
-                curve = energy_curve(key, 7, quantity, device)
-            if curve is not None:
-                ax.plot(*curve, color=colour, lw=1.0, label=label, ls="--" if device != "cpu" else "-")
-                drawn = True
-        if drawn:
-            if quantity == "ms_per_s":
-                ax.axhline(1000.0, color="#59646A", lw=.8, ls=":", zorder=1)       # real time
-                ax.set(yscale="log", xlabel="Reach time (s)", ylabel=ylabel, xlim=(0, None))
-            else:
-                ax.axvspan(0, end, color="#59646A", alpha=.07, lw=0, zorder=0)
-                ax.set(yscale="log", xlabel="Time from reach start (s)", ylabel=ylabel)
-            ax.legend(fontsize=5, frameon=False, loc="best")
-        else:
-            placeholder(ax, "not run yet")
-        panel(ax, letter, title, x=-.12)
+    # d - every controller on TIAGo 7-DoF: energy and latency
+    row_d = rows_gs[3].subgridspec(1, 2, wspace=.22)
+    ax = fig.add_subplot(row_d[0, 0])
+    drawn, end = False, None
+    for key, label, colour, device in ENERGY_CONTROLLERS:
+        trace = power_trace(key, 7, device)
+        if trace is not None:
+            end = trace[3]
+            ax.plot(*trace[:2], color=colour, lw=1.0, label="%s: %.3g" % (label, trace[2]),
+                    ls=(0, (3, 1.5)) if device != "cpu" else "-")
+            drawn = True
+    if drawn:
+        ax.set(yscale="log", xlabel="Time from reach start (s)", ylabel="Energy per second (J/s)")
+        ax.set_ylim(top=ax.get_ylim()[1] * 40)
+        phases(ax, end)
+        ax.legend(title="J/s above idle", fontsize=5, title_fontsize=5.5, frameon=False, loc="upper center",
+                  bbox_to_anchor=(.5, .93), ncol=2, columnspacing=1.0, handlelength=1.5)
+    else:
+        placeholder(ax, "not run yet")
+    panel(ax, "d", "Every controller, TIAGo 7-DoF: energy", x=-.12)
+    ax = fig.add_subplot(row_d[0, 1])
+    latency(ax, [(key, 7, label, colour, device) for key, label, colour, device in ENERGY_CONTROLLERS], "ms/s")
+    ax.set_title("Latency", loc="left", pad=6)
 
     for ext in ("pdf", "svg", "png"):
         fig.savefig(os.path.join(FIGURES, "fig6_robots." + ext), dpi=300, facecolor="white",

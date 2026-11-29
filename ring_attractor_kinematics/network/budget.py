@@ -1,7 +1,7 @@
 """How many neurons each part of a network has, counted from its wiring and the population sizes (no NEST).
 
 :func:`neuron_budget` gives the counts by technique, as the model explanation's budget page groups them; the totals are
-the ``neuron_count()`` of the networks NEST builds (checked in tests/test_budget.py and tests/test_network.py).
+the ``neuron_count()`` of the networks NEST builds (checked against them).
 :func:`observer_budget` counts the observer method's orientation observer from its wiring.
 """
 

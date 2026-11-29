@@ -41,7 +41,6 @@ rak_tiago_inference/
   loop.py        that network as the controller of this repo's closed loop; plant = TIAGo in Gazebo or the kinematic arm
   run.py         30 reaches per DoF, resumable, with a progress bar -> results/tiago{n}_<plant>.json
   check.py       is the export complete? the rebuilt network against the original, same inputs
-  tests/         the ring codes equal the model's; every config matches its weights
 ```
 
 ## The files
@@ -149,7 +148,6 @@ docker/run.bash gazebo up tiago                                                 
 docker/run.bash gazebo exec tiago -- 'python3 -B -m rak_tiago_inference reach --dof 7 --plant gazebo'
 docker/run.bash gazebo down tiago
 python3 -m rak_tiago_inference status --watch 60                                     # one line per DoF: done / running / ...
-docker/run.bash nest -- 'python3 -B -m unittest discover -s rak_tiago_inference/tests -t .'
 ```
 
 Options of `reach`:

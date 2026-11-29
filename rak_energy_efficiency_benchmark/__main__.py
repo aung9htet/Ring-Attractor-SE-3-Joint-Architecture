@@ -6,7 +6,7 @@
     compare                      every result file (CPU and SpiNNaker2 alike): ms/s and J/s (metrics.py)
 
 Every run resumes where it stopped and shows a progress bar. ``run_all.bash`` runs them all, one after another (the
-power counter covers the whole CPU, so runs must not overlap). Fig. 6c-e: ``python -m robot_comparison figure``.
+power counter covers the whole CPU, so runs must not overlap). Fig. 6c, d: ``python -m robot_comparison figure``.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import time
 from typing import List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-#: (controller, DoF): 6c is the RAK model on TIAGo 1-7 DoF; 6d and 6e every controller on TIAGo 7-DoF
+#: (controller, DoF): 6c is the RAK model on TIAGo 1-7 DoF; 6d every controller on TIAGo 7-DoF
 RUNS = [("rak", n) for n in range(1, 8)] + [(c, 7) for c in ("dls_ik", "ccd_ik", "mpc_nn_dynamics", "pets")]
 from .machine import config  # noqa: E402
 

@@ -3,7 +3,7 @@
 The numbers are the robot's URDF, as ``ur_description`` (ROS Noetic) generates it (``xacro urdf/ur5e.xacro``): each
 joint's origin (xyz, rpy) and axis (local z for all six), and velocity limits. The fixed half turn
 ``base_link -> base_link_inertia`` is folded into joint 1, and the fixed ``wrist_3 -> flange -> tool0`` frames into the
-tool frame. ``tests/test_chains.py`` compares the chain with that URDF in the image.
+tool frame. The chain was checked against that URDF in the image.
 
 One decision: the URDF allows two full turns (+-2 pi) on every joint but the elbow. Here every joint is limited to one
 turn (+-pi), as the elbow is, so that each angle has one place on its joint ring; the test pairs and every reach keep

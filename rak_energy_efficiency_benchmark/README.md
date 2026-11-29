@@ -1,13 +1,13 @@
-# rak_energy_efficiency_benchmark: energy and latency on TIAGo, on the CPU (Fig. 6c–e)
+# rak_energy_efficiency_benchmark: energy and latency on TIAGo, on the CPU (Fig. 6c, d)
 
 How much energy and time each controller spends per 50 ms control tick while it reaches, measured on this machine's
 CPU. TIAGo only. SpiNNaker2 measurements of the RAK model are added later, beside the CPU runs.
 
-- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints: energy per second (J/s) through idle (2 s), the reach (25 s)
-  and idle again (2 s), so the rise from idle and the fall back after the reach show. The legend gives J/s above idle
-  and how many times 1 DoF's each DoF uses.
-- **Fig. 6d:** the same view for every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS).
-- **Fig. 6e:** the same runs: compute time (ms/s) over the reach; 1000 ms/s (real time) is dotted.
+- **Fig. 6c:** the RAK model on TIAGo with 1 to 7 joints, two graphs. Left, energy per second (J/s) through idle
+  (2 s), the reach (25 s) and idle again (2 s), so the rise from idle and the fall back after the reach show; the
+  legend gives J/s above idle and how many times 1 DoF's each DoF uses. Right, compute time (ms/s) over the reach,
+  with each DoF's ms/s and its multiple of 1 DoF's; 1000 ms/s (real time) is dotted.
+- **Fig. 6d:** the same two graphs for every controller on TIAGo 7-DoF (RAK, DLS IK, CCD IK, NN dynamics + MPC, PETS).
 
 SpiNNaker2 runs of the RAK model are drawn beside the CPU ones (dashed in c) once their files exist; see
 [Comparing with SpiNNaker2](#comparing-with-spinnaker2).
@@ -61,7 +61,7 @@ numbers and the resources it was measured on. A file that cannot be compared is 
 
 The time axis is **reach time**: tick k is at k × 50 ms, the same for every controller and for SpiNNaker2. On the CPU
 the RAK model needs more than 50 ms of computing per tick with many joints, so its reach takes longer than its reach
-time; Fig. 6e shows by how much.
+time; Fig. 6c, d (latency graphs) show by how much.
 
 ## Layout
 
@@ -77,7 +77,6 @@ rak_energy_efficiency_benchmark/
   run.py            one run (a controller, a DoF), resumable -> results/<controller>_tiago<n>.json
   __main__.py       python -m rak_energy_efficiency_benchmark run | status
   run_all.bash      every run, one after another, then Fig. 6
-  tests/            one DLS IK and one RAK reach with a fake counter; the metrics
   results/          per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
     resources.json  the whole folder: each set-up of resources, and the files measured with it
   logs/             run_all.bash's log (not committed)
@@ -125,7 +124,7 @@ How they are applied:
   measured with it.
 - **No mixing:** a run refuses to start unless the machine is as `machine.env` sets it up. `--any-resources` runs
   anyway, and the file then records the differences. A run also refuses to add reaches to a file measured on other
-  resources. Fig. 6c–e draws only files measured as set up, and its panel data `fig6cde_energy.csv` gives the
+  resources. Fig. 6c, d draws only files measured as set up, and its panel data `fig6cde_energy.csv` gives the
   resources of every curve.
 
 **What it does not cover:**
@@ -160,7 +159,6 @@ One run by hand, with the same set-up (the baselines image has NEST and PyTorch)
 source rak_energy_efficiency_benchmark/machine.env
 docker/run.bash nest --image baselines --rapl --cpuset "$BENCH_CPUS" --memory "$MEMORY" -- \
     'python3 -B -m rak_energy_efficiency_benchmark run --controller rak --dof 1-7'
-docker/run.bash nest --image baselines --rapl -- 'python3 -B -m unittest discover -s rak_energy_efficiency_benchmark/tests -t .'
 ```
 
 Options of `run` (defaults from `machine.env`): `--controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets`, `--dof 7`,

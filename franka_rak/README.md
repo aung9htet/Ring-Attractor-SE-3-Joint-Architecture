@@ -12,7 +12,7 @@ used unchanged.
 
 ## Where the robot comes from
 
-- **Arm:** from the URDF that `franka_description` 0.10.1 generates (`robots/fr3/fr3.urdf.xacro hand:=false`). It ends at the flange, `fr3_link8`. `tests/test_chains.py` regenerates the URDF in the image and checks that the chain equals it (1e-9 at 25 random poses) and that the limits match.
+- **Arm:** from the URDF that `franka_description` 0.10.1 generates (`robots/fr3/fr3.urdf.xacro hand:=false`). It ends at the flange, `fr3_link8`. The chain was checked against that URDF, regenerated in the image: equal to 1e-9 at 25 random poses, with the same limits.
 - **Simulation:** `franka_gazebo` 0.10.1. Its released `panda.launch` does not launch the FR3, so `docker/fr3_gazebo.launch` is that file with the FR3 description, no gripper and headless. It starts the package's own `effort_joint_trajectory_controller`, with Franka's gains untouched.
 - **Image:** this repo's model image (ROS Noetic, Gazebo 11, NEST) plus `ros-noetic-franka-gazebo` and `ros-noetic-franka-description`. The model image's ROS apt key had expired, so the Dockerfile installs the current one first.
 
@@ -25,16 +25,14 @@ franka_rak/
   run.py, __main__.py      python -m franka_rak reach | status
   run_all.bash             the run, then Fig. 6, in one command
   docker/                  Dockerfile, fr3_gazebo.launch, image.env, run.bash (build | up | exec | down | run)
-  tests/                   unittest
   results/<plant>.json     the run, written after every reach (created by the run)
   logs/                    run_all.bash's logs (not committed)
 ```
 
-## Build, test, run
+## Build and run
 
 ```bash
 franka_rak/docker/run.bash build                                         # once (a few minutes)
-franka_rak/docker/run.bash run -- 'python3 -B -m unittest discover -s franka_rak/tests -t .'
 nohup franka_rak/run_all.bash > /dev/null 2>&1 &                         # the 30 reaches, then Fig. 6
 python3 -m franka_rak status --watch 60                                  # done / running / stopped / waiting, time left
 tail -f franka_rak/logs/*.log                                            # one line per reach

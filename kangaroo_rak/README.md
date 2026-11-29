@@ -25,7 +25,6 @@ commit 39a3ad9). That work tested the arm numbers against PAL's URDF and measure
 | `docker/run.bash` | the `kangaroo` mode of `docker/run.bash` |
 
 The ported arms give the same frames as SO-3's code, with a largest difference of 0 over 400 random poses.
-`tests/test_chains.py` checks them against the URDF in the image.
 
 ## Layout
 
@@ -36,16 +35,14 @@ kangaroo_rak/
   run.py, __main__.py      python -m kangaroo_rak reach | status
   run_all.bash             every run, then the figure, in one command
   docker/                  the Kangaroo image (ROS 2 Humble, MuJoCo, PAL kangaroo-simulation, NEST 41892a5, Python 3.10)
-  tests/                   unittest
   results/<plant>_<arm>.json    one file per run, written after every reach (created by the runs)
   logs/                    run_all.bash's logs (not committed)
 ```
 
-## Build and test
+## Build
 
 ```bash
 kangaroo_rak/docker/run.bash build                                            # once, ~15 min (NEST is compiled)
-kangaroo_rak/docker/run.bash run -- 'python3 -B -m unittest discover -s kangaroo_rak/tests -t .'
 ```
 
 ## Run everything (about 1–2 h on this machine)
