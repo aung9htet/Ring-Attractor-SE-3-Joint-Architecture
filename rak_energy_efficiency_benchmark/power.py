@@ -48,13 +48,18 @@ def idle_power(rapl: Rapl, seconds: float = 10.0) -> float:
     return rapl.joules(e0, e1) / (t1 - t0)
 
 
-def idle_trace(rapl: Rapl, seconds: float, bin_s: float) -> List[float]:
-    """The package's power (W) with nothing of ours running, in bins of ``bin_s`` over ``seconds``."""
+def idle_trace(rapl: Rapl, seconds: float, bin_s: float, even: bool = False) -> List[float]:
+    """The package's power (W) with nothing of ours running, in bins of ``bin_s`` over ``seconds``.
+
+    ``even=False`` (every run before the speed test): bin k is timed from the end of the one before, so it lasts
+    (k + 1) bins and the whole trace about bin_s * n (n + 1) / 2; each value is still that bin's mean power.
+    ``even=True``: every bin lasts ``bin_s`` and the trace ``seconds`` (the file says ``"idle_bins": "even"``)."""
 
     out: List[float] = []
     e0, t0 = rapl.read(), time.perf_counter()
+    start = t0
     for k in range(int(round(seconds / bin_s))):
-        time.sleep(max(0.0, t0 + (k + 1) * bin_s - time.perf_counter()))
+        time.sleep(max(0.0, (start if even else t0) + (k + 1) * bin_s - time.perf_counter()))
         e1, t1 = rapl.read(), time.perf_counter()
         out.append(rapl.joules(e0, e1) / (t1 - t0))
         e0, t0 = e1, t1

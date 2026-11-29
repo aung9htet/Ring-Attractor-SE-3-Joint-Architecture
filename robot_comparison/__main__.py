@@ -13,9 +13,9 @@ TIAGO_VIEW = (math.radians(60), math.radians(12), 1.15)   # as Kangaroo's pictur
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args == ["figure"]:
+    if args in (["figure"], ["figure", "--preview-improved"]):
         from .figure import main
-        main()
+        main(preview=len(args) == 2)
     elif args == ["capture-tiago"]:
         from reaching_benchmark.geometry.chains import get_chain
         from reaching_benchmark.plants.gazebo_robot import GazeboRobot, RosLink
@@ -25,4 +25,4 @@ if __name__ == "__main__":
         link = RosLink(camera_topic=None)
         gazebo_picture("tiago", chain, link, GazeboRobot(chain, link), "tiago::torso_lift_link", *TIAGO_VIEW)
     else:
-        raise SystemExit("usage: python -m robot_comparison figure | capture-tiago")
+        raise SystemExit("usage: python -m robot_comparison figure [--preview-improved] | capture-tiago")

@@ -78,10 +78,15 @@ def had() -> Dict[str, Any]:
             "others_on": os.environ.get("BENCH_OTHERS_ON", "")}
 
 
-def resources(threads: int, device: str = "cpu") -> Dict[str, Any]:
-    """The resources a run is defined for, and whether it really had them."""
+def resources(threads: int, device: str = "cpu", profile: str = "default") -> Dict[str, Any]:
+    """The resources a run is defined for, and whether it really had them. ``profile="fast"`` (rak_fast only): the
+    same cores with both threads of each (FAST_CPUS), so ``set_up`` records BENCH_CPUS = FAST_CPUS, no reserved
+    siblings and PROFILE = fast; every other run keeps machine.env's set-up as it is."""
 
-    asked = {k: v for k, v in config().items() if k in SET_UP_KEYS}
+    values = config()
+    asked = {k: v for k, v in values.items() if k in SET_UP_KEYS}
+    if profile == "fast":
+        asked.update(BENCH_CPUS=values["FAST_CPUS"], RESERVED_CPUS="none", PROFILE="fast")
     asked["THREADS"] = str(threads)
     got, hw = had(), hardware()
     differences = []
@@ -97,8 +102,10 @@ def resources(threads: int, device: str = "cpu") -> Dict[str, Any]:
         differences.append("other programs on %s, not %s" % (got["others_on"] or "every CPU", asked.get("HOST_CPUS")))
     if threads > len(got["cpus"]):
         differences.append("%d threads on %d CPUs" % (threads, len(got["cpus"])))
-    label = "%s, %d cores (CPUs %s, siblings empty), %d threads, %s RAM, boost %s, %s governor, %s" % (
-        hw["cpu_model"], len(cpu_list(asked.get("BENCH_CPUS", ""))), asked.get("BENCH_CPUS"), threads,
+    cores = len(cpu_list(asked.get("BENCH_CPUS", ""))) // (2 if profile == "fast" else 1)
+    label = "%s, %d cores (CPUs %s, %s), %d threads, %s RAM, boost %s, %s governor, %s" % (
+        hw["cpu_model"], cores, asked.get("BENCH_CPUS"),
+        "both threads of each core" if profile == "fast" else "siblings empty", threads,
         asked.get("MEMORY"), "off" if asked.get("BOOST") == "0" else "on", asked.get("GOVERNOR"),
         "CPU" if device == "cpu" else device)
     return {"label": label, "device": device, "hardware": hw, "set_up": asked, "had": got,

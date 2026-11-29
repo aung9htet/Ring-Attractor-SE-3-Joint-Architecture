@@ -62,9 +62,11 @@ def manifest() -> None:
 
 def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str = "cpu", idle_s: float = 10.0,
         max_minutes: Optional[float] = None, any_resources: bool = False, idle_around_s: float = 2.0,
-        reach_s: float = 25.0) -> str:
+        reach_s: float = 25.0, even_idle_bins: bool = False) -> str:
     """Every reach: placed; ``idle_around_s`` of idle recorded; ``reach_s`` of reach time, metered tick by tick,
-    never stopping early (so every trace is the same length); ``idle_around_s`` of idle recorded again."""
+    never stopping early (so every trace is the same length); ``idle_around_s`` of idle recorded again.
+    ``even_idle_bins``: the idle recordings in even bins that take ``idle_around_s`` (power.idle_trace); the file
+    then says ``"idle_bins": "even"``. ``rak_fast`` is measured on machine.env's fast set-up (FAST_CPUS)."""
 
     from reaching_benchmark.benchmark import test_pairs, tick_progress
     from reaching_benchmark.closed_loop import trial_row
@@ -75,7 +77,7 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
 
     started = time.time()
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
-    used = resources(threads, device)
+    used = resources(threads, device, "fast" if controller == "rak_fast" else "default")
     if not used["as_set_up"]:
         problem = "not as machine.env sets it up: %s" % "; ".join(used["differences"])
         if not any_resources:
@@ -108,12 +110,12 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
             break
         loop.place(pair.start)
         progress.start("%d" % pair.index)
-        before = idle_trace(rapl, idle_around_s, loop.dt)
+        before = idle_trace(rapl, idle_around_s, loop.dt, even_idle_bins)
         meter.start()
         trial = loop.reach(pair.goal, pair.goal_position, stop_when_settled=False,
                            on_tick=tick_progress(progress, loop, pair))
         latency, energy = meter.stop()
-        after = idle_trace(rapl, idle_around_s, loop.dt)
+        after = idle_trace(rapl, idle_around_s, loop.dt, even_idle_bins)
         full = trial_row(trial, loop.design)
         row = {k: full[k] for k in KEEP if k in full}
         row.update(index=pair.index, idle_w=idle_w, loadavg=load(), latency_s=latency, energy_j=energy,
@@ -125,7 +127,8 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
         write(path, {"controller": controller, "arm": "tiago%d" % n, "plant": "light", "device": device, "tick_s": loop.dt,
                      "design": loop.design.describe(), "resources": used, "described": described, "planned": pairs,
                      "reach_s": reach_s, "stops_early": False, "idle_around_s": idle_around_s, "rows": rows,
-                     "wall_s": earlier.get("wall_s", 0.0) + time.time() - started})
+                     "wall_s": earlier.get("wall_s", 0.0) + time.time() - started,
+                     **({"idle_bins": "even"} if even_idle_bins else {})})
         manifest()
     progress.close()
     return path

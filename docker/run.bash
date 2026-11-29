@@ -9,6 +9,7 @@
 #   docker/run.bash gazebo exec NAME -- COMMAND        run a command beside that Gazebo (ROS, NEST and this repo set up)
 #   docker/run.bash gazebo down NAME                   stop it
 #   docker/run.bash build-baselines                    build the baselines image (PyTorch) and print its digest
+#   docker/run.bash build-fast                         build the speed test's fast image (NEST 3.10 for this CPU)
 #
 # COMMAND is one shell string.  It runs in /work (this repo, mounted read-write: calibration writes
 # ring_attractor_kinematics/artifacts/, benchmarks write results/) with NEST and every package of this repo on the
@@ -22,9 +23,9 @@
 # caps its RAM, without swap.
 # Progress bars of long runs go to stderr and redraw in place when this script's stderr is a terminal; with stderr
 # redirected (nohup, a log file) they print one line per trial instead.  REACHING_PROGRESS=bar|lines|off overrides.
-# The image has no pytest; tests use unittest:
+# --image fast runs the speed test's image (docker/Dockerfile.nest_fast: NEST 3.10 compiled for this CPU, no ROS), which
+# only rak_fast of rak_energy_efficiency_benchmark uses.
 #
-#   docker/run.bash nest -- 'python3 -B -m unittest discover -s tests'
 #   docker/run.bash sim -- 'python3 -B -m ring_attractor_kinematics simulator --chain tiago7'
 set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
@@ -37,7 +38,7 @@ usage() { sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 progress_mode() { if [[ -n ${REACHING_PROGRESS:-} ]]; then echo "$REACHING_PROGRESS"; elif [[ -t 2 ]]; then echo bar; else echo lines; fi; }
 
 # the image of --image NAME: model (default) or baselines
-image_of() { case "$1" in model) echo "$MODEL_IMAGE" ;; baselines) [[ -n ${BASELINE_IMAGE:-} ]] || die 'no BASELINE_IMAGE in docker/image.env: run "docker/run.bash build-baselines" first'; echo "$BASELINE_IMAGE" ;; *) die "unknown image $1 (model, baselines)" ;; esac; }
+image_of() { case "$1" in model) echo "$MODEL_IMAGE" ;; baselines) [[ -n ${BASELINE_IMAGE:-} ]] || die 'no BASELINE_IMAGE in docker/image.env: run "docker/run.bash build-baselines" first'; echo "$BASELINE_IMAGE" ;; fast) echo "$FAST_IMAGE" ;; *) die "unknown image $1 (model, baselines, fast)" ;; esac; }
 
 mode=${1:-}; shift || true
 case "$mode" in nest|sim|gazebo) ;; build-baselines)
@@ -45,7 +46,11 @@ case "$mode" in nest|sim|gazebo) ;; build-baselines)
     echo "built ring-attractor-kinematics-baselines:torch2.4.1-cu121, image id: $(docker image inspect -f '{{.Id}}' ring-attractor-kinematics-baselines:torch2.4.1-cu121)"
     echo "record it in docker/image.env as BASELINE_IMAGE=<that id>"
     exit 0 ;;
-    -h|--help|'') usage; exit 0 ;; *) die "unknown mode $mode (nest, sim, gazebo, build-baselines)" ;; esac
+build-fast)
+    docker build -f "$repo_dir/docker/Dockerfile.nest_fast" -t "$FAST_IMAGE" "$repo_dir/docker"
+    echo "built $FAST_IMAGE"
+    exit 0 ;;
+    -h|--help|'') usage; exit 0 ;; *) die "unknown mode $mode (nest, sim, gazebo, build-baselines, build-fast)" ;; esac
 if [[ $mode == gazebo ]]; then
     action=${1:-}; name=${2:-}; shift 2 || die 'gazebo needs: up NAME, exec NAME -- COMMAND, or down NAME'
     case "$action" in

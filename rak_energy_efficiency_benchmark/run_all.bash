@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every energy run of Fig. 6c-e, one after another, then the figure:
+# Every energy run of Fig. 6c, d, one after another, then the figure:
 #
 #   sudo rak_energy_efficiency_benchmark/host.bash prepare     (CPU counter, CPUs kept free, steady clock: machine.env)
 #   nohup rak_energy_efficiency_benchmark/run_all.bash > /dev/null 2>&1 &

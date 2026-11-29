@@ -68,6 +68,9 @@ def bump_rates(size: int, p: float, half_width: int, rate_hz: float) -> np.ndarr
 class ExportedNetwork:
     """``folder``: ``configs/tiago{n}``. ``threads``: as exported (8) for the same Poisson trains."""
 
+    #: NEST's time step (ms); None: the export's (0.1). A subclass may set another (network_improved.FastNetwork)
+    resolution_ms: Optional[float] = None
+
     def __init__(self, folder: str, threads: Optional[int] = None) -> None:
         import nest
 
@@ -78,7 +81,7 @@ class ExportedNetwork:
         nest.set_verbosity("M_ERROR")
         nest.ResetKernel()
         nest.SetKernelStatus({"local_num_threads": int(threads or c["nest"]["threads"]), "rng_seed": int(c["nest"]["kernel_seed"]),
-                              "resolution": float(c["timing"]["resolution_ms"])})
+                              "resolution": float(self.resolution_ms or c["timing"]["resolution_ms"])})
         names = sorted(c["models"])
         model = w["node_model"]
         # nodes, in id order, in runs of one model

@@ -77,6 +77,8 @@ rak_energy_efficiency_benchmark/
   run.py            one run (a controller, a DoF), resumable -> results/<controller>_tiago<n>.json
   __main__.py       python -m rak_energy_efficiency_benchmark run | status
   run_all.bash      every run, one after another, then Fig. 6
+  run_improved.bash the speed test (below): tune, rak_improved, rak_fast, then a Fig. 6 preview
+  tune.py           the speed test's checks and settings (tune/tiago7.json, improved.env)
   results/          per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
     resources.json  the whole folder: each set-up of resources, and the files measured with it
   logs/             run_all.bash's log (not committed)
@@ -165,6 +167,42 @@ Options of `run` (defaults from `machine.env`): `--controller rak|dls_ik|ccd_ik|
 `1-7` or `2,4`, `--pairs`, `--threads`, `--device cpu|cuda`, `--idle-s`, `--max-minutes M`, `--any-resources`.
 
 Fig. 6 alone, from the results: `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'`.
+
+## The speed test: `rak_improved` and `rak_fast`
+
+Fig. 6c, d measure the RAK model's inference as it was first written. Is a faster one worth it? Two levels, each on
+TIAGo 7-DoF with the same exported network (`rak_tiago_inference/configs/tiago7/`), 30 reaches, the same task:
+
+| Run | What changes | Spikes |
+|---|---|---|
+| `rak` | nothing (Fig. 6c, d) | the export's |
+| `rak_improved` | the overhead around NEST: the inputs set with one call per ring (not one Python dict per generator), a ring not sent again when its rates did not change; NEST prepared once and run tick by tick (`Prepare` / `Run`), not `Simulate` every tick; the spike recorders nobody reads record nothing; NEST's waiting threads as `tune` chose (`OMP_WAIT_POLICY` etc.) | **the same** as `rak`'s, checked tick by tick before the run |
+| `rak_fast` | all of that, plus: NEST's step 1 ms (not 0.1 ms; every delay is 1 ms), the thread count `tune` chose (up to 16: both threads of each of the 8 cores, `FAST_CPUS`), and NEST 3.10 compiled for this CPU (`docker/Dockerfile.nest_fast`; the model image has a 2023 NEST) | **different**: the same network, but not the same spikes, so its reaching is reported too |
+
+The code: `rak_tiago_inference/network_improved.py` (`ImprovedNetwork`, `FastNetwork`), `controllers.py`
+(`rak_improved`, `rak_fast`), `tune.py`. Nothing of `rak` or the other runs changes.
+
+**`tune`** (about 15 min, part of `run_improved.bash`): `exported` and then `improved` under each OpenMP setting
+(default; `OMP_WAIT_POLICY=passive`; passive with `OMP_PROC_BIND=close OMP_PLACES=cores`), 100 ticks each, each in a
+process of its own. Every improved variant's output spike counts must equal the exported network's on every tick, or
+it stops. Then `fast` at 8 and 16 threads under each setting. For each level it keeps the setting with the least
+energy per tick, unless its latency is more than 5% above the quickest (`improved.env`; every number in
+`tune/tiago7.json`).
+
+**The runs** record their idle before and after each reach in even 50 ms bins over 2 s (`--even-idle-bins`; the file
+says `"idle_bins": "even"`): the earlier runs' bins grew one bin longer each time, so their "2 s" took about 41 s.
+
+```bash
+sudo rak_energy_efficiency_benchmark/host.bash prepare        # if not prepared already
+nohup rak_energy_efficiency_benchmark/run_improved.bash > /dev/null 2>&1 &     # about 2-2.5 h in all
+tail -f rak_energy_efficiency_benchmark/logs/run_improved.log
+python3 -m rak_energy_efficiency_benchmark status
+python3 -m rak_energy_efficiency_benchmark improvement         # rak, rak_improved, rak_fast: ms/s, J/s, reached
+sudo rak_energy_efficiency_benchmark/host.bash restore         # afterwards
+```
+
+The preview, `robot_comparison/figures/preview/fig6_rak_speed.{png,pdf}` (`python -m robot_comparison figure
+--preview-improved`), is Fig. 6 with the two runs added; the paper's `fig6_robots.*` is not touched.
 
 ## Comparing with SpiNNaker2
 
