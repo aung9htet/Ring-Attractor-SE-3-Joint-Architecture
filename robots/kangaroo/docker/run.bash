@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# PAL's Kangaroo in MuJoCo (ROS 2 Humble) beside this repo, in the Kangaroo image (kangaroo_rak/docker/Dockerfile):
+# PAL's Kangaroo in MuJoCo (ROS 2 Humble) beside this repo, in the Kangaroo image (robots/kangaroo/docker/Dockerfile):
 #
-#   kangaroo_rak/docker/run.bash build                        build the image once (about 15 min: NEST is compiled)
-#   kangaroo_rak/docker/run.bash up NAME                      start the simulation in the background (needs a desktop
+#   robots/kangaroo/docker/run.bash build                        build the image once (about 15 min: NEST is compiled)
+#   robots/kangaroo/docker/run.bash up NAME                      start the simulation in the background (needs a desktop
 #                                                             session: MuJoCo opens a window)
-#   kangaroo_rak/docker/run.bash exec NAME -- COMMAND         run a command beside it (ROS 2, NEST and this repo set up)
-#   kangaroo_rak/docker/run.bash down NAME                    stop it
-#   kangaroo_rak/docker/run.bash run -- COMMAND               one-shot in the image, no simulation (tests, the figure)
+#   robots/kangaroo/docker/run.bash exec NAME -- COMMAND         run a command beside it (ROS 2, NEST and this repo set up)
+#   robots/kangaroo/docker/run.bash down NAME                    stop it
+#   robots/kangaroo/docker/run.bash run -- COMMAND               one-shot in the image, no simulation (tests, the figure)
 #
 # COMMAND is one shell string, run in /work (this repo, mounted read-write). Adapted from the SO-3 repo's
 # docker/run.bash "kangaroo" mode (origin/kangaroo-migration 39a3ad9); each simulation gets ROS_LOCALHOST_ONLY=1, so
 # several can run side by side without sharing one ROS graph.
 set -uo pipefail
-repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
-here="$repo_dir/kangaroo_rak/docker"
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 source "$here/image.env"
 setup='source /opt/ros/humble/setup.bash; source /usr/local/nest/bin/nest_vars.sh; export PYTHONPATH=/work:${PYTHONPATH:-}; cd /work'
 banner='^\s*$|-- N E S T --|Copyright \(C\) 2004|Version: HEAD|Built: |This program is provided|NO WARRANTY|Problems or suggestions|Visit https://www.nest|Type .nest.help'
@@ -37,7 +37,7 @@ run)
 up)
     name=${1:-}; [[ -n $name ]] || die 'up needs a NAME'
     build || die "building $KANGAROO_RAK_IMAGE failed"
-    [[ -z $(docker ps -aq -f "name=^${name}\$") ]] || die "a container named $name exists already: stop it with \"kangaroo_rak/docker/run.bash down $name\""
+    [[ -z $(docker ps -aq -f "name=^${name}\$") ]] || die "a container named $name exists already: stop it with \"robots/kangaroo/docker/run.bash down $name\""
     # MuJoCo's window goes to a virtual display (Xvfb) inside the container, never to the desktop: nothing pops up, and
     # closing a window can no longer end the simulation
     docker run -d --init --name "$name" --shm-size 1g "${env_args[@]}" -e ROS_LOCALHOST_ONLY=1 \
@@ -55,13 +55,13 @@ up)
         fi
         sleep 3
     done
-    echo "Kangaroo ready after $((SECONDS - started)) s. Stop it with: kangaroo_rak/docker/run.bash down $name"
+    echo "Kangaroo ready after $((SECONDS - started)) s. Stop it with: robots/kangaroo/docker/run.bash down $name"
     ;;
 exec)
     name=${1:-}; shift || die 'exec needs NAME -- COMMAND'
     [[ ${1:-} == -- ]] && shift
     (($# == 1)) || die 'give one command string after --'
-    [[ -n $(docker ps -q -f "name=^${name}\$") ]] || die "no running container named $name: start it with \"kangaroo_rak/docker/run.bash up $name\""
+    [[ -n $(docker ps -q -f "name=^${name}\$") ]] || die "no running container named $name: start it with \"robots/kangaroo/docker/run.bash up $name\""
     tty=(); [[ -t 0 ]] && tty=(-t)
     docker exec -i "${tty[@]}" -e "REACHING_PROGRESS=${REACHING_PROGRESS:-}" "$name" bash -c "$setup && $1" 2>&1 | { grep --line-buffered -v -E "$banner" || true; }
     exit "${PIPESTATUS[0]}"

@@ -9,7 +9,7 @@ run --controller rak --settings NAME: the RAK model run with those inference set
 default paper; the resolution study: experiments/supplementary/resolution/).
 
 Every run resumes where it stopped and shows a progress bar. ``run_all.bash`` runs them all, one after another (the
-power counter covers the whole CPU, so runs must not overlap). Fig. 6c, d: ``python -m robot_comparison figure``.
+power counter covers the whole CPU, so runs must not overlap). Fig. 6c, d: ``python -m analysis figure fig6``.
 """
 
 from __future__ import annotations

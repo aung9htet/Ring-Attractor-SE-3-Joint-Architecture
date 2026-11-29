@@ -2,6 +2,8 @@
 name: franka_fr3
 description: Franka Research 3, franka_description 0.10.1 (fr3.urdf.xacro hand:=false)
 simulator: gazebo_ros1
+# the trajectory controller franka_gazebo starts (its sim_controllers.yaml), with Franka's own gains
+command_topic: /effort_joint_trajectory_controller/command
 image: robots/franka_fr3/docker
 arms:
   franka_fr3:

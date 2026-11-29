@@ -1,4 +1,7 @@
-"""The connection to a running MuJoCo with PAL's Kangaroo: joint states in, arm targets out, physics in lock step.
+"""One PAL Kangaroo arm in MuJoCo (ROS 2 Humble, ``robots/kangaroo/docker``) as the robot of the closed loop:
+:class:`Ros2Link` (below) and :class:`KangarooRobot` (the end of this file).
+
+The connection to a running MuJoCo with PAL's Kangaroo: joint states in, arm targets out, physics in lock step.
 
 Ported unchanged in behaviour from the SO-3 repo's Kangaroo migration (``ring_so3/kangaroo/link.py`` at commit 39a3ad9 of
 ``origin/kangaroo-migration``); the only addition is ``physics_step_s``, the name this repo's robot loop
@@ -29,7 +32,11 @@ from __future__ import annotations
 
 import threading
 import time
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from benchmark.geometry.chains import Chain
 
 ARM_JOINTS: Dict[str, Tuple[str, ...]] = {side: tuple("arm_%s_%d_joint" % (side, k) for k in range(1, 5))
                                           for side in ("left", "right")}
@@ -221,4 +228,66 @@ class Ros2Link:
         self._node = None
 
 
-__all__ = ["ARM_JOINTS", "PAUSE_SERVICE", "PHYSICS_STEP_S", "Ros2Link", "STEP_SERVICE"]
+__all__ = ["ARM_JOINTS", "PAUSE_SERVICE", "PHYSICS_STEP_S", "Ros2Link", "STEP_SERVICE", "KangarooRobot", "make"]
+
+
+#: as benchmark/plants/gazebo_robot.py: still = moved less than this over this many ticks
+STILL_RAD = 0.003
+STILL_TICKS = 6
+
+
+class KangarooRobot:
+    name = "kangaroo"
+    #: 2 x the largest steady offset under gravity (0.00137 rad), rounded up (SO-3's plant checks)
+    tolerance = 0.005
+    place_speed = 1.0
+
+    def __init__(self, chain: Chain, link: Any) -> None:
+        self.chain = chain
+        self.link = link
+        self.limits = chain.limits()
+        self.q = np.zeros(chain.n)
+        self.lag = np.zeros(chain.n)                 # target of the last tick minus where the joint is now (recorded)
+        self.read()
+        self.target = self.q.copy()
+
+    def read(self) -> np.ndarray:
+        positions, _, _ = self.link.joint_state()
+        self.q = np.array(positions[: self.chain.n], dtype=float)
+        return self.q
+
+    def difference(self, target: Sequence[float]) -> np.ndarray:
+        return np.asarray(target, dtype=float) - self.q
+
+    def follow(self, targets: Sequence[float], time_s: float, dt: float, exact: bool = False) -> np.ndarray:
+        wanted = np.array(targets, dtype=float)
+        self.target = np.clip(np.where(np.isfinite(wanted), wanted, self.q), self.limits[:, 0], self.limits[:, 1])
+        self.link.send(list(self.target), max(float(time_s), float(dt)))
+        self.link.step(int(round(float(dt) / self.link.physics_step_s)))
+        self.read()
+        self.lag = self.target - self.q
+        return self.q
+
+    def reset(self, q: Sequence[float], speed: float = 1.0, dt: float = 0.05, settle_s: float = 1.0) -> None:
+        """Move to ``q`` at up to ``speed`` rad/s and wait until the arm is there and has stopped moving."""
+
+        goal = np.clip(np.asarray(q, dtype=float), self.limits[:, 0], self.limits[:, 1])
+        recent: List[np.ndarray] = []
+        for _ in range(2000):
+            difference = goal - self.q
+            recent = (recent + [self.q.copy()])[-STILL_TICKS:]
+            still = len(recent) == STILL_TICKS and float(np.max(np.abs(recent[-1] - recent[0]))) < STILL_RAD
+            if np.max(np.abs(difference)) < self.tolerance and still:
+                break
+            self.follow(self.q + np.clip(difference, -speed * 4 * dt, speed * 4 * dt), 4 * dt, dt)
+        for _ in range(int(round(settle_s / dt))):
+            self.follow(goal, 4 * dt, dt)
+
+    def describe(self) -> dict:
+        return {"robot": self.name, "side": self.link.side, "physics_step_s": self.link.physics_step_s,
+                "joint_state_stale_max_s": self.link.stale_max_s, "joint_state_missed": self.link.missed_states,
+                "tolerance": self.tolerance}
+
+
+def make(chain: Chain, side: str) -> "KangarooRobot":
+    return KangarooRobot(chain, Ros2Link(side))

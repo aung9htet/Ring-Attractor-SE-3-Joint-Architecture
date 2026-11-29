@@ -16,7 +16,7 @@
 # Python path.  --out DIR is mounted at /out.
 # --image baselines runs the baselines image (the model image plus PyTorch: docker/Dockerfile.baselines), which the
 # learned baselines (mpc_nn_dynamics, pets) need; --cuda gives the container the NVIDIA GPUs for computing (PyTorch).
-# Gazebo: the world is gazebo/ring_ik.world (ground, light, one camera); --gpu renders through the desktop's X server,
+# Gazebo: the world is robots/tiago/gazebo/ring_ik.world (ground, light, one camera); --gpu renders through the desktop's X server,
 # which only the camera picture needs.  The port is the one a simulator started with "gazebo exec" will serve on.
 # --rapl mounts the CPU's energy counter read-only; --cpuset CPUS pins the container to those CPUs, in its own cgroup
 # (bench.slice, outside system.slice, which experiments/energy/host.bash keeps off them); --memory SIZE
@@ -74,7 +74,7 @@ if [[ $mode == gazebo ]]; then
               -e HOME=/tmp -e USER=model -e LOGNAME=model -e PYTHONDONTWRITEBYTECODE=1 -e MPLBACKEND=Agg -e MPLCONFIGDIR=/tmp/mpl
               -e ROS_MASTER_URI=http://localhost:11311 -e ROS_HOSTNAME=localhost -e GAZEBO_MODEL_DATABASE_URI= -e "SIM_PORT=$port"
               -p "127.0.0.1:$port:$port" -v "$repo_dir:/work"
-              -v "$repo_dir/gazebo/ring_ik.world:/tiago_public_ws/src/pal_gazebo_worlds/worlds/ring_ik.world:ro")
+              -v "$repo_dir/robots/tiago/gazebo/ring_ik.world:/tiago_public_ws/src/pal_gazebo_worlds/worlds/ring_ik.world:ro")
         [[ -z $out ]] || { mkdir -p "$out"; args+=(-v "$(cd "$out" && pwd -P):/out"); }
         if ((gpu)); then
             [[ -n ${DISPLAY:-} ]] || die '--gpu needs a desktop session (DISPLAY)'

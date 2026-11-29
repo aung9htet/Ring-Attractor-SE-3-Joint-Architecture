@@ -36,5 +36,5 @@ one() {   # CONTROLLER DOF
 for n in 1 2 3 4 5 6 7; do one rak "$n"; done
 for c in dls_ik ccd_ik mpc_nn_dynamics pets; do one "$c" 7; done
 say "figure"
-docker/run.bash nest -- 'python3 -B -m robot_comparison figure'
+docker/run.bash nest -- 'python3 -B -m analysis figure fig6'
 say "all done"

@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# The UR5e in Gazebo 11 (ROS Noetic) beside this repo, in the ur5e_rak image (ur5e_rak/docker/Dockerfile):
+# The Franka Research 3 in Gazebo 11 (ROS Noetic) beside this repo, in its image (robots/franka_fr3/docker/Dockerfile):
 #
-#   ur5e_rak/docker/run.bash build                     build the image once (the model image plus the robot's packages)
-#   ur5e_rak/docker/run.bash up NAME [--gpu]           start Gazebo with the robot, headless, in the background (--gpu:
+#   robots/franka_fr3/docker/run.bash build                     build the image once (the model image plus the robot's packages)
+#   robots/franka_fr3/docker/run.bash up NAME [--gpu]           start Gazebo with the robot, headless, in the background (--gpu:
 #                                                    render through the desktop's GPU, which the set-up picture needs)
-#   ur5e_rak/docker/run.bash exec NAME -- COMMAND      run a command beside it (ROS, NEST and this repo set up)
-#   ur5e_rak/docker/run.bash down NAME                 stop it
-#   ur5e_rak/docker/run.bash run -- COMMAND            one-shot in the image, no simulation (tests)
+#   robots/franka_fr3/docker/run.bash exec NAME -- COMMAND      run a command beside it (ROS, NEST and this repo set up)
+#   robots/franka_fr3/docker/run.bash down NAME                 stop it
+#   robots/franka_fr3/docker/run.bash run -- COMMAND            one-shot in the image, no simulation (tests)
 #
 # COMMAND is one shell string, run in /work (this repo, mounted read-write). Each container has its own ROS master.
 set -uo pipefail
-robot=ur5e
-title="UR5e"
-launch='roslaunch /opt/ur5e_gazebo.launch transmission_hw_interface:=hardware_interface/PositionJointInterface controllers:="joint_state_controller pos_joint_traj_controller" stopped_controllers:=""'
-controller=pos_joint_traj_controller
+robot=franka
+title="Franka Research 3"
+launch='roslaunch /opt/fr3_gazebo.launch'
+controller=effort_joint_trajectory_controller
 
-repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
-here="$repo_dir/${robot}_rak/docker"
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 source "$repo_dir/docker/image.env"
 source "$here/image.env"
 setup='source /opt/ros/noetic/setup.bash; source /usr/local/nest/bin/nest_vars.sh; export PYTHONPATH=/work:${PYTHONPATH:-}; cd /work'
@@ -53,7 +53,7 @@ up)
              -v "$xauth_file:/tmp/.xauth:ro" -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
     }
     build || die "building $IMAGE failed"
-    [[ -z $(docker ps -aq -f "name=^${name}\$") ]] || die "a container named $name exists already: stop it with \"${robot}_rak/docker/run.bash down $name\""
+    [[ -z $(docker ps -aq -f "name=^${name}\$") ]] || die "a container named $name exists already: stop it with \"$(realpath --relative-to="$repo_dir" "$here")/run.bash down $name\""
     docker run -d --init --name "$name" --shm-size 1g "${env_args[@]}" "${gpu[@]}" -v "$repo_dir:/work" --entrypoint bash "$IMAGE" \
         -c "source /opt/ros/noetic/setup.bash; exec $launch" >/dev/null
     started=$SECONDS
@@ -67,13 +67,13 @@ up)
         fi
         sleep 3
     done
-    echo "$title ready after $((SECONDS - started)) s. Stop it with: ${robot}_rak/docker/run.bash down $name"
+    echo "$title ready after $((SECONDS - started)) s. Stop it with: $(realpath --relative-to="$repo_dir" "$here")/run.bash down $name"
     ;;
 exec)
     name=${1:-}; shift || die 'exec needs NAME -- COMMAND'
     [[ ${1:-} == -- ]] && shift
     (($# == 1)) || die 'give one command string after --'
-    [[ -n $(docker ps -q -f "name=^${name}\$") ]] || die "no running container named $name: start it with \"${robot}_rak/docker/run.bash up $name\""
+    [[ -n $(docker ps -q -f "name=^${name}\$") ]] || die "no running container named $name: start it with \"$(realpath --relative-to="$repo_dir" "$here")/run.bash up $name\""
     tty=(); [[ -t 0 ]] && tty=(-t)
     docker exec -i "${tty[@]}" -e "REACHING_PROGRESS=${REACHING_PROGRESS:-}" "$name" bash -c "$setup && $1" 2>&1 | { grep --line-buffered -v -E "$banner" || true; }
     exit "${PIPESTATUS[0]}"

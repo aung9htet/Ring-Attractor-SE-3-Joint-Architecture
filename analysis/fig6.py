@@ -7,7 +7,7 @@ Rows:
 * **b**: the reaches. For every robot, the final hand-to-goal distance of each of its 30 reaches (dots), median with
   capped interquartile whiskers, its success limit (5% of its arm's reach, dotted) and targets reached (numbers on
   top). TIAGo is the paper's run (``results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json``); the others
-  come from ``kangaroo_rak/``, ``franka_rak/`` and ``ur5e_rak/``. A run not finished yet is drawn as "not run yet".
+  come from ``results/robots/`` (``experiments/robots/``). A run not finished yet is drawn as "not run yet".
   Every arm is asked for the full pose (orientation and position), Kangaroo's four-joint arm too;
 * **c**: the RAK model on TIAGo 1-7 DoF, **d**: every controller on TIAGo 7-DoF (the RAK model on the CPU and on
   SpiNNaker2 when run), each as two graphs. Left, energy: J/s with the baseline included over idle (2 s) -> reach
@@ -73,23 +73,16 @@ def run_rows(pattern: str) -> Optional[List[Dict[str, Any]]]:
 
 
 def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
-    """The arm's reach (mm): from the robot's own folder (each registers its arm), else from the run file."""
+    """The arm's reach (mm), from its robot.yaml (``robots/``; the names the stored results use are registered too)."""
 
-    try:
-        if chain_name.startswith("kangaroo"):
-            import kangaroo_rak  # noqa: F401
-        elif chain_name == "fr3":
-            import franka_rak  # noqa: F401
-        elif chain_name == "ur5e":
-            import ur5e_rak  # noqa: F401
-        from benchmark.geometry.chains import get_chain, workspace
-        return 1000.0 * workspace(get_chain(chain_name)).radius
-    except Exception:  # noqa: BLE001  (a robot folder not there yet)
-        return None
+    import robots
+    from benchmark.geometry.chains import get_chain, workspace
+    robots.register()
+    return 1000.0 * workspace(get_chain(chain_name)).radius
 
 
 ENERGY = os.path.join(REPO, "results", "energy")
-RESOLUTION_STUDY = os.path.join(REPO, "experiments", "supplementary", "resolution", "results")
+RESOLUTION_STUDY = os.path.join(REPO, "results", "supplementary", "resolution")
 SELECTED = os.path.join(REPO, "experiments", "supplementary", "resolution", "selected.yaml")
 #: (controller, label, colour, device): device "cpu" reads results/<c>_tiago7.json, another results/<c>_tiago7_<device>.json
 ENERGY_CONTROLLERS = [("rak", "RAK (CPU)", "#6a4ce2", "cpu"), ("rak", "RAK (SpiNNaker2)", "#f47230", "spinnaker2"),

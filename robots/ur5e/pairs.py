@@ -21,7 +21,6 @@ from benchmark.geometry.rotations import wrap
 from benchmark.progress import Progress, say
 from benchmark.targets import TEST_SEED, PosePair, pose_pairs
 
-from . import chains as _chains  # noqa: F401  (registers the arm)
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pairs.json")
 KEEP_RAD = 0.05
@@ -33,14 +32,15 @@ def offset(robot: Any, q: np.ndarray) -> np.ndarray:
 
 
 def check(count: int = 30, candidates: int = CANDIDATES) -> str:
-    """Place the arm at each candidate in Gazebo (beside ``ur5e_rak/docker/run.bash up NAME``); writes ``pairs.json``."""
+    """Place the arm at each candidate in Gazebo (beside ``robots/ur5e/docker/run.bash up NAME``); writes ``pairs.json``."""
 
+    import robots
     from benchmark.geometry.chains import get_chain
-    from .link import ArmLink
-    from .robot import ArmRobot
-
-    chain = get_chain(_chains.CHAIN_NAME)
-    robot = ArmRobot(chain, ArmLink())
+    from benchmark.plants.gazebo_arm import make
+    robots.register()
+    spec = robots.robots()["ur5e"]
+    chain = get_chain("ur5e_6_dof")
+    robot = make(chain, [j["name"] for j in spec["arms"]["ur5e"]["joints"]], spec["command_topic"])
     kept: List[int] = []
     checked: List[Dict[str, Any]] = []
     progress = Progress("ur5e pairs", count, unit="pair")

@@ -23,7 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from .diagnostics.style import DOUBLE, MM, MUTED, panel, recessive_grid, setup  # noqa: E402
-from experiments.supplementary.resolution.study import load, rows  # noqa: E402
+from experiments.supplementary.resolution.study import SELECTED, load, rows  # noqa: E402
 from .fig6 import DOF_COLOURS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,11 +44,12 @@ def draw() -> None:
     paper = {r["dof"]: r for r in table if r["config"] == "paper"}
     for r in table:
         r["speed_up"] = paper[r["dof"]]["ms_per_s"] / r["ms_per_s"] if r["dof"] in paper else float("nan")
-    try:
-        from rak_training.model.configuration import load_inference, selected
-        chosen = load_inference(selected()).resolution_ms
-    except (OSError, KeyError, ValueError):
-        chosen = None
+    chosen = None
+    if os.path.exists(SELECTED):                          # written by the study's select
+        import yaml
+        from rak_inference.model import settings
+        with open(SELECTED, encoding="utf-8") as stream:
+            chosen = float(settings(yaml.safe_load(stream)["selected"])["resolution_ms"])
     steps = sorted({r["resolution_ms"] for r in table if r["config"] != "paper"})
     fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 110 * MM), constrained_layout=True)
     for ax, letter, (key, ylabel, log, line) in zip(axes.flat, "abcdef", PANELS):
