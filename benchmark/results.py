@@ -16,7 +16,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results"))
+#: every result of the repository; ``RESULTS_ROOT`` (an environment variable) writes and reads elsewhere instead
+ROOT = os.environ.get("RESULTS_ROOT") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results"))
 SUMMARY = "summary"
 
 

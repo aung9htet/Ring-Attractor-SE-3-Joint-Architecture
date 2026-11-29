@@ -148,3 +148,21 @@ class RakModel:
         self.encode(q, goal_lpy, goal_position)
         self.step()
         return self.decode()
+
+
+def load_network(chain: str, network: str = "pose_ik", method: str = "matrix", options: Optional[Dict[str, Any]] = None,
+                 seed: Optional[int] = None, threads: Optional[int] = None, design: Any = None, settings_name: str = "paper") -> Any:
+    """The trained network an experiment asks for (``rak_robot_config.find``: arm, network, method, build options), run
+    with its kernel seed and threads; its full network object (``RakModel.network``). ``design``: the run's task design;
+    it may differ from the trained one only in the loop gain ``kappa``, which the closed loop reads and no build does."""
+
+    import dataclasses
+
+    import rak_robot_config
+    model = RakModel(rak_robot_config.find(chain, network, method, options), settings_name, seed=seed, threads=threads)
+    net = model.network
+    if design is not None:
+        if dataclasses.replace(design, kappa=net.ik_design.kappa) != net.ik_design:
+            raise ValueError("the run's design differs from the trained network's beyond kappa: train a configuration for it")
+        net.ik_design = design
+    return net

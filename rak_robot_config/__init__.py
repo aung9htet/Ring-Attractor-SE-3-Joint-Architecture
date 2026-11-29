@@ -72,3 +72,17 @@ def load(name: str) -> RobotConfig:
 
 def names() -> List[str]:
     return sorted(d for d in os.listdir(HERE) if os.path.exists(os.path.join(HERE, d, "config.yaml")))
+
+
+def find(chain: str, network: str = "pose_ik", method: str = "matrix", options: Dict[str, Any] = None) -> str:
+    """The configuration of a network: its arm (``tiago_7_dof``, or the name stored results use, ``tiago7``), network,
+    method and build options (the experiments ask for their networks this way)."""
+
+    import robots
+    chain = robots.LEGACY.get(chain, chain)
+    wanted = {k: v for k, v in (options or {}).items() if v not in (None, 0, 0.0, False)}
+    found = [name for name in names() if (lambda c: c.chain == chain and c.network == network and c.method == method
+                                         and {k: v for k, v in c.options.items() if v not in (None, 0, 0.0, False)} == wanted)(load(name))]
+    if len(found) != 1:
+        raise ValueError("%s configuration(s) for %s %s %s %s: %s" % (len(found) or "no", chain, network, method, wanted, found))
+    return found[0]

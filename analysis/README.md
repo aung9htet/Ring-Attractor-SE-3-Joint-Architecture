@@ -6,8 +6,8 @@ network in NEST to record the spikes drawn in Fig. 2.
 
 ## Order of work
 
-1. **Run the models** as in the main [README](../README.md) ("Results: how each one was produced" and "Running the
-   baselines"). This fills `results/<model>/<benchmark>/`. The repository already holds every run, so this step is
+1. **Run the models** as in the main [README](../README.md) ("Reproducing everything"; experiments/README.md). This
+   fills `results/`. The repository already holds every run, so this step is
    needed only to reproduce them.
 2. **Run the analysis below**, inside the model image, from the repository root. Outputs go to `analysis/`.
 
@@ -72,6 +72,8 @@ scored at the trial's last sample: θ ≤ 5° and ‖Δp‖ ≤ 5% of reach (40.
 | Supp. orientation sources | `supp_observer` | `supp_observer` | — | RAK `moving_estimate/summary.json` | — |
 | Supp. chart poles | `supp_observer_pole` | `supp_observer_pole` | — | RAK `moving_estimate/summary.json` (`pole` path) | — |
 | Supp. exact-loop screening | `supp_screening` | `supp_screening` | — | RAK `screening/summary.json` | — |
+| Fig. 6 | `fig6` | `fig6_robots` | — | a: `robots/<robot>/setup.png`; b: TIAGo's `reach_gazebo/tiago7_seed1.json` and `results/robots/` (Franka, UR5e, Kangaroo left arm); c, d: `results/energy/` (the RAK model: the resolution study's selected settings once `experiments/supplementary/resolution/selected.yaml` exists, else the paper's runs) | `fig6b_reaches.csv`, `fig6cd_energy.csv` |
+| Supp. NEST step | `supp_resolution` | `supp_resolution` | the resolution study | `results/supplementary/resolution/`; the paper's `results/energy/rak_tiago{n}.json` | `supp_resolution.csv` |
 
 Examples:
 

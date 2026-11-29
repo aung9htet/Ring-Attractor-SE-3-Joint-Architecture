@@ -1,4 +1,6 @@
-# kangaroo_rak: the RAK model on PAL's Kangaroo (Fig. 6)
+# robots/kangaroo: the PAL Kangaroo
+
+The robot behind its RAK runs (Fig. 6; `experiments/robots/README.md` runs them): its arm (`robot.yaml`, from its URDF), its simulator image (`docker/`: `docker/run.bash build | up NAME | exec NAME -- CMD | down NAME | run -- CMD`) and its set-up picture (`setup.png`).
 
 The RAK model of this repository reaching with the two arms of PAL's Kangaroo in MuJoCo, to compare robots: the same
 experiment as the paper's TIAGo reaches in Gazebo, on a second robot.
@@ -25,62 +27,3 @@ commit 39a3ad9). That work tested the arm numbers against PAL's URDF and measure
 | `docker/run.bash` | the `kangaroo` mode of `docker/run.bash` |
 
 The ported arms give the same frames as SO-3's code, with a largest difference of 0 over 400 random poses.
-
-## Layout
-
-```
-kangaroo_rak/
-  chains.py, __init__.py   the two arms; importing kangaroo_rak registers them (kangaroo_left4, kangaroo_right4)
-  link.py, robot.py        ROS 2 lock-step link to MuJoCo; the arm as the closed loop's robot
-  run.py, __main__.py      python -m kangaroo_rak reach | status
-  run_all.bash             every run, then the figure, in one command
-  docker/                  the Kangaroo image (ROS 2 Humble, MuJoCo, PAL kangaroo-simulation, NEST 41892a5, Python 3.10)
-  results/<plant>_<arm>.json    one file per run, written after every reach (created by the runs)
-  logs/                    run_all.bash's logs (not committed)
-```
-
-## Build
-
-```bash
-kangaroo_rak/docker/run.bash build                                            # once, ~15 min (NEST is compiled)
-```
-
-## Run everything (about 1–2 h on this machine)
-
-```bash
-nohup kangaroo_rak/run_all.bash > /dev/null 2>&1 &
-python3 -m kangaroo_rak status --watch 60     # one line per run: done / running / stopped / waiting, reached, time left
-tail -f kangaroo_rak/logs/*.log               # one line per reach, with a progress bar
-```
-
-MuJoCo draws into a virtual screen inside its container (Xvfb), so no desktop is needed and no window opens. It runs the RAK model on the left and the
-right arm side by side, each with its own MuJoCo, then draws Fig. 6. Run it again after a
-stop and every run goes on where it stopped. Only one copy runs at a time.
-
-## One run at a time
-
-```bash
-kangaroo_rak/docker/run.bash up k1
-kangaroo_rak/docker/run.bash exec k1 -- 'python3 -B -m kangaroo_rak reach --arm left'
-kangaroo_rak/docker/run.bash down k1
-```
-
-Options:
-- `--arm left|right`, `--pairs 30`, `--shard i/n`, `--threads 8`, `--max-minutes M`.
-- `--plant light` uses the kinematic plant, with no simulator, e.g. `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak reach --arm left --plant light'`.
-
-## Fig. 6
-
-Drawn for every robot by [robot_comparison/](../robot_comparison/README.md): `python -m robot_comparison figure`. Panel b
-shows Kangaroo's left arm. The set-up picture of panel a is PAL's MuJoCo model, as the simulation loads it, with the left
-arm at the start of test pair 0, rendered off-screen by MuJoCo. No simulator or desktop is needed:
-
-```bash
-kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'     # -> robot_comparison/setups/kangaroo.png
-```
-
-## Notes
-
-- **Not bit-reproducible:** lock-step runs depend slightly on wall time, because command delivery is not simulated time (SO-3's finding). Each run file records the robot's stale and missed joint-state counts.
-- **PAL's apt packages are not pinned** in the Dockerfile; the base image and NEST are.
-- **MuJoCo is left running:** a run that stops leaves it unpaused (`Ros2Link.close` runs in `finally`).

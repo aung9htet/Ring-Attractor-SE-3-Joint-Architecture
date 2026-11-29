@@ -30,7 +30,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 def add_arguments(parser: argparse.ArgumentParser, command: str) -> None:
     parser.add_argument("names", nargs="*", help="MODEL/BENCHMARK or BENCHMARK (every model's) to show (default: all)")
     parser.add_argument("--watch", type=float, default=None, help="print again every this many seconds (Ctrl-C stops)")
-    parser.add_argument("--stuck", action="store_true", help="the stuck-joint runs (docker/run_tiago_stuck.bash): one line per "
+    parser.add_argument("--stuck", action="store_true", help="the stuck-joint runs (experiments/baselines/run_stuck.bash): one line per "
                                                              "controller, done / running / stopped / waiting")
 
 
@@ -119,7 +119,7 @@ def render(entries: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-#: the stuck-joint runs of docker/run_tiago_stuck.bash: (label, model, run file stem, phase)
+#: the stuck-joint runs of experiments/baselines/run_stuck.bash: (label, model, run file stem, phase)
 STUCK_PLAN = [("RAK model", "ring_attractor_kinematics", "tiago7_seed1_lock", 1),
               ("RAK, predictive encoding", "ring_attractor_kinematics", "tiago7_seed1_predictive_encoding_lock", 1),
               ("DLS IK", "dls_ik", "tiago7_lock", 1), ("CCD IK", "ccd_ik", "tiago7_lock", 1),
@@ -193,7 +193,7 @@ def render_stuck(root: str, now: Optional[float] = None) -> str:
     lines.append("")
     left = phase_left[1] + phase_left[2]
     if not started[1]:
-        lines.append("not started: nohup docker/run_tiago_stuck.bash > /dev/null 2>&1 &  (phase 1 about 1.5 h, phase 2 about 1 h)")
+        lines.append("not started: nohup experiments/baselines/run_stuck.bash > /dev/null 2>&1 &  (phase 1 about 1.5 h, phase 2 about 1 h)")
     else:
         lines.append("phase 1 (RAK models, DLS IK, CCD IK) left: %s; phase 2 (NN dynamics + MPC, PETS) %s" % (
             clock(phase_left[1]), "left: " + clock(phase_left[2]) if started[2] else "starts after phase 1 (about 1 h)"))

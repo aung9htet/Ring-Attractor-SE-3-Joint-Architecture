@@ -62,7 +62,6 @@ from benchmark.targets import TEST_SEED, PosePair, disabled_joints, pole_pairs, 
 from experiments.rak import results
 from rak_training.model.config import IkDesign, default_task
 from rak_inference.session import DISABLE_CONDITIONS, Disable, PoseIkSession, joint_loss_fields, trial_row
-from rak_training.model.network.factory import build_pose_ik
 from rak_training.model.rules.references import exact_targets
 from rak_training.model.rules.cascade_rule import goal_matrix
 from experiments.rak.command import VARIANT_NAMES
@@ -212,10 +211,10 @@ def run_one(backend: Any, name: str, run: Dict[str, Any], shard: Tuple[int, int]
         return
     if rows:
         say("%s %s: resuming after %d pairs" % (name, part, len(rows)))
-    options: Dict[str, Any] = {"threads": threads, "seed": run["seed"]}
-    if run.get("condition") == "noise":
-        options["noise_pa"] = NOISE_PA
-    _, network = build_pose_ik(backend, run["arm"], design, method=run.get("network_method", "matrix"), **options)
+    from rak_inference.model import load_network
+    noise = {"noise_pa": NOISE_PA} if run.get("condition") == "noise" else {}
+    network = load_network(run["arm"], method=run.get("network_method", "matrix"), options=noise, seed=run["seed"],
+                           threads=threads, design=design)
     loss = network.lesion_fraction(run["loss"], run["lesion_seed"], run["loss_class"].split(",")) if run.get("loss") else None
     lesion = condition_record(network, run, loss)
     session = PoseIkSession(network, robot=make_robot(chain) if make_robot is not None else None)

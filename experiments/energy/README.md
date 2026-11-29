@@ -1,4 +1,4 @@
-# experiments.energy: energy and latency on TIAGo, on the CPU (Fig. 6c, d)
+# experiments/energy: energy and latency on TIAGo, on the CPU (Fig. 6c, d)
 
 How much energy and time each controller spends per 50 ms control tick while it reaches, measured on this machine's
 CPU. TIAGo only. SpiNNaker2 measurements of the RAK model are added later, beside the CPU runs.
@@ -42,8 +42,10 @@ numbers and the resources it was measured on. A file that cannot be compared is 
 - **Idle around each reach:** after the arm is placed, 2 s of idle (`IDLE_AROUND_S`), then the reach, then 2 s of idle,
   recorded in 50 ms bins (`idle_before_w`, `idle_after_w`).
 - **Controllers, each as in its paper run:**
-  - **RAK model:** built only from the exported network in `rak_tiago_inference/configs/tiago{n}/` (`config.json`
-    and `weights.npz`), through `ExportedNetwork`. NEST on the CPU, `THREADS` threads (8).
+  - **RAK model:** the trained network `rak_robot_config/tiago_<n>_dof/` run by `rak_inference.RakModel`'s lean loop
+    (the joint angles and goal in, the joint targets out) with inference settings (`--settings`, default `paper`:
+    NEST 0.1 ms, `THREADS` threads (8)). The paper's RAK files here were measured with the earlier float32 export of the
+    same networks (`ExportedNetwork`, kept in the backup), which the lean loop replaces.
   - **DLS IK, CCD IK:** the repo's solvers, one thread.
   - **NN dynamics + MPC, PETS:** the trained models of the paper (`results/<name>/training/model.pt`) and their
     planners, PyTorch on the CPU with `THREADS` threads (`--device cuda` runs them on the GPU, whose power is not measured).
@@ -73,7 +75,7 @@ experiments/energy/
   machine.py        reads machine.env; the resources a result is defined for, and whether the run had them
   power.py          the CPU's energy counter; idle power
   meter.py          per tick: latency and energy around the controller's two hooks
-  controllers.py    the five controllers on TIAGo's kinematic arm (RAK from rak_tiago_inference only)
+  controllers.py    the five controllers on TIAGo's kinematic arm (RAK: rak_robot_config through rak_inference)
   run.py            one run (a controller, a DoF), resumable -> results/<controller>_tiago<n>.json
   __main__.py       python -m experiments.energy run | status
   run_all.bash      every run, one after another, then Fig. 6
@@ -168,10 +170,10 @@ Fig. 6 alone, from the results: `docker/run.bash nest -- 'python3 -B -m robot_co
 
 ## The RAK model at other NEST steps
 
-`run --controller rak --config NAME --results-dir DIR` runs the RAK model as an inference configuration says
-(`ring_attractor_kinematics/configuration/inference/`: NEST step, inference code, image, threads). The resolution study
-uses it ([experiments/supplementary/resolution/](../experiments/supplementary/resolution/README.md)); its selected
-configuration is what Fig. 6c, d draws for the RAK model. Without `--config`, `rak` runs as the paper's runs did.
+`run --controller rak --settings NAME --results-dir DIR` runs the RAK model with those inference settings
+(`rak_inference/settings/`: NEST step, threads, image). The resolution study uses it
+([experiments/supplementary/resolution/](../supplementary/resolution/README.md)); its selected settings are what
+Fig. 6c, d draws for the RAK model. Without `--settings`, `rak` runs with `paper`.
 
 ## Comparing with SpiNNaker2
 
@@ -186,8 +188,8 @@ The CPU side here is measured the same way in every respect that matters:
 
 | | CPU (this folder) | SpiNNaker2 run, to be comparable |
 |---|---|---|
-| **Task** | `tiago{n}`, the first `PAIRS` test pairs, kinematic arm, 50 ms control tick | the same, through `rak_tiago_inference`'s loop with the SpiNNaker2 backend (`encode` / `step` / `decode`) |
-| **Network** | the export in `rak_tiago_inference/configs/tiago{n}/` | the same export |
+| **Task** | `tiago{n}`, the first `PAIRS` test pairs, kinematic arm, 50 ms control tick | the same, through `rak_inference.RakModel`'s lean loop with a SpiNNaker2 back end (`encode` / `step` / `decode`) |
+| **Network** | `rak_robot_config/tiago_<n>_dof/trained/` | the same network: `trained/export/` (`python -m rak_training export`) |
 | **`latency_s`** per control tick | wall time of `targets()` + `advance()`: encoding the inputs, one 50 ms network step, decoding the targets | wall time from sending one tick's inputs to having its decoded targets, host↔board transfers included |
 | **`energy_j`** per control tick | the CPU package, over that same window, total (baseline included) | the chip total over that window, all voltage domains |
 | **`idle_w`** | the package with nothing of ours running, 10 s before each run | the chip with the network loaded and the cores asleep, on the same meter |
@@ -211,7 +213,7 @@ Points to keep in mind:
   the chip's meter does not count it. Here the CPU's numbers include that work. To count it on SpiNNaker2 too,
   read the host's CPU counter (`power.py`) during the run and report it beside the chip's numbers.
 
-Write it as `results/rak_tiago{n}_spinnaker2.json`; `run.py`'s `run_path(controller, n, "spinnaker2")` gives the
+Write it as `results/energy/rak_tiago{n}_spinnaker2.json`; `run.py`'s `run_path(controller, n, "spinnaker2")` gives the
 name. Then `python3 -m experiments.energy compare` checks it and prints it beside the CPU run, and
 `python -m robot_comparison figure` draws it: dashed in Fig. 6c, and as "RAK (SpiNNaker2)" in d and e
 (`ENERGY_CONTROLLERS` in `robot_comparison/figure.py`).

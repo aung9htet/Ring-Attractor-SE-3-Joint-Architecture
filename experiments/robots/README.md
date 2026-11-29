@@ -1,38 +1,57 @@
-# robot_comparison: Fig. 6, the same RAK experiment on four robots
+# experiments/robots: the same RAK experiment on more robots (Fig. 6a, b)
+
+Each robot runs the same RAK experiment as the TIAGo reaches in Gazebo
+(`results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`): the plain RAK model, kernel seed 1, κ = 1, 8 NEST
+threads; the arm's 30 test pairs, the same placement, tick, settle rule and 25 s limit. Only the robot changes: its arm
+(`robots/<robot>/robot.yaml`), its simulator (`benchmark/plants/`) and its network (`rak_robot_config/`).
+
+| Robot | Network | Joints, task | Simulator (image) | Results |
+| --- | --- | --- | --- | --- |
+| Franka Research 3 | `franka_fr3_7_dof` | 7, pose | Gazebo 11, ROS Noetic (`robots/franka_fr3/docker/`) | `results/robots/franka_fr3/gazebo.json` |
+| Universal Robots UR5e | `ur5e_6_dof` | 6, pose | Gazebo 11, ROS Noetic (`robots/ur5e/docker/`) | `results/robots/ur5e/gazebo.json` |
+| PAL Kangaroo, left arm | `kangaroo_left_4_dof` | 4, pose | MuJoCo, ROS 2 Humble (`robots/kangaroo/docker/`) | `results/robots/kangaroo/mujoco_left_shard*of3.json` |
+
+`experiment.yaml` lists them; `run.py` is the one runner; each robot's facts (where its arm and simulator come from)
+are in `robots/<robot>/README.md`.
+
+## Run
 
 ```bash
-docker/run.bash nest -- 'python3 -B -m robot_comparison figure'     # -> robot_comparison/figures/fig6_robots.{pdf,svg,png}
+nohup experiments/robots/run.bash franka_fr3 > /dev/null 2>&1 &     # ~2-3 h (SHARDS=2: over two Gazebos)
+nohup experiments/robots/run.bash ur5e > /dev/null 2>&1 &           # ~1-3 h
+nohup experiments/robots/run.bash kangaroo > /dev/null 2>&1 &       # ~1-2 h (3 MuJoCos per arm; ARMS=left: one arm)
+python3 -m experiments.robots status --watch 60                       # one line per run: done / running / stopped / waiting
+tail -f experiments/robots/logs/*.log                                 # one line per reach
 ```
 
-It reads the robots' result files directly and draws whatever exists; the rest are placeholders. The figure has three
-rows:
+Each script builds the robot's image the first time, trains the robot's network if `trained/` is missing, starts its
+simulators, runs, stops them and redraws Fig. 6. Every run resumes where it stopped. Each simulator uses several cores:
+run the robots one after another unless the machine is idle. One robot by hand:
 
-- **a:** the robots' set-ups (TIAGo, Kangaroo, Franka Research 3, UR5e). Each is the picture
-  `robot_comparison/setups/<tiago|kangaroo|franka|ur5e>.png`, or a framed placeholder until that picture is there.
-- **b:** the RAK model on each robot, 30 targets each:
-  - final hand-to-goal distance of every reach (dots), median with interquartile whiskers;
-  - each robot's success limit (5% of its arm's reach, dotted), and targets reached (numbers on top);
-  - TIAGo is the paper's run (`results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json`); the others come from `kangaroo_rak/` (left arm), `franka_rak/` and `ur5e_rak/`;
-  - arms with six joints or more are asked for the full pose, Kangaroo's four for the position;
-  - a run not finished is drawn as "not run yet".
-- **c–e:** energy efficiency, placeholders to be filled later.
+```bash
+robots/franka_fr3/docker/run.bash up fr3
+robots/franka_fr3/docker/run.bash exec fr3 -- 'python3 -B -m experiments.robots reach --robot franka_fr3'
+robots/franka_fr3/docker/run.bash down fr3
+```
 
-## The set-up pictures (a)
+`--plant light` runs the same reaches on the kinematic arm (no simulator). The UR5e's 30 test pairs were checked in
+Gazebo once (`python3 -B -m experiments.robots pairs --robot ur5e`, beside its Gazebo: `robots/ur5e/pairs.json`).
 
-Each picture is one frame of the robot at the start of its test pair 0, seen from its front side. They are pictures,
-not results.
+## The set-up pictures (Fig. 6a)
 
-- **TIAGo, Franka Research 3, UR5e:** a camera like the TIAGo world's is added to the running Gazebo
-  (`robot_comparison/capture.py`). It is aimed at the middle of the robot and placed so the whole robot fits. The angle
-  is measured from the robot's own forward direction, and every robot is seen as Kangaroo is.
-- **Kangaroo:** PAL's MuJoCo model, as the simulation loads it, rendered off-screen by MuJoCo (`kangaroo_rak/capture.py`).
+Each is one frame of the robot at the start of its test pair 0, seen from its front side: `robots/<robot>/setup.png`.
+They are pictures, not results. For TIAGo, Franka and UR5e a camera is added to the running Gazebo, aimed at the middle
+of the robot and placed so the whole robot fits (`capture.py`); Kangaroo's MuJoCo model is rendered off-screen.
 
 | Picture | View | Command |
 | --- | --- | --- |
-| `setups/tiago.png` | front, 30° toward the arm (60° from its torso frame's x axis, which points to its right side) | `docker/run.bash gazebo up tiago --gpu`; `docker/run.bash gazebo exec tiago -- 'python3 -B -m robot_comparison capture-tiago'`; `down tiago` |
-| `setups/kangaroo.png` | front, 30° to its left, 12° above | `kangaroo_rak/docker/run.bash run -- 'python3 -B -m kangaroo_rak.capture'` |
-| `setups/franka.png` | front, 30° to its left, 12° above (as Kangaroo) | `franka_rak/docker/run.bash up fr3 --gpu`; `... exec fr3 -- 'python3 -B -m franka_rak capture'`; `down fr3` |
-| `setups/ur5e.png` | front, 30° to its left, 12° above (as Kangaroo) | the same with `ur5e_rak` |
+| `robots/tiago/setup.png` | front, 30° toward the arm | `docker/run.bash gazebo up tiago --gpu`; `docker/run.bash gazebo exec tiago -- 'python3 -B -m experiments.robots capture --robot tiago'`; `down tiago` |
+| `robots/kangaroo/setup.png` | front, 30° to its left, 12° above | `robots/kangaroo/docker/run.bash run -- 'python3 -B -m experiments.robots capture --robot kangaroo'` |
+| `robots/franka_fr3/setup.png` | as Kangaroo | `robots/franka_fr3/docker/run.bash up fr3 --gpu`; `… exec fr3 -- 'python3 -B -m experiments.robots capture --robot franka_fr3'`; `down fr3` |
+| `robots/ur5e/setup.png` | as Kangaroo | the same with `robots/ur5e/docker/run.bash` and `--robot ur5e` |
 
-The panel data is `figures/fig6b_reaches.csv`. The runs themselves are described in the main README's section
-"Other robots (Fig. 6)".
+## The figure
+
+`python3 -B -m analysis figure fig6` (analysis/README.md): a, the pictures; b, every robot's 30 reaches (final position
+and orientation error, the success limits, targets reached); c and d, energy and latency (experiments/energy/). The
+panel data is `analysis/source_data/plotexports/fig6b_reaches.csv`.

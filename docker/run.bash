@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Containers for this repo: tests, calibration, benchmarks of every model, and the simulator.
+# Containers for this repo: training, every experiment of every model, the figures, and the simulator.
 #
 #   docker/run.bash nest [--image baselines] [--cuda] [--out DIR] -- COMMAND        one-shot, no network
 #        [--rapl] [--cpuset CPUS] [--memory SIZE]       measurement options (experiments.energy)

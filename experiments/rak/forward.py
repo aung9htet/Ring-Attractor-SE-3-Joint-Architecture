@@ -25,7 +25,7 @@ from benchmark.targets import POSE_SEED, test_poses
 
 from experiments.rak import results
 from rak_inference.session import ForwardSession
-from rak_training.model.network.factory import build_forward
+from rak_inference.model import load_network
 from rak_training.model.network.forward import LESION_CLASSES
 
 POSES = 30
@@ -50,7 +50,8 @@ def measure(arm: str, args: Any, label: str, loss: Optional[Loss] = None) -> Dic
     """The held poses of one arm (``loss``: with that diffuse lesion), as a raw document."""
 
     started = time.time()
-    chain, network = build_forward(nest, arm, threads=args.threads, seed=args.seed, level=True)
+    network = load_network(arm, network="forward", options={"level": True}, seed=args.seed, threads=args.threads)
+    chain = network.chain
     lesion = network.lesion_fraction(loss[0], loss[2], loss[1].split(",")) if loss is not None else None
     session = ForwardSession(network, MovingRobot(chain, chain.start_pose(), max_speed=1.0))
     session.warm_up()

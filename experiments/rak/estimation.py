@@ -34,7 +34,7 @@ from benchmark.targets import MOTION_SEED
 
 from experiments.rak import results
 from rak_inference.session import lead_times
-from rak_training.model.network.factory import build_forward, build_pose_ik
+from rak_inference.model import load_network
 from rak_training.model.rules import observer_rule
 
 ARM = "tiago7"
@@ -60,7 +60,8 @@ def make_path(name: str, goals: int = 6) -> np.ndarray:
 
 
 def record(path: np.ndarray, lead: bool, threads: int, seed: int, label: str = "estimation") -> Dict[str, Any]:
-    chain, network = build_forward(nest, ARM, threads=threads, seed=seed, level=True)
+    network = load_network(ARM, network="forward", options={"level": True}, seed=seed, threads=threads)
+    chain = network.chain
     dt = network.options.tick_ms / 1000.0
     ahead = lead_times(chain.n)
     for _ in range(WARM_TICKS):
@@ -85,7 +86,8 @@ def record(path: np.ndarray, lead: bool, threads: int, seed: int, label: str = "
 def record_observer(path: np.ndarray, threads: int, seed: int, hold_ticks: int = 40) -> Dict[str, Any]:
     """The observer method's network along a path: seeded while held at the start, then moved with the path's velocities."""
 
-    chain, network = build_pose_ik(nest, ARM, method="observer", threads=threads, seed=seed)
+    network = load_network(ARM, method="observer", seed=seed, threads=threads)
+    chain = network.chain
     dt = network.options.tick_ms / 1000.0
 
     def step(q: np.ndarray, velocity: np.ndarray, seed_now: bool) -> Any:
