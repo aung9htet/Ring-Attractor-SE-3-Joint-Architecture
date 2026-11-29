@@ -1,0 +1,25 @@
+# Generated from the arm definitions the paper's runs used; every number is the robot's URDF unless said.
+name: ur5e
+description: Universal Robots UR5e, ur_description urdf/ur5e.xacro; limits narrowed to one turn (+-pi), as the elbow
+simulator: gazebo_ros1
+image: robots/ur5e/docker
+arms:
+  ur5e:
+    description: Universal Robots UR5e, shoulder_pan .. wrist_3, ending at tool0
+    base_link: base_link
+    tool_link: tool0
+    snap: 1.0e-08          # matrix entries this close to 0 or +-1 are set to it (the URDF's rounding)
+    base: {xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 3.141592653589793]}
+    joints:
+      - {name: shoulder_pan_joint, xyz: [0.0, 0.0, 0.1625], rpy: [0.0, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 3.141592653589793, circular: false}
+      - {name: shoulder_lift_joint, xyz: [0.0, 0.0, 0.0], rpy: [1.570796327, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 3.141592653589793, circular: false}
+      - {name: elbow_joint, xyz: [-0.425, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 3.141592653589793, circular: false}
+      - {name: wrist_1_joint, xyz: [-0.3922, 0.0, 0.1333], rpy: [0.0, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 3.141592653589793, circular: false}
+      - {name: wrist_2_joint, xyz: [0.0, -0.0997, -2.044881182297852e-11], rpy: [1.570796327, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 3.141592653589793, circular: false}
+      - {name: wrist_3_joint, xyz: [0.0, 0.0996, -2.042830148012698e-11], rpy: [1.570796326589793, 3.141592653589793, 3.141592653589793], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 3.141592653589793, circular: false}
+    tool:                 # fixed frames after the last joint, composed in order
+      - {xyz: [0.0, 0.0, 0.0], rpy: [0.0, -1.5707963267948966, -1.5707963267948966]}
+      - {xyz: [0.0, 0.0, 0.0], rpy: [1.5707963267948966, 0.0, 1.5707963267948966]}
+    dofs: [6]           # <arm>_<n>_dof: the first n joints
+    shorter: next_joint_origin     # where an arm of fewer joints ends
+    legacy: {6: ur5e}   # the names stored results use

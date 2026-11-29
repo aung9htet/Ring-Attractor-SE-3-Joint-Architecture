@@ -1,8 +1,9 @@
 """The study's tune step, before any run (``python -m experiments.supplementary.resolution tune``), in the fast image on
 the pinned machine:
 
-1. **Exactness.** At the export's step (0.1 ms), ``ExportedNetwork`` and ``ImprovedNetwork`` get the same inputs (those
-   of ``rak_tiago_inference/check.py``: holding test pair 0's start, then its goal) for ``ticks`` ticks, each in a
+1. **Exactness.** At the export's step (0.1 ms), ``ExportedNetwork`` and ``ImprovedNetwork`` get the same inputs
+   (``feed``: test pair 0's start goal, then its goal, while every joint swings 0.2 rad, so every input ring's rates
+   change every tick) for ``ticks`` ticks, each in a
    process of its own; their output spike counts must be equal on every tick, or the study stops (exit 2).
 2. **Threads and OpenMP.** ``ImprovedNetwork`` at ``settings_resolution_ms`` with each thread count and each OpenMP
    waiting setting (OpenMP reads them when NEST loads, so one process each): ms and J per tick. The one with the least
@@ -37,7 +38,6 @@ def measure(kind: str, n: int, threads: int, ticks: int, resolution_ms: float) -
     """One network in this process: every tick's output counts, latency and package energy; the idle power before."""
 
     from rak_energy_efficiency_benchmark.power import Rapl, idle_power
-    from rak_tiago_inference.check import inputs
     from rak_tiago_inference.network import ExportedNetwork
     from rak_tiago_inference.network_improved import ImprovedNetwork
 
@@ -52,10 +52,8 @@ def measure(kind: str, n: int, threads: int, ticks: int, resolution_ms: float) -
         net = ImprovedNetwork(folder, threads, resolution_ms)
     build_s = time.perf_counter() - t0
     idle_w = idle_power(rapl, 3.0)
-    feed = inputs(n)
-    feed += [feed[-1]] * max(0, ticks - len(feed))
     latency, energy, counts = [], [], []
-    for q, lpy, p in feed[:ticks]:
+    for q, lpy, p in feed(n, ticks):
         e0, s0 = rapl.read(), time.perf_counter()
         net.encode(q, lpy, p)
         net.step()
@@ -70,6 +68,17 @@ def measure(kind: str, n: int, threads: int, ticks: int, resolution_ms: float) -
             "build_s": build_s, "idle_w": idle_w, "omp": {k: os.environ.get(k, "") for k in OMP_KEYS},
             "ms_per_tick": 1e3 * float(np.median(lat)), "j_per_tick": float(np.median(en)),
             "j_per_tick_above": float(np.median(en - idle_w * lat)), "counts": counts}
+
+
+def feed(n: int, ticks: int) -> List[Any]:
+    """Test pair 0: its start as the goal for 20 ticks, then its goal; the joints swing 0.2 rad (0.6 s period)
+    around the start all along, so every joint ring's input rates change on every tick."""
+
+    from rak_tiago_inference.check import inputs
+    held = inputs(n)
+    held += [held[-1]] * max(0, ticks - len(held))
+    return [(np.asarray(q, dtype=float) + 0.2 * np.sin(2 * np.pi * t * 0.05 / 0.6), lpy, p)
+            for t, (q, lpy, p) in enumerate(held[:ticks])]
 
 
 def _run(kind: str, n: int, threads: int, ticks: int, resolution_ms: float, env: Dict[str, str]) -> Dict[str, Any]:

@@ -1,0 +1,7 @@
+# TIAGo 7-DoF, the observer method, with a 100 pA noise current (reach_disturbance)
+name: tiago_7_dof_observer_noise
+robot: tiago
+chain: tiago_7_dof
+description: TIAGo 7-DoF, the observer method, with a 100 pA noise current (reach_disturbance)
+method: observer           # a two-chart orientation observer
+options: {noise_pa: 100.0}

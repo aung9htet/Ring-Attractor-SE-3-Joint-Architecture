@@ -1,0 +1,38 @@
+# Generated from the arm definitions the paper's runs used; every number is the robot's URDF unless said.
+name: kangaroo
+description: PAL Kangaroo, kangaroo_mujoco 4-DoF arms (joint 2's upper limit as measured on the robot)
+simulator: mujoco_ros2
+image: robots/kangaroo/docker
+arms:
+  kangaroo_left:
+    description: Kangaroo left arm, arm_left_1 .. arm_left_4, ending at arm_left_tool_link
+    base_link: torso_link
+    tool_link: arm_left_tool_link
+    snap: 2.0e-05          # matrix entries this close to 0 or +-1 are set to it (the URDF's rounding)
+    base: {xyz: [0.0, 0.105954, 0.384396], rpy: [1.3963, 3.14159, 3.14159]}
+    joints:
+      - {name: arm_left_1_joint, xyz: [0.0, 0.0, 0.0], rpy: [3.1416, 0.0, 3.1416], axis: z, sign: -1, lower: -2.6179938779914944, upper: 2.6179938779914944, velocity: 1.95, circular: false}
+      - {name: arm_left_2_joint, xyz: [0.03711, 0.02, -0.17011], rpy: [0.0, 1.5708, 0.0], axis: z, sign: 1, lower: -1.1344640137963142, upper: 1.4229904547193268, velocity: 1.95, circular: false}
+      - {name: arm_left_3_joint, xyz: [0.15989, -0.02, -0.03711], rpy: [0.0, -1.5708, 0.0], axis: z, sign: -1, lower: -2.6179938779914944, upper: 2.6179938779914944, velocity: 2.35, circular: false}
+      - {name: arm_left_4_joint, xyz: [-0.03711, -0.02, -0.17011], rpy: [3.14159, 1.5708, 0.0], axis: z, sign: 1, lower: -1.1345, upper: 2.4435, velocity: 2.35, circular: false}
+    tool:                 # fixed frames after the last joint, composed in order
+      - {xyz: [0.35, -0.02, -0.0255], rpy: [0.0, 0.0, 0.0]}
+    dofs: [4]           # <arm>_<n>_dof: the first n joints
+    shorter: next_joint_origin     # where an arm of fewer joints ends
+    legacy: {4: kangaroo_left4}   # the names stored results use
+  kangaroo_right:
+    description: Kangaroo right arm, arm_right_1 .. arm_right_4, ending at arm_right_tool_link
+    base_link: torso_link
+    tool_link: arm_right_tool_link
+    snap: 2.0e-05          # matrix entries this close to 0 or +-1 are set to it (the URDF's rounding)
+    base: {xyz: [0.0, -0.105954, 0.384396], rpy: [1.3963, 3.14159, 0.0]}
+    joints:
+      - {name: arm_right_1_joint, xyz: [0.0, 0.0, 0.0], rpy: [3.1416, 0.0, 3.1416], axis: z, sign: -1, lower: -2.6179938779914944, upper: 2.6179938779914944, velocity: 1.95, circular: false}
+      - {name: arm_right_2_joint, xyz: [0.03711, 0.02, -0.17011], rpy: [0.0, 1.5708, 0.0], axis: z, sign: 1, lower: -1.1344640137963142, upper: 1.4622630704048099, velocity: 1.95, circular: false}
+      - {name: arm_right_3_joint, xyz: [0.15989, -0.02, -0.03711], rpy: [0.0, -1.5708, 0.0], axis: z, sign: -1, lower: -2.6179938779914944, upper: 2.6179938779914944, velocity: 2.35, circular: false}
+      - {name: arm_right_4_joint, xyz: [-0.03711, -0.02, -0.17011], rpy: [3.14159, 1.5708, 0.0], axis: z, sign: 1, lower: -1.1345, upper: 2.4435, velocity: 2.35, circular: false}
+    tool:                 # fixed frames after the last joint, composed in order
+      - {xyz: [0.35, -0.02, -0.0255], rpy: [0.0, 0.0, 0.0]}
+    dofs: [4]           # <arm>_<n>_dof: the first n joints
+    shorter: next_joint_origin     # where an arm of fewer joints ends
+    legacy: {4: kangaroo_right4}   # the names stored results use

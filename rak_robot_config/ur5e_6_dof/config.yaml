@@ -1,0 +1,5 @@
+# the RAK model for the UR5e (pose)
+name: ur5e_6_dof
+robot: ur5e
+chain: ur5e_6_dof
+description: the RAK model for the UR5e (pose)

@@ -1,0 +1,7 @@
+# the forward network alone (with level cells on its sheets) of the synthetic arm, 2 joints (held_pose, moving_estimate)
+name: generic_2_dof_forward
+robot: generic
+chain: generic_2_dof
+description: the forward network alone (with level cells on its sheets) of the synthetic arm, 2 joints (held_pose, moving_estimate)
+network: forward
+options: {level: true}

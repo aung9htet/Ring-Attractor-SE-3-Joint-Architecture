@@ -153,5 +153,8 @@ fi
 [[ -z $memory ]] || args+=(--memory "$memory" --memory-swap "$memory")
 args+=(-e "REACHING_PROGRESS=$(progress_mode)" -e "COLUMNS=${COLUMNS:-$(tput cols 2>/dev/null || echo 120)}")
 # stdout goes through the banner filter; stderr (progress bars, tracebacks) goes straight to this script's stderr, so a
-# bar can redraw in place
-{ docker run "${args[@]}" --entrypoint bash "$(image_of "$image")" -c "$setup && $1" 2>&3 | grep --line-buffered -v -E "$banner" || true; } 3>&2
+# bar can redraw in place. The exit status is the command's (the filter's own status is ignored: it fails when it
+# passes no line).
+set +e
+{ docker run "${args[@]}" --entrypoint bash "$(image_of "$image")" -c "$setup && $1" 2>&3 | grep --line-buffered -v -E "$banner"; } 3>&2
+exit "${PIPESTATUS[0]}"

@@ -1,0 +1,6 @@
+# TIAGo 7-DoF, the observer method
+name: tiago_7_dof_observer
+robot: tiago
+chain: tiago_7_dof
+description: TIAGo 7-DoF, the observer method
+method: observer           # a two-chart orientation observer

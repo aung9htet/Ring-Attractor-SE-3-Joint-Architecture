@@ -1,0 +1,5 @@
+# the synthetic 7-DoF arm
+name: generic_7_dof
+robot: generic
+chain: generic_7_dof
+description: the synthetic 7-DoF arm

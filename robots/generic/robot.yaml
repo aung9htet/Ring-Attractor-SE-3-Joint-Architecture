@@ -1,0 +1,25 @@
+# Generated from the arm definitions the paper's runs used; every number is the robot's URDF unless said.
+name: generic
+description: a synthetic arm, joints about x, y, z, x, y, z, x, 0.2 m apart, angles on the whole circle
+simulator: kinematic
+image: model
+arms:
+  generic:
+    description: synthetic arm
+    base_link: base
+    tool_link: hand
+    snap: 1.0e-12          # matrix entries this close to 0 or +-1 are set to it (the URDF's rounding)
+    base: {xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0]}
+    joints:
+      - {name: q1, xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], axis: x, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+      - {name: q2, xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0], axis: y, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+      - {name: q3, xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+      - {name: q4, xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0], axis: x, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+      - {name: q5, xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0], axis: y, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+      - {name: q6, xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0], axis: z, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+      - {name: q7, xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0], axis: x, sign: 1, lower: -3.141592653589793, upper: 3.141592653589793, velocity: 2.0, circular: true}
+    tool:                 # fixed frames after the last joint, composed in order
+      - {xyz: [0.0, 0.0, 0.2], rpy: [0.0, 0.0, 0.0]}
+    dofs: [1, 2, 3, 4, 5, 6, 7]           # <arm>_<n>_dof: the first n joints
+    shorter: keep_tool     # where an arm of fewer joints ends
+    legacy: {1: generic1, 2: generic2, 3: generic3, 4: generic4, 5: generic5, 6: generic6, 7: generic7}   # the names stored results use

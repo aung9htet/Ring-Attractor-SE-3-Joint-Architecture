@@ -6,15 +6,12 @@ overhead around NEST removed:
 
 - the inputs are set with one call per ring (an array of rates) instead of one Python dict per generator, and a ring
   whose rates did not change since the last tick is not sent again;
-- NEST is prepared once and then run tick by tick (``Prepare`` / ``Run`` / ``Cleanup``) instead of ``Simulate`` per
-  tick, which prepares and cleans up the whole kernel every 50 ms;
 - the spike recorders that are never read are told to record nothing (``start`` beyond any run); they stay in the
   network, so every node keeps its id and every Poisson generator its random stream;
-- the read recorders are not cleared after every tick (NEST does not allow it while a run is prepared): each tick
-  reads only the spikes timed within it (the recorder's events are not in time order across threads), and every
-  ``CLEAR_EVERY`` ticks the run is cleaned up, the recorders cleared, and the run prepared again at the next tick
-  (``Simulate`` itself is ``Prepare`` + ``Run`` + ``Cleanup`` every tick, so where the run is cleaned up does not
-  change a spike).
+- only the read recorders are cleared after a tick.
+
+Each tick is still one ``Simulate``: NEST's Poisson generators take up a new rate only when a run is prepared, so
+preparing once and running tick by tick would keep the old rates (the 7-DoF exactness check caught it).
 
 The resolution study's tune step checks the spikes against ``ExportedNetwork`` tick by tick. A coarser step (0.2, 0.5,
 1 ms; every delay is 1 ms, every refractory time 0 or 2 ms) keeps the network but not the spikes, so those runs are
@@ -33,7 +30,6 @@ from .network import ExportedNetwork, bump_rates, position
 
 OMP_KEYS = ("OMP_WAIT_POLICY", "OMP_PROC_BIND", "OMP_PLACES")
 SILENT_FROM_MS = 1.0e9          # recorders not read start recording here: never, in any run
-CLEAR_EVERY = 50                # ticks between clearing the read recorders (outside a prepared run)
 
 
 class ImprovedNetwork(ExportedNetwork):
@@ -48,11 +44,7 @@ class ImprovedNetwork(ExportedNetwork):
         if unread:
             nest.NodeCollection(unread).set(start=SILENT_FROM_MS)
         self._read_recorders = nest.NodeCollection(read)
-        self._read_until = 0.0            # ms: spikes up to here were counted in an earlier tick
-        self._since_clear = 0
         self._sent: Dict[Any, np.ndarray] = {}
-        self._prepared = False
-        self._tick_ms = float(self.config["timing"]["tick_ms"])
 
     def describe(self) -> Dict[str, Any]:
         k = self.nest.GetKernelStatus()
@@ -88,34 +80,14 @@ class ImprovedNetwork(ExportedNetwork):
                     self._goal_neurons[i].set({"I_e": [float(v) for v in self.goal_gain[i] * x[i] + self.goal_bias[i]]})
             self._goal_written = x
 
-    # ---- the network -----------------------------------------------------------------------------------------------
-    def step(self) -> None:
-        if not self._prepared:
-            self.nest.Prepare()
-            self._prepared = True
-        self.nest.Run(self._tick_ms)
-        self.t_ms += self._tick_ms
-
-    def close(self) -> None:
-        if self._prepared:
-            self.nest.Cleanup()
-            self._prepared = False
-
     # ---- host, after a tick ----------------------------------------------------------------------------------------
     def counts(self) -> np.ndarray:
         out = []
         for ring, recorder in zip(self.outputs["written_goal_rings"], self._output_recorders):
-            events = recorder.get("events")
-            times, senders = np.asarray(events["times"], dtype=float), np.asarray(events["senders"], dtype=int)
-            new = senders[(times > self._read_until) & (times <= self.t_ms + 1e-9)]
+            senders = np.asarray(recorder.get("events")["senders"], dtype=int)
             size = ring["map"]["size"]
-            out.append(np.bincount(new - ring["neurons"][0], minlength=size)[:size])
-        self._read_until = self.t_ms + 1e-9
-        self._since_clear += 1
-        if self._since_clear >= CLEAR_EVERY:
-            self.close()
-            self._read_recorders.set(n_events=0)
-            self._since_clear = 0
+            out.append(np.bincount(senders - ring["neurons"][0], minlength=size)[:size])
+        self._read_recorders.set(n_events=0)
         return np.array(out, dtype=float)
 
 
