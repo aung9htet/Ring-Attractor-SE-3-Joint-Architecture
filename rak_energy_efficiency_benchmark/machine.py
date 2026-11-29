@@ -79,7 +79,7 @@ def had() -> Dict[str, Any]:
 
 
 def resources(threads: int, device: str = "cpu", profile: str = "default") -> Dict[str, Any]:
-    """The resources a run is defined for, and whether it really had them. ``profile="fast"`` (rak_fast only): the
+    """The resources a run is defined for, and whether it really had them. ``profile="fast"`` (an inference configuration on the fast image): the
     same cores with both threads of each (FAST_CPUS), so ``set_up`` records BENCH_CPUS = FAST_CPUS, no reserved
     siblings and PROFILE = fast; every other run keeps machine.env's set-up as it is."""
 

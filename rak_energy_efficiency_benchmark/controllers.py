@@ -4,9 +4,8 @@ controller's own), each built as in its paper run:
 * ``rak``: the RAK model from ``rak_tiago_inference/configs/tiago{n}/`` (config.json + weights.npz) only, through
   ``ExportedNetwork`` and ``ExportedLoop``: no calibration and nothing of ``ring_attractor_kinematics`` at run time.
   NEST on the CPU, 8 threads as the paper's runs (machine.env: THREADS);
-* ``rak_improved``, ``rak_fast``: the speed test (``rak_tiago_inference/network_improved.py``): the same export, with
-  the overhead around NEST removed (the same spikes), and with a 1 ms step, more threads and the fast NEST image too
-  (other spikes, so its reaches are scored as well);
+  With an inference configuration (``config``, ``ring_attractor_kinematics/configuration/inference/``): the same
+  export through ``ImprovedNetwork`` at that configuration's NEST step (the resolution study, and Fig. 6c, d);
 * ``dls_ik``, ``ccd_ik``: the classic solvers (``dls_ik.controller``, ``ccd_ik.controller``), one thread;
 * ``mpc_nn_dynamics``, ``pets``: the learned dynamics models trained for the paper (``results/<name>/training/model.pt``)
   with their MPC planners, in PyTorch on the CPU (``--device cuda``: on the GPU; the GPU's power is not measured).
@@ -15,17 +14,18 @@ controller's own), each built as in its paper run:
 from __future__ import annotations
 
 import os
-from typing import Any, Tuple
+from typing import Any, Optional, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-CONTROLLERS = ("rak", "dls_ik", "ccd_ik", "mpc_nn_dynamics", "pets", "rak_improved", "rak_fast")
-LABELS = {"rak": "RAK (CPU, NEST)", "rak_improved": "RAK improved (CPU)", "rak_fast": "RAK fast (CPU)", "dls_ik": "DLS IK", "ccd_ik": "CCD IK", "mpc_nn_dynamics": "NN dynamics + MPC", "pets": "PETS"}
+CONTROLLERS = ("rak", "dls_ik", "ccd_ik", "mpc_nn_dynamics", "pets")
+LABELS = {"rak": "RAK (CPU, NEST)", "dls_ik": "DLS IK", "ccd_ik": "CCD IK", "mpc_nn_dynamics": "NN dynamics + MPC", "pets": "PETS"}
 LEARNED_SEED = 1
 
 
-def make_loop(controller: str, n: int, threads: int = 8, device: str = "cpu") -> Tuple[Any, Any]:
-    """The closed loop of ``controller`` on ``tiago{n}`` (kinematic arm) and its description."""
+def make_loop(controller: str, n: int, threads: int = 8, device: str = "cpu", config: Optional[str] = None) -> Tuple[Any, Any]:
+    """The closed loop of ``controller`` on ``tiago{n}`` (kinematic arm) and its description; ``config``: the RAK
+    model's inference configuration (None: ``ExportedNetwork`` as the paper's runs)."""
 
     from reaching_benchmark.geometry.chains import get_chain
     from reaching_benchmark.plants.light_robot import LightRobot
@@ -33,6 +33,18 @@ def make_loop(controller: str, n: int, threads: int = 8, device: str = "cpu") ->
 
     chain = get_chain("tiago%d" % n)
     robot = LightRobot(chain)
+    if controller == "rak" and config is not None:
+        from ring_attractor_kinematics.configuration import load_inference
+        from rak_tiago_inference.loop import ExportedLoop
+        from rak_tiago_inference.network_improved import make_network
+        folder = os.path.join(REPO, "rak_tiago_inference", "configs", chain.name)
+        inference = load_inference(config)
+        network = make_network(folder, inference, threads)
+        described = {"controller": "RAK model, exported network, inference configuration %s" % config,
+                     "config": os.path.relpath(folder, REPO), "neurons": network.config["neurons"],
+                     "synapses": network.config["synapses"], "configuration": inference.describe()}
+        described.update(network.describe())
+        return ExportedLoop(network, robot), described
     if controller == "rak":
         from rak_tiago_inference.loop import ExportedLoop
         from rak_tiago_inference.network import ExportedNetwork
@@ -41,16 +53,6 @@ def make_loop(controller: str, n: int, threads: int = 8, device: str = "cpu") ->
         return ExportedLoop(network, robot), {"controller": "RAK model, exported network", "config": os.path.relpath(folder, REPO),
                                               "threads": threads, "neurons": network.config["neurons"],
                                               "synapses": network.config["synapses"]}
-    if controller in ("rak_improved", "rak_fast"):
-        from rak_tiago_inference.loop import ExportedLoop
-        from rak_tiago_inference.network_improved import FastNetwork, ImprovedNetwork
-        folder = os.path.join(REPO, "rak_tiago_inference", "configs", chain.name)
-        network = (ImprovedNetwork if controller == "rak_improved" else FastNetwork)(folder, threads)
-        described = {"controller": "RAK model, exported network, %s inference" % network.level,
-                     "config": os.path.relpath(folder, REPO), "neurons": network.config["neurons"],
-                     "synapses": network.config["synapses"]}
-        described.update(network.describe())
-        return ExportedLoop(network, robot), described
     if controller in ("dls_ik", "ccd_ik"):
         import importlib
         module = importlib.import_module(controller + ".controller")

@@ -1,7 +1,7 @@
-# The fast image of the speed test (rak_energy_efficiency_benchmark, rak_fast only): a newer NEST, compiled for the CPU
+# The fast image (the RAK model's inference configurations, ring_attractor_kinematics/configuration/inference/): a newer NEST, compiled for the CPU
 # it is built on. Ubuntu 24.04 (Python 3.12), NEST 3.10 (June 2026; the model image has NEST HEAD@41892a5, February
 # 2023, on Python 3.8, which NEST 3.10 no longer supports), built with -O3 -march=native and OpenMP. It runs the energy
-# benchmark on the kinematic arm only (NumPy and NEST; no ROS, no Gazebo). Built by run_improved.bash the first time
+# benchmark on the kinematic arm only (NumPy and NEST; no ROS, no Gazebo). Built by experiments/supplementary/resolution/run.bash the first time
 # (about 15 min), or by hand:
 #
 #   docker/run.bash build-fast
@@ -26,3 +26,5 @@ RUN mkdir -p /opt/ros/noetic /tiago_public_ws/devel /usr/local/nest/bin \
     && site=$(dirname "$(dirname "$(find /usr/local/nest /usr/local/lib /usr/lib/python3 -path '*/nest/__init__.py' 2>/dev/null | head -1)")") \
     && { [ -f /usr/local/nest/bin/nest_vars.sh ] || echo "export PYTHONPATH=$site:\${PYTHONPATH:-}" > /usr/local/nest/bin/nest_vars.sh; } \
     && bash -c 'source /usr/local/nest/bin/nest_vars.sh && python3 -c "import nest; print(\"NEST\", nest.__version__)"'
+# YAML for the inference configurations (ring_attractor_kinematics/configuration/)
+RUN apt-get update && apt-get install -y --no-install-recommends python3-yaml && rm -rf /var/lib/apt/lists/*

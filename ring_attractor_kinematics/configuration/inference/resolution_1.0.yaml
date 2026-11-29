@@ -1,0 +1,8 @@
+# One configuration of the supplementary resolution study (experiments/supplementary/resolution/); the four differ
+# only in resolution_ms.
+name: resolution_1.0
+description: the exported network, improved inference, NEST 3.10 built for this CPU, NEST step 1.0 ms
+resolution_ms: 1.0
+inference: improved        # rak_tiago_inference/network_improved.py: ImprovedNetwork (the overhead around NEST removed)
+image: fast                # docker/run.bash --image fast (docker/Dockerfile.nest_fast): NEST 3.10, -O3 -march=native
+threads: tuned             # NEST threads and OpenMP waiting: chosen once by the study's tune step (tune/settings.env)

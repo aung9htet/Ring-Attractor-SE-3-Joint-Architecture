@@ -40,14 +40,14 @@ def write(path: str, document: Dict[str, Any]) -> None:
     os.replace(path + ".tmp", path)
 
 
-def manifest() -> None:
-    """``results/resources.json``: for each set-up of resources, its description and the files measured with it."""
+def manifest(folder: str = RESULTS) -> None:
+    """``<folder>/resources.json``: for each set-up of resources, its description and the files measured with it."""
 
     sets: List[Dict[str, Any]] = []
-    for name in sorted(os.listdir(RESULTS)):
+    for name in sorted(os.listdir(folder)):
         if not name.endswith(".json") or name == "resources.json":
             continue
-        res = read(os.path.join(RESULTS, name)).get("resources")
+        res = read(os.path.join(folder, name)).get("resources")
         if not res:
             continue
         entry = next((e for e in sets if same_set_up(e["resources"], res)), None)
@@ -55,18 +55,21 @@ def manifest() -> None:
             entry = {"label": res["label"], "resources": {k: res[k] for k in ("device", "hardware", "set_up")}, "files": []}
             sets.append(entry)
         entry["files"].append({"file": name, "as_set_up": res["as_set_up"], "differences": res["differences"]})
-    write(os.path.join(RESULTS, "resources.json"), {
+    write(os.path.join(folder, "resources.json"), {
         "what": "the resources each result file of this folder was measured on (rak_energy_efficiency_benchmark/machine.env)",
         "set_ups": sets})
 
 
 def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str = "cpu", idle_s: float = 10.0,
         max_minutes: Optional[float] = None, any_resources: bool = False, idle_around_s: float = 2.0,
-        reach_s: float = 25.0, even_idle_bins: bool = False) -> str:
+        reach_s: float = 25.0, even_idle_bins: bool = False, config: Optional[str] = None,
+        results_dir: Optional[str] = None) -> str:
     """Every reach: placed; ``idle_around_s`` of idle recorded; ``reach_s`` of reach time, metered tick by tick,
     never stopping early (so every trace is the same length); ``idle_around_s`` of idle recorded again.
     ``even_idle_bins``: the idle recordings in even bins that take ``idle_around_s`` (power.idle_trace); the file
-    then says ``"idle_bins": "even"``. ``rak_fast`` is measured on machine.env's fast set-up (FAST_CPUS)."""
+    then says ``"idle_bins": "even"``. ``config``: the RAK model's inference configuration (controllers.make_loop); a
+    configuration on the fast image is measured on machine.env's fast set-up (FAST_CPUS). ``results_dir``: write
+    ``<results_dir>/tiago_<n>_dof.json`` instead of ``results/<controller>_tiago<n>.json``."""
 
     from reaching_benchmark.benchmark import test_pairs, tick_progress
     from reaching_benchmark.closed_loop import trial_row
@@ -77,20 +80,24 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
 
     started = time.time()
     rapl = Rapl()                                          # fails early, with the fix, if the counter is unreadable
-    used = resources(threads, device, "fast" if controller == "rak_fast" else "default")
+    inference = None
+    if config is not None:
+        from ring_attractor_kinematics.configuration import load_inference
+        inference = load_inference(config)
+    used = resources(threads, device, "fast" if inference is not None and inference.image == "fast" else "default")
     if not used["as_set_up"]:
         problem = "not as machine.env sets it up: %s" % "; ".join(used["differences"])
         if not any_resources:
             raise RuntimeError(problem + " (prepare the host and start through run_all.bash, or pass --any-resources)")
         say("warning: " + problem + "; the result file records it")
-    path = run_path(controller, n, device)
+    path = run_path(controller, n, device) if results_dir is None else os.path.join(results_dir, "tiago_%d_dof.json" % n)
     earlier = read(path)
     if earlier.get("rows") and not same_set_up(earlier.get("resources", {}), used):
         raise RuntimeError("%s was measured on other resources (%s); move it away to measure again"
                            % (path, earlier.get("resources", {}).get("label", "not recorded")))
     rows: List[Dict[str, Any]] = list(earlier.get("rows", []))
     done = {r["index"] for r in rows}
-    loop, described = make_loop(controller, n, threads, device)
+    loop, described = make_loop(controller, n, threads, device, config)
     if abs(loop.design.trial_s - reach_s) > 1e-9:                  # the loop runs design.trial_s of reach time
         import dataclasses
         loop.design = dataclasses.replace(loop.design, trial_s=float(reach_s))
@@ -128,7 +135,8 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
                      "design": loop.design.describe(), "resources": used, "described": described, "planned": pairs,
                      "reach_s": reach_s, "stops_early": False, "idle_around_s": idle_around_s, "rows": rows,
                      "wall_s": earlier.get("wall_s", 0.0) + time.time() - started,
-                     **({"idle_bins": "even"} if even_idle_bins else {})})
-        manifest()
+                     **({"idle_bins": "even"} if even_idle_bins else {}),
+                     **({"config": config} if config is not None else {})})
+        manifest(os.path.dirname(path))
     progress.close()
     return path

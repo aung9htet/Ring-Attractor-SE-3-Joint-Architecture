@@ -1,29 +1,25 @@
-"""Two faster ways to run the exported network: a speed test for Fig. 6c, d (rak_energy_efficiency_benchmark).
+"""The exported network, run faster: :class:`ImprovedNetwork`, at any NEST step (an inference configuration,
+``ring_attractor_kinematics/configuration/inference/*.yaml``; :func:`make_network`).
 
-* :class:`ImprovedNetwork`: the same network and **the same spikes** as :class:`ExportedNetwork`, with the overhead
-  around NEST removed:
+At the export's step (0.1 ms) it gives **the same spikes** as :class:`ExportedNetwork` in the same NEST, with the
+overhead around NEST removed:
 
-  - the inputs are set with one call per ring (an array of rates) instead of one Python dict per generator, and a ring
-    whose rates did not change since the last tick is not sent again;
-  - NEST is prepared once and then run tick by tick (``Prepare`` / ``Run`` / ``Cleanup``) instead of ``Simulate`` per
-    tick, which prepares and cleans up the whole kernel every 50 ms;
-  - the spike recorders that are never read are told to record nothing (``start`` beyond any run); they stay in the
-    network, so every node keeps its id and every Poisson generator its random stream;
-  - the read recorders are not cleared after every tick (NEST does not allow it while a run is prepared): each tick
-    reads only the spikes timed within it (the recorder's events are not in time order across threads), and every ``CLEAR_EVERY`` ticks the run is cleaned up, the
-    recorders cleared, and the run prepared again at the next tick (``Simulate`` itself is ``Prepare`` + ``Run`` +
-    ``Cleanup`` every tick, so where the run is cleaned up does not change a spike).
+- the inputs are set with one call per ring (an array of rates) instead of one Python dict per generator, and a ring
+  whose rates did not change since the last tick is not sent again;
+- NEST is prepared once and then run tick by tick (``Prepare`` / ``Run`` / ``Cleanup``) instead of ``Simulate`` per
+  tick, which prepares and cleans up the whole kernel every 50 ms;
+- the spike recorders that are never read are told to record nothing (``start`` beyond any run); they stay in the
+  network, so every node keeps its id and every Poisson generator its random stream;
+- the read recorders are not cleared after every tick (NEST does not allow it while a run is prepared): each tick
+  reads only the spikes timed within it (the recorder's events are not in time order across threads), and every
+  ``CLEAR_EVERY`` ticks the run is cleaned up, the recorders cleared, and the run prepared again at the next tick
+  (``Simulate`` itself is ``Prepare`` + ``Run`` + ``Cleanup`` every tick, so where the run is cleaned up does not
+  change a spike).
 
-  ``python -m rak_energy_efficiency_benchmark tune`` checks the spikes are the same as ``ExportedNetwork``'s, tick by
-  tick, before any run.
-
-* :class:`FastNetwork`: :class:`ImprovedNetwork` plus changes that keep the network (neurons, synapses, weights) but
-  **not the spikes**: NEST's step is 1 ms instead of 0.1 ms (every delay is 1 ms, every refractory time 0 or 2 ms, the
-  synaptic time constants 27 and 50 ms), any thread count, and whatever NEST the container has (the fast image:
-  ``docker/Dockerfile.nest_fast``). Its reaches are therefore scored as well as metered.
-
-Thread waiting (``OMP_WAIT_POLICY``, ``OMP_PROC_BIND``, ``OMP_PLACES``) is set in the environment before NEST is loaded
-(``improved.env``, chosen by ``tune``); it changes no spike.
+The resolution study's tune step checks the spikes against ``ExportedNetwork`` tick by tick. A coarser step (0.2, 0.5,
+1 ms; every delay is 1 ms, every refractory time 0 or 2 ms) keeps the network but not the spikes, so those runs are
+scored as well as metered. Thread waiting (``OMP_WAIT_POLICY``, ``OMP_PROC_BIND``, ``OMP_PLACES``) is set in the
+environment before NEST loads; it changes no spike.
 """
 
 from __future__ import annotations
@@ -43,7 +39,8 @@ CLEAR_EVERY = 50                # ticks between clearing the read recorders (out
 class ImprovedNetwork(ExportedNetwork):
     level = "improved"
 
-    def __init__(self, folder: str, threads: Optional[int] = None) -> None:
+    def __init__(self, folder: str, threads: Optional[int] = None, resolution_ms: Optional[float] = None) -> None:
+        self.resolution_ms = resolution_ms           # None: the export's (ExportedNetwork reads it while building)
         super().__init__(folder, threads)
         nest = self.nest
         read = sorted(int(r["recorder"]) for r in self.outputs["written_goal_rings"])
@@ -122,6 +119,9 @@ class ImprovedNetwork(ExportedNetwork):
         return np.array(out, dtype=float)
 
 
-class FastNetwork(ImprovedNetwork):
-    level = "fast"
-    resolution_ms = 1.0
+def make_network(folder: str, config: Any, threads: int) -> ImprovedNetwork:
+    """The network of ``folder`` run as the inference configuration ``config`` says (``InferenceConfig``)."""
+
+    if config.inference != "improved":
+        raise ValueError("unknown inference %s" % config.inference)
+    return ImprovedNetwork(folder, threads, config.resolution_ms)

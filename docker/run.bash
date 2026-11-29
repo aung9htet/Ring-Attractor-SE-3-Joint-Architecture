@@ -23,8 +23,8 @@
 # caps its RAM, without swap.
 # Progress bars of long runs go to stderr and redraw in place when this script's stderr is a terminal; with stderr
 # redirected (nohup, a log file) they print one line per trial instead.  REACHING_PROGRESS=bar|lines|off overrides.
-# --image fast runs the speed test's image (docker/Dockerfile.nest_fast: NEST 3.10 compiled for this CPU, no ROS), which
-# only rak_fast of rak_energy_efficiency_benchmark uses.
+# --image fast runs the fast image (docker/Dockerfile.nest_fast: NEST 3.10 compiled for this CPU, no ROS), which
+# only the RAK model's inference configurations use (experiments/supplementary/resolution/).
 #
 #   docker/run.bash sim -- 'python3 -B -m ring_attractor_kinematics simulator --chain tiago7'
 set -euo pipefail

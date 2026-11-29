@@ -86,28 +86,26 @@ def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
 
 
 ENERGY = os.path.join(REPO, "rak_energy_efficiency_benchmark", "results")
+RESOLUTION_STUDY = os.path.join(REPO, "experiments", "supplementary", "resolution", "results")
+SELECTED = os.path.join(REPO, "ring_attractor_kinematics", "configuration", "inference", "selected.yaml")
 #: (controller, label, colour, device): device "cpu" reads results/<c>_tiago7.json, another results/<c>_tiago7_<device>.json
 ENERGY_CONTROLLERS = [("rak", "RAK (CPU)", "#6a4ce2", "cpu"), ("rak", "RAK (SpiNNaker2)", "#f47230", "spinnaker2"),
                       ("dls_ik", "DLS IK", "#00b894", "cpu"), ("ccd_ik", "CCD IK", "#f2a600", "cpu"),
                       ("mpc_nn_dynamics", "NN dynamics + MPC", "#ee7fac", "cpu"), ("pets", "PETS", "#008a17", "cpu")]
 #: Fig. 6c, TIAGo 1..7 DoF: a distinct hue each, in a fixed colour-blind-checked order (7 DoF = RAK's colour in d, e)
 DOF_COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]
-#: the speed test (rak_energy_efficiency_benchmark/run_improved.bash), drawn only by ``figure --preview-improved``:
-#: (controller, label, colour in d, line style in c)
-SPEED_TEST = [("rak_improved", "RAK improved (CPU)", "#ec4647", (0, (3, 1.5))),
-              ("rak_fast", "RAK fast (CPU)", "#3A3F44", (0, (1, 1.2)))]
-PREVIEW = os.path.join(HERE, "figures", "preview")
 
 
-def reached_text(controller: str, n: int) -> str:
-    """``, 28/30 reached`` from a run's file, for a run whose spikes differ from the paper's (rak_fast)."""
+def energy_path(controller: str, n: int, device: str = "cpu") -> str:
+    """The result file a Fig. 6c, d series is drawn from. The RAK model on the CPU: the inference configuration
+    ``ring_attractor_kinematics/configuration/inference/selected.yaml`` names (the resolution study's
+    ``results/<selected>/tiago_<n>_dof.json``: the fastest step that reaches as well as the paper's runs), or, before
+    one is selected, the paper's runs. Everything else: ``rak_energy_efficiency_benchmark/results/``."""
 
-    path = os.path.join(ENERGY, "%s_tiago%d.json" % (controller, n))
-    if not os.path.exists(path):
-        return ""
-    with open(path, encoding="utf-8") as stream:
-        rows = json.load(stream).get("rows", [])
-    return ", %d/%d reached" % (sum(bool(r["reached"]) for r in rows), len(rows)) if rows else ""
+    if controller == "rak" and device == "cpu" and os.path.exists(SELECTED):
+        from ring_attractor_kinematics.configuration import selected
+        return os.path.join(RESOLUTION_STUDY, selected(), "tiago_%d_dof.json" % n)
+    return os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
 
 
 def phases(ax, end: float) -> None:
@@ -130,7 +128,7 @@ def energy_curve(controller: str, n: int, quantity: str, device: str = "cpu"):
     if the run was not measured on the resources machine.env sets up (its file's ``resources``). The curve is also
     kept in ENERGY_DATA, with the resources it was measured on, for the panel data."""
 
-    path = os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
+    path = energy_path(controller, n, device)
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as stream:
@@ -177,7 +175,7 @@ def power_trace(controller: str, n: int, device: str = "cpu"):
     over WINDOW ticks. Also returns the run's J/s above baseline (metrics.run). None if not run, or without the idle
     records."""
 
-    path = os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
+    path = energy_path(controller, n, device)
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as stream:
@@ -213,7 +211,7 @@ def run_metric(controller: str, n: int, device: str, key: str):
     """metrics.run of a run's file (``key``, e.g. ms_per_s), or None if not run or not measured as set up."""
 
     from rak_energy_efficiency_benchmark import metrics
-    path = os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
+    path = energy_path(controller, n, device)
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as stream:
@@ -228,7 +226,7 @@ def latency(ax, series, title: str, relative: bool = False, ncol: int = 3, headr
     device); the legend gives each run's ms/s (and with ``relative``, its multiple of the first one's)."""
 
     drawn, base = False, None
-    for key, n, label, colour, device, *style in series:
+    for key, n, label, colour, device in series:
         curve = energy_curve(key, n, "ms_per_s", device)
         value = run_metric(key, n, device, "ms_per_s")
         if curve is None or value is None:
@@ -237,7 +235,7 @@ def latency(ax, series, title: str, relative: bool = False, ncol: int = 3, headr
         text = None
         if device == "cpu":
             text = "%s: %.0f" % (label, value) + (" (%.1f×)" % (value / base) if relative and value != base else "")
-        ax.plot(*curve, color=colour, lw=1.0, label=text, ls=style[0] if style else ((0, (3, 1.5)) if device != "cpu" else "-"))
+        ax.plot(*curve, color=colour, lw=1.0, label=text, ls=(0, (3, 1.5)) if device != "cpu" else "-")
         drawn = True
     if not drawn:
         placeholder(ax, "not run yet")
@@ -262,14 +260,8 @@ def placeholder(ax, text):
     ax.text(.5, .5, text, transform=ax.transAxes, ha="center", va="center", fontsize=6.5, color="#8A9296")
 
 
-def main(preview: bool = False) -> None:
-    """Fig. 6 -> figures/fig6_robots.*; ``preview``: with the speed test's runs added -> figures/preview/fig6_rak_speed.*
-    (the paper's figure and its panel data are not written)."""
-
+def main() -> None:
     os.makedirs(FIGURES, exist_ok=True)
-    controllers = list(ENERGY_CONTROLLERS)
-    if preview:
-        controllers[1:1] = [(key, label, colour, "cpu") for key, label, colour, _ in SPEED_TEST]
     fig = plt.figure(figsize=(WIDTH, 205 / 25.4))
     rows_gs = fig.add_gridspec(4, 1, left=.08, right=.98, bottom=.05, top=.95, hspace=.55, height_ratios=[1, 1.05, 1, 1])
 
@@ -345,15 +337,10 @@ def main(preview: bool = False) -> None:
                 label = "%d: %.0f" % (n, above) + ("" if base is None or n == 1 else " (%.1f×)" % (above / base))
             ax.plot(times, values, color=DOF_COLOURS[n - 1], lw=.9, ls="-" if device == "cpu" else (0, (3, 1.5)), label=label)
             drawn, chips = True, chips or device != "cpu"
-    for key, label, _, style in SPEED_TEST if preview else []:
-        trace = power_trace(key, 7, "cpu")
-        if trace is not None:
-            ax.plot(trace[0], trace[1], color=DOF_COLOURS[6], lw=.9, ls=style,
-                    label="7 %s: %.0f" % (label.split()[1], trace[2]) + reached_text(key, 7))
     if drawn:
         ax.set(xlabel="Time from reach start (s)", ylabel="Energy per second (J/s)", ylim=(0, None))
         ax.set_xlim(left=ax.get_xlim()[0], right=ax.get_xlim()[1])
-        ax.set_ylim(top=ax.get_ylim()[1] * (2.6 if preview else 2.1))
+        ax.set_ylim(top=ax.get_ylim()[1] * 2.1)
         phases(ax, end)
         ax.legend(title="DoF: J/s above idle (× 1 DoF)" + ("; dashed: SpiNNaker2" if chips else ""), fontsize=5,
                   title_fontsize=5.5, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(.5, .93),
@@ -362,20 +349,19 @@ def main(preview: bool = False) -> None:
         placeholder(ax, "not run yet")
     panel(ax, "c", "RAK model, TIAGo 1-7 DoF" + ("" if chips else " (CPU)") + ": energy", x=-.12)
     ax = fig.add_subplot(row_c[0, 1])
-    latency(ax, [("rak", n, "%d" % n, DOF_COLOURS[n - 1], device) for n in range(1, 8) for device in ("cpu", "spinnaker2")]
-            + [(key, 7, "7 " + label.split()[1], DOF_COLOURS[6], "cpu", style) for key, label, _, style in (SPEED_TEST if preview else [])],
-            "DoF: ms/s (× 1 DoF)", relative=True, ncol=3 if preview else 4, headroom=9.0 if preview else 4.0)
+    latency(ax, [("rak", n, "%d" % n, DOF_COLOURS[n - 1], device) for n in range(1, 8) for device in ("cpu", "spinnaker2")],
+            "DoF: ms/s (× 1 DoF)", relative=True, ncol=4, headroom=4.0)
     ax.set_title("Latency", loc="left", pad=6)
 
     # d - every controller on TIAGo 7-DoF: energy and latency
     row_d = rows_gs[3].subgridspec(1, 2, wspace=.22)
     ax = fig.add_subplot(row_d[0, 0])
     drawn, end = False, None
-    for key, label, colour, device in controllers:
+    for key, label, colour, device in ENERGY_CONTROLLERS:
         trace = power_trace(key, 7, device)
         if trace is not None:
             end = trace[3]
-            ax.plot(*trace[:2], color=colour, lw=1.0, label="%s: %.3g" % (label, trace[2]) + (reached_text(key, 7) if key == "rak_fast" else ""),
+            ax.plot(*trace[:2], color=colour, lw=1.0, label="%s: %.3g" % (label, trace[2]),
                     ls=(0, (3, 1.5)) if device != "cpu" else "-")
             drawn = True
     if drawn:
@@ -388,18 +374,9 @@ def main(preview: bool = False) -> None:
         placeholder(ax, "not run yet")
     panel(ax, "d", "Every controller, TIAGo 7-DoF: energy", x=-.12)
     ax = fig.add_subplot(row_d[0, 1])
-    latency(ax, [(key, 7, label, colour, device) for key, label, colour, device in controllers], "ms/s")
+    latency(ax, [(key, 7, label, colour, device) for key, label, colour, device in ENERGY_CONTROLLERS], "ms/s")
     ax.set_title("Latency", loc="left", pad=6)
 
-    if preview:
-        os.makedirs(PREVIEW, exist_ok=True)
-        for ext in ("pdf", "png"):
-            fig.savefig(os.path.join(PREVIEW, "fig6_rak_speed." + ext), dpi=300, facecolor="white",
-                        metadata={"pdf": {"CreationDate": None}}.get(ext, {}))
-        plt.close(fig)
-        speed_table(os.path.join(PREVIEW, "fig6_rak_speed.csv"))
-        print("Fig. 6 preview with the speed test written to", PREVIEW)
-        return
     for ext in ("pdf", "svg", "png"):
         fig.savefig(os.path.join(FIGURES, "fig6_robots." + ext), dpi=300, facecolor="white",
                     metadata={"pdf": {"CreationDate": None}, "svg": {"Date": None}}.get(ext, {}))
@@ -414,27 +391,3 @@ def main(preview: bool = False) -> None:
             writer.writerow(["controller", "device", "dof", "quantity", "resources", "reach_time_s", "value"])
             writer.writerows(ENERGY_DATA)
     print("Fig. 6 written to", FIGURES)
-
-
-def speed_table(path: str) -> None:
-    """The speed test beside rak on every DoF it was run on: ms/s, J/s above idle and total, reached, median final
-    position error (% of reach) -> ``path`` (CSV)."""
-
-    from rak_energy_efficiency_benchmark import metrics
-    lines = [["controller", "dof", "reaches", "ms_per_s", "j_per_s_above", "j_per_s_total", "reached",
-              "median_final_position_error_pct_reach", "resources"]]
-    for n in range(1, 8):
-        for key in ["rak"] + [k for k, _, _, _ in SPEED_TEST]:
-            file = os.path.join(ENERGY, "%s_tiago%d.json" % (key, n))
-            if not os.path.exists(file):
-                continue
-            with open(file, encoding="utf-8") as stream:
-                document = json.load(stream)
-            if metrics.problems(document):
-                continue
-            m, rows = metrics.run(document), document["rows"]
-            lines.append([key, n, m["reaches"], "%.1f" % m["ms_per_s"], "%.2f" % m["j_per_s_above"], "%.2f" % m["j_per_s_total"],
-                          sum(bool(r["reached"]) for r in rows), "%.3f" % float(np.median([100 * r["final_error_reach"] for r in rows])),
-                          document["resources"]["label"]])
-    with open(path, "w", newline="") as stream:
-        csv.writer(stream).writerows(lines)
