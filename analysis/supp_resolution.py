@@ -1,5 +1,5 @@
 """Supplementary figure: the RAK model's accuracy, latency, energy and speed at four NEST steps, TIAGo 1-7 DoF
-(``experiments/supplementary/resolution/``). ``python -m figures.supplementary.resolution``.
+(``experiments/supplementary/resolution/``). ``python -m analysis figure supp_resolution``.
 
 Six panels, the NEST step on the x axis (log), one line per DoF in Fig. 6's colours; filled points: the study (NEST 3.10
 built for this CPU, the improved inference, the tuned threads); open points at 0.1 ms: the paper's runs (NEST 2023,
@@ -7,8 +7,8 @@ built for this CPU, the improved inference, the tuned threads); open points at 0
 tolerance); c: median final orientation error (deg; dotted: 5 deg), on the DoFs asked for the full pose (6, 7; 1-5 are
 asked for position only); d: compute time per second of reach (ms/s, log;
 dotted: real time); e: energy above idle (J/s, log); f: speed-up over the paper's run of the same DoF (its ms/s over
-this one's). The selected step (Fig. 6c, d) is shaded. Writes ``figures/supplementary/output/supp_resolution.{pdf,svg,png}``
-and ``supp_resolution.csv`` (every number drawn).
+this one's). The selected step (Fig. 6c, d) is shaded. Writes ``analysis/figures/supp_resolution.{pdf,svg,png}``
+and ``analysis/source_data/plotexports/supp_resolution.csv`` (every number drawn).
 """
 
 from __future__ import annotations
@@ -22,12 +22,13 @@ import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from analysis.diagnostics.style import DOUBLE, MM, MUTED, panel, recessive_grid, setup  # noqa: E402
+from .diagnostics.style import DOUBLE, MM, MUTED, panel, recessive_grid, setup  # noqa: E402
 from experiments.supplementary.resolution.study import load, rows  # noqa: E402
-from robot_comparison.figure import DOF_COLOURS  # noqa: E402
+from .fig6 import DOF_COLOURS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(HERE, "output")
+OUTPUT = os.path.join(HERE, "figures")
+EXPORT = os.path.join(HERE, "source_data", "plotexports")
 NAME = "supp_resolution"
 PANELS = [("reached", "Targets reached (of 30)", False, None),
           ("position_pct", "Final position error (% of reach)", False, 5.0),
@@ -37,7 +38,7 @@ PANELS = [("reached", "Targets reached (of 30)", False, None),
           ("speed_up", "Speed-up over the paper's run", True, 1.0)]
 
 
-def main() -> None:
+def draw() -> None:
     setup()
     plan, table = load(), rows()
     paper = {r["dof"]: r for r in table if r["config"] == "paper"}
@@ -94,7 +95,7 @@ def main() -> None:
     plt.close(fig)
     keys = ["config", "resolution_ms", "dof", "reaches", "reached", "position_pct", "orientation_deg", "ms_per_s",
             "ms_per_tick", "j_per_s_above", "j_per_s_total", "speed_up", "task", "resources"]
-    with open(os.path.join(OUTPUT, NAME + ".csv"), "w", newline="") as stream:
+    with open(os.path.join(EXPORT, NAME + ".csv"), "w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(keys)
         writer.writerows([[r[k] for k in keys] for r in table])
@@ -102,4 +103,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    draw()

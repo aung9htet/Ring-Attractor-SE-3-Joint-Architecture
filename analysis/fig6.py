@@ -2,7 +2,7 @@
 
 Rows:
 
-* **a** (top): each robot's set-up, one picture per robot from ``robot_comparison/setups/<robot>.png`` (a framed
+* **a** (top): each robot's set-up, one picture per robot from ``robots/<robot>/setup.png`` (a framed
   placeholder until the picture is there);
 * **b**: the reaches. For every robot, the final hand-to-goal distance of each of its 30 reaches (dots), median with
   capped interquartile whiskers, its success limit (5% of its arm's reach, dotted) and targets reached (numbers on
@@ -17,8 +17,9 @@ Rows:
   legend each run's ms/s (in c with its multiple of 1 DoF's). CPU solid, SpiNNaker2 dashed.
   Units and their definitions: ``rak_energy_efficiency_benchmark/metrics.py``, the same for every device.
 
-Writes ``robot_comparison/figures/fig6_robots.{pdf,svg,png}`` and the panel data
-``fig6b_reaches.csv`` and ``fig6cde_energy.csv`` (each curve with the resources it was measured on).
+Writes ``analysis/figures/fig6_robots.{pdf,svg,png}`` and the panel data ``analysis/source_data/plotexports/``
+``fig6b_reaches.csv`` and ``fig6cd_energy.csv`` (each curve with the resources it was measured on).
+``python -m analysis figure fig6``.
 """
 
 from __future__ import annotations
@@ -39,15 +40,17 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 FIGURES = os.path.join(HERE, "figures")
-SETUPS = os.path.join(HERE, "setups")
+EXPORT = os.path.join(HERE, "source_data", "plotexports")
+#: each robot's set-up picture: robots/<folder>/setup.png
+PICTURES = {"tiago": "tiago", "kangaroo": "kangaroo", "franka": "franka_fr3", "ur5e": "ur5e"}
 WIDTH = 178 / 25.4
 TOL_FRAC = 0.05
 #: key, label, chain, the run's files (glob, relative to the repo; shards put together), colour
 ROBOTS = [
     ("tiago", "TIAGo\n7-DoF, Gazebo", "tiago7", "results/ring_attractor_kinematics/reach_gazebo/tiago7_seed1.json", "#3A3F44"),
-    ("kangaroo", "Kangaroo (left arm)\n4-DoF, MuJoCo", "kangaroo_left4", "kangaroo_rak/results/mujoco_left*.json", "#B35806"),
-    ("franka", "Franka Research 3\n7-DoF, Gazebo", "fr3", "franka_rak/results/gazebo*.json", "#2166AC"),
-    ("ur5e", "UR5e\n6-DoF, Gazebo", "ur5e", "ur5e_rak/results/gazebo*.json", "#1B7837"),
+    ("kangaroo", "Kangaroo (left arm)\n4-DoF, MuJoCo", "kangaroo_left4", "results/robots/kangaroo/mujoco_left*.json", "#B35806"),
+    ("franka", "Franka Research 3\n7-DoF, Gazebo", "fr3", "results/robots/franka_fr3/gazebo*.json", "#2166AC"),
+    ("ur5e", "UR5e\n6-DoF, Gazebo", "ur5e", "results/robots/ur5e/gazebo*.json", "#1B7837"),
 ]
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 7, "axes.labelsize": 7, "axes.titlesize": 7.5, "xtick.labelsize": 6,
@@ -85,9 +88,9 @@ def reach_radius_mm(chain_name: str, pattern: str) -> Optional[float]:
         return None
 
 
-ENERGY = os.path.join(REPO, "rak_energy_efficiency_benchmark", "results")
+ENERGY = os.path.join(REPO, "results", "energy")
 RESOLUTION_STUDY = os.path.join(REPO, "experiments", "supplementary", "resolution", "results")
-SELECTED = os.path.join(REPO, "ring_attractor_kinematics", "configuration", "inference", "selected.yaml")
+SELECTED = os.path.join(REPO, "experiments", "supplementary", "resolution", "selected.yaml")
 #: (controller, label, colour, device): device "cpu" reads results/<c>_tiago7.json, another results/<c>_tiago7_<device>.json
 ENERGY_CONTROLLERS = [("rak", "RAK (CPU)", "#6a4ce2", "cpu"), ("rak", "RAK (SpiNNaker2)", "#f47230", "spinnaker2"),
                       ("dls_ik", "DLS IK", "#00b894", "cpu"), ("ccd_ik", "CCD IK", "#f2a600", "cpu"),
@@ -103,8 +106,10 @@ def energy_path(controller: str, n: int, device: str = "cpu") -> str:
     one is selected, the paper's runs. Everything else: ``rak_energy_efficiency_benchmark/results/``."""
 
     if controller == "rak" and device == "cpu" and os.path.exists(SELECTED):
-        from ring_attractor_kinematics.configuration import selected
-        return os.path.join(RESOLUTION_STUDY, selected(), "tiago_%d_dof.json" % n)
+        import yaml
+        with open(SELECTED, encoding="utf-8") as stream:
+            chosen = yaml.safe_load(stream)["selected"]
+        return os.path.join(RESOLUTION_STUDY, chosen, "tiago_%d_dof.json" % n)
     return os.path.join(ENERGY, "%s_tiago%d%s.json" % (controller, n, "" if device == "cpu" else "_" + device))
 
 
@@ -117,7 +122,7 @@ def phases(ax, end: float) -> None:
     for x, text in (((lo + 0.0) / 2, "idle"), (end / 2, "reach"), ((end + hi) / 2, "idle")):
         ax.text(x, .985, text, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=5.2, color="#59646A")
 TICK_S = 0.05
-ENERGY_DATA: List[tuple] = []   # the drawn curves of c-e, for fig6cde_energy.csv
+ENERGY_DATA: List[tuple] = []   # the drawn curves of c, d, for fig6cd_energy.csv
 WINDOW = 10           # ticks averaged (0.5 s of reach time): a fast tick is shorter than the counter's ~1 ms update
 
 
@@ -260,8 +265,15 @@ def placeholder(ax, text):
     ax.text(.5, .5, text, transform=ax.transAxes, ha="center", va="center", fontsize=6.5, color="#8A9296")
 
 
+def draw() -> None:
+    """``python -m analysis figure fig6``."""
+
+    main()
+
+
 def main() -> None:
     os.makedirs(FIGURES, exist_ok=True)
+    os.makedirs(EXPORT, exist_ok=True)
     fig = plt.figure(figsize=(WIDTH, 205 / 25.4))
     rows_gs = fig.add_gridspec(4, 1, left=.08, right=.98, bottom=.05, top=.95, hspace=.55, height_ratios=[1, 1.05, 1, 1])
 
@@ -269,7 +281,7 @@ def main() -> None:
     top = rows_gs[0].subgridspec(1, len(ROBOTS), wspace=.08)
     for j, (key, label, _, _, colour) in enumerate(ROBOTS):
         ax = fig.add_subplot(top[0, j])
-        picture = os.path.join(SETUPS, key + ".png")
+        picture = os.path.join(REPO, "robots", PICTURES[key], "setup.png")
         if os.path.exists(picture):
             ax.imshow(plt.imread(picture))
             ax.set(xticks=[], yticks=[])
@@ -381,12 +393,12 @@ def main() -> None:
         fig.savefig(os.path.join(FIGURES, "fig6_robots." + ext), dpi=300, facecolor="white",
                     metadata={"pdf": {"CreationDate": None}, "svg": {"Date": None}}.get(ext, {}))
     plt.close(fig)
-    with open(os.path.join(FIGURES, "fig6b_reaches.csv"), "w", newline="") as stream:
+    with open(os.path.join(EXPORT, "fig6b_reaches.csv"), "w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["robot", "target_index", "final_position_error_mm", "final_position_error_pct_reach", "final_orientation_error_deg", "reached"])
         writer.writerows(out)
     if ENERGY_DATA:
-        with open(os.path.join(FIGURES, "fig6cde_energy.csv"), "w", newline="") as stream:
+        with open(os.path.join(EXPORT, "fig6cd_energy.csv"), "w", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["controller", "device", "dof", "quantity", "resources", "reach_time_s", "value"])
             writer.writerows(ENERGY_DATA)

@@ -1,8 +1,8 @@
-# One configuration of the supplementary resolution study (experiments/supplementary/resolution/); the four differ
-# only in resolution_ms.
+# Inference settings of the supplementary resolution study (experiments/supplementary/resolution/): the four
+# differ only in resolution_ms. Any rak_robot_config network runs with any of them.
 name: resolution_0.1
 description: the exported network, improved inference, NEST 3.10 built for this CPU, NEST step 0.1 ms
 resolution_ms: 0.1
-inference: improved        # rak_tiago_inference/network_improved.py: ImprovedNetwork (the overhead around NEST removed)
+inference: improved        # the lean per-tick loop (inputs set per ring, only the read recorders cleared); the same spikes
 image: fast                # docker/run.bash --image fast (docker/Dockerfile.nest_fast): NEST 3.10, -O3 -march=native
 threads: tuned             # NEST threads and OpenMP waiting: chosen once by the study's tune step (tune/settings.env)

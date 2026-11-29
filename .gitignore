@@ -3,3 +3,6 @@ __pycache__/
 *.part
 *.part.npz
 logs/
+
+# trained networks: made by python -m rak_training train NAME (rak_robot_config/README.md)
+rak_robot_config/*/trained/
