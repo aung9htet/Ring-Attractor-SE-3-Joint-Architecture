@@ -1,0 +1,4 @@
+# written by: python -m experiments.supplementary.resolution select (2026-11-30)
+# the coarsest NEST step whose every DoF reaches as well as resolution_0.1; Fig. 6c, d draws it
+selected: resolution_0.1
+passing: [resolution_0.1]

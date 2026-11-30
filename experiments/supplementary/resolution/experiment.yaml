@@ -13,10 +13,12 @@ idle_s: 10                    # idle power before each run
 idle_around_s: 2              # idle recorded before and after every reach, in even 50 ms bins
 machine: experiments/energy/machine.env    # its fast set-up: FAST_CPUS (8 cores, both threads of each)
 results: results/supplementary/resolution  # <settings>/tiago_<n>_dof.json
-# the paper's runs, the reference every setting is compared with (NEST HEAD@41892a5, 0.1 ms, 8 threads)
+# the paper's runs (NEST 3.4, 0.1 ms, 8 threads): shown beside the study by `table`, used for the time estimates of
+# `status`; not in the figure
 reference: results/energy/rak_tiago{n}.json
-selection:                    # the coarsest step that reaches as well as the paper's runs on every DoF
-  reached_within: 1           # reached >= the reference's reached - 1
+selection:                    # the coarsest step that reaches as well as the finest step on every DoF
+  against: resolution_0.1     # the study's own 0.1 ms runs (the paper's step)
+  reached_within: 1           # reached >= its reached - 1
   max_median_position_error_pct: 5.0
 tune:
   config: tiago_7_dof

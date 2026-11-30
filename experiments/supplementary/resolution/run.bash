@@ -11,7 +11,7 @@
 #   1. the networks: rak_robot_config/tiago_<n>_dof/trained/ (python -m rak_training train, model image), the fast image
 #   2. tune: threads and OpenMP for the lean loop (tune/settings.env)
 #   3. every inference setting of experiment.yaml (quickest first) on every DoF, 30 reaches each
-#   4. select (the coarsest step that reaches as well as the paper's runs) and the figures (supp_resolution, fig6)
+#   4. select (the coarsest step that reaches as well as the study's 0.1 ms runs) and the figures (supp_resolution, fig6)
 # The energy runs must not overlap: this script and experiments/energy/run_all.bash share a lock.
 set -uo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)
@@ -58,8 +58,8 @@ for settings in $(python3 -c "import yaml; print(' '.join(yaml.safe_load(open('$
         fi
     done
 done
-python3 -m $module table
-python3 -m $module select && say "selected: $(sed -n 's/^selected: //p' $study/selected.yaml)"
+docker/run.bash nest -- "python3 -B -m $module table"
+docker/run.bash nest -- "python3 -B -m $module select" && say "selected: $(sed -n 's/^selected: //p' $study/selected.yaml)"
 say "figures"
 docker/run.bash nest -- "python3 -B -m analysis figure supp_resolution fig6"
 say "all done"

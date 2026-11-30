@@ -83,7 +83,7 @@ def table_text() -> str:
 
 
 def select() -> str:
-    """The coarsest configuration whose every DoF reaches as well as the paper's runs (``selection`` of
+    """The coarsest configuration whose every DoF reaches as well as the study's finest step (``selection`` of
     experiment.yaml); written to ``selected.yaml`` beside it, which Fig. 6c, d read (analysis/fig6.py)."""
 
     from rak_inference.model import settings as inference_settings
@@ -92,7 +92,7 @@ def select() -> str:
     passing = []
     for config in plan["settings"]:
         mine = {r["dof"]: r for r in table if r["config"] == config}
-        ref = {r["dof"]: r for r in table if r["config"] == "paper"}
+        ref = {r["dof"]: r for r in table if r["config"] == rule["against"]}
         if set(mine) != set(plan["dofs"]) or any(mine[n]["reaches"] < plan["pairs"] for n in plan["dofs"]):
             continue                                                           # not run on every DoF yet
         if all(mine[n]["reached"] >= ref[n]["reached"] - rule["reached_within"]
@@ -103,8 +103,8 @@ def select() -> str:
     chosen = max(passing, key=lambda c: float(inference_settings(c)["resolution_ms"]))
     with open(SELECTED, "w", encoding="utf-8") as stream:
         stream.write("# written by: python -m experiments.supplementary.resolution select (%s)\n"
-                     "# the coarsest NEST step whose every DoF reaches as well as the paper's runs; Fig. 6c, d draws it\n"
-                     "selected: %s\npassing: [%s]\n" % (time.strftime("%Y-%m-%d"), chosen, ", ".join(passing)))
+                     "# the coarsest NEST step whose every DoF reaches as well as %s; Fig. 6c, d draws it\n"
+                     "selected: %s\npassing: [%s]\n" % (time.strftime("%Y-%m-%d"), rule["against"], chosen, ", ".join(passing)))
     return chosen
 
 

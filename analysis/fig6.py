@@ -96,7 +96,7 @@ def energy_path(controller: str, n: int, device: str = "cpu") -> str:
     """The result file a Fig. 6c, d series is drawn from. The RAK model on the CPU: the inference settings
     ``experiments/supplementary/resolution/selected.yaml`` names (the resolution study's
     ``results/supplementary/resolution/<selected>/tiago_<n>_dof.json``: the coarsest step that reaches as well as the
-    paper's runs), or, before one is selected, the paper's runs. Everything else: ``results/energy/``."""
+    study's 0.1 ms runs), or, before one is selected, the paper's runs. Everything else: ``results/energy/``."""
 
     if controller == "rak" and device == "cpu" and os.path.exists(SELECTED):
         import yaml

@@ -11,7 +11,7 @@ RUN apt-get update \
        ros-humble-kangaroo-simulation ros-humble-kangaroo-moveit-config \
     && rm -rf /var/lib/apt/lists/*
 
-# Ring network: NEST pinned to HEAD@41892a5 (docker/image.env), built from source; matplotlib for the figures.
+# Ring network: NEST 3.4 (commit 41892a5, as docker/image.env), built from source; matplotlib for the figures.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake cython3 libgsl-dev libltdl-dev libboost-dev libreadline-dev \
       python3-dev python3-numpy python3-scipy python3-pandas python3-colorcet python3-matplotlib git \

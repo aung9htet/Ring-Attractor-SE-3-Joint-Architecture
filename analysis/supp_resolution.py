@@ -1,12 +1,11 @@
 """Supplementary figure: the RAK model's accuracy, latency, energy and speed at four NEST steps, TIAGo 1-7 DoF
 (``experiments/supplementary/resolution/``). ``python -m analysis figure supp_resolution``.
 
-Six panels, the NEST step on the x axis (log), one line per DoF in Fig. 6's colours; filled points: the study (NEST 3.10
-built for this CPU, the improved inference, the tuned threads); open points at 0.1 ms: the paper's runs (NEST 2023,
-8 threads), the reference. a: targets reached of 30; b: median final position error (% of reach; dotted: the 5%
+Six panels, the NEST step on the x axis (log), one line per DoF in Fig. 6's colours (NEST 3.10 built for this CPU, the
+improved inference, the tuned threads). a: targets reached of 30; b: median final position error (% of reach; dotted: the 5%
 tolerance); c: median final orientation error (deg; dotted: 5 deg), on the DoFs asked for the full pose (6, 7; 1-5 are
 asked for position only); d: compute time per second of reach (ms/s, log;
-dotted: real time); e: energy above idle (J/s, log); f: speed-up over the paper's run of the same DoF (its ms/s over
+dotted: real time); e: energy above idle (J/s, log); f: speed-up over the 0.1 ms run of the same DoF (its ms/s over
 this one's). The selected step (Fig. 6c, d) is shaded. Writes ``analysis/figures/supp_resolution.{pdf,svg,png}``
 and ``analysis/source_data/plotexports/supp_resolution.csv`` (every number drawn).
 """
@@ -35,34 +34,33 @@ PANELS = [("reached", "Targets reached (of 30)", False, None),
           ("orientation_deg", "Final orientation error (deg)", False, 5.0),
           ("ms_per_s", "Compute time (ms/s)", True, 1000.0),
           ("j_per_s_above", "Energy above idle (J/s)", True, None),
-          ("speed_up", "Speed-up over the paper's run", True, 1.0)]
+          ("speed_up", "Speed-up over 0.1 ms", True, 1.0)]
 
 
 def draw() -> None:
     setup()
-    plan, table = load(), rows()
-    paper = {r["dof"]: r for r in table if r["config"] == "paper"}
+    plan = load()
+    table = [r for r in rows() if r["config"] != "paper"]                 # the study only, one NEST version
+    finest = {r["dof"]: r for r in table if r["resolution_ms"] == min(t["resolution_ms"] for t in table)}
     for r in table:
-        r["speed_up"] = paper[r["dof"]]["ms_per_s"] / r["ms_per_s"] if r["dof"] in paper else float("nan")
+        r["speed_up"] = finest[r["dof"]]["ms_per_s"] / r["ms_per_s"] if r["dof"] in finest else float("nan")
     chosen = None
     if os.path.exists(SELECTED):                          # written by the study's select
         import yaml
         from rak_inference.model import settings
         with open(SELECTED, encoding="utf-8") as stream:
             chosen = float(settings(yaml.safe_load(stream)["selected"])["resolution_ms"])
-    steps = sorted({r["resolution_ms"] for r in table if r["config"] != "paper"})
+    steps = sorted({r["resolution_ms"] for r in table})
     fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 110 * MM), constrained_layout=True)
     for ax, letter, (key, ylabel, log, line) in zip(axes.flat, "abcdef", PANELS):
         for n in plan["dofs"]:
-            if key == "orientation_deg" and paper.get(n, {}).get("task") != "pose":
+            if key == "orientation_deg" and finest.get(n, {}).get("task") != "pose":
                 continue
-            mine = sorted((r for r in table if r["dof"] == n and r["config"] != "paper"), key=lambda r: r["resolution_ms"])
+            mine = sorted((r for r in table if r["dof"] == n), key=lambda r: r["resolution_ms"])
             colour = DOF_COLOURS[n - 1]
             if mine:
                 ax.plot([r["resolution_ms"] for r in mine], [r[key] for r in mine], "-o", color=colour, ms=3, lw=.9,
                         label="%d DoF" % n)
-            if n in paper and key != "speed_up":
-                ax.plot([0.1], [paper[n][key]], "o", mfc="white", mec=colour, ms=4, mew=.9, zorder=3)
         if line is not None:
             ax.axhline(line, color=MUTED, lw=.6, ls=":")
         if chosen is not None:
@@ -83,8 +81,6 @@ def draw() -> None:
         recessive_grid(ax)
         panel(ax, letter)
     handles, labels = axes.flat[0].get_legend_handles_labels()
-    handles.append(plt.Line2D([], [], marker="o", ls="", mfc="white", mec=MUTED, ms=4))
-    labels.append("paper's run (NEST 2023, 0.1 ms)")
     if chosen is not None:
         handles.append(plt.Rectangle((0, 0), 1, 1, color=MUTED, alpha=.12))
         labels.append("selected for Fig. 6 (%g ms)" % chosen)
