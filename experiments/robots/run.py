@@ -38,8 +38,18 @@ def run_name(robot: str, arm: str, plant: str, shard: Tuple[int, int] = (0, 1)) 
     return plant + ("_" + arm if many else "") + ("_shard%dof%d" % shard if shard[1] > 1 else "")
 
 
+def results_folder(robot: str) -> str:
+    """``results/robots/<robot>`` (experiment.yaml); under ``RESULTS_ROOT`` instead when that is set (as benchmark.results)."""
+
+    relative = spec(robot)["results"]
+    root = os.environ.get("RESULTS_ROOT")
+    if root:
+        return os.path.join(root, os.path.relpath(relative, "results"))
+    return os.path.join(REPO, relative)
+
+
 def run_path(robot: str, arm: str, plant: str, shard: Tuple[int, int] = (0, 1)) -> str:
-    return os.path.join(REPO, spec(robot)["results"], run_name(robot, arm, plant, shard) + ".json")
+    return os.path.join(results_folder(robot), run_name(robot, arm, plant, shard) + ".json")
 
 
 def read(path: str) -> Dict[str, Any]:
@@ -163,7 +173,7 @@ def reach(robot: str, arm: Optional[str] = None, plant: Optional[str] = None, pa
 def collect(robot: str, arm: str, plant: str) -> Optional[List[Dict[str, Any]]]:
     """Every reach of one run, its shards put together; None unless all its pairs are there."""
 
-    folder, stem = os.path.join(REPO, spec(robot)["results"]), run_name(robot, arm, plant)
+    folder, stem = results_folder(robot), run_name(robot, arm, plant)
     rows: List[Dict[str, Any]] = []
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if name.endswith(".json") and (name == stem + ".json" or name.startswith(stem + "_shard")):

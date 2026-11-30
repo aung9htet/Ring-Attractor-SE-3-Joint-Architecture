@@ -108,18 +108,81 @@ def select() -> str:
     return chosen
 
 
+RUN_OVERHEAD_S = 40.0      # per run: the container, the network loaded, the idle power measured
+
+
+def _per_reach_s(path: str) -> Optional[float]:
+    data = read(path)
+    rows = data.get("rows", [])
+    return float(data["wall_s"]) / len(rows) if rows and data.get("wall_s") else None
+
+
 def status_text() -> str:
+    """The summary (the run going now; per step: runs and reaches done and left, reached, time left) and one line per
+    run. Time left: a run's own pace once it has reaches; otherwise the same step's pace on fewer DoF, scaled by DoF as
+    the paper's runs (``reference``) took longer per reach."""
+
     from benchmark.progress import bar, clock
     plan = load()
-    lines = ["Resolution study, TIAGo %d-%d DoF, %d reaches per run" % (plan["dofs"][0], plan["dofs"][-1], plan["pairs"]), ""]
+    pairs, dofs = int(plan["pairs"]), list(plan["dofs"])
+    reference = {n: _per_reach_s(reference_path(n)) for n in dofs}
+    runs, now = [], None
     for config in plan["settings"]:
-        for n in plan["dofs"]:
-            path, done, age = result_path(config, n), 0, None
-            if os.path.exists(path):
-                done = len(read(path).get("rows", []))
-                age = time.time() - os.path.getmtime(path)
-            state = "done" if done >= plan["pairs"] else "waiting" if age is None else "running" if age < 1800 else "stopped"
-            detail = "" if age is None or state == "done" else "last reach %s ago" % clock(age)
-            lines.append("%-15s tiago_%d_dof %-8s %s %2d/%d  %s" % (config, n, state, bar(done / float(plan["pairs"]), 12),
-                                                                  done, plan["pairs"], detail))
+        for n in dofs:
+            path = result_path(config, n)
+            rows = read(path).get("rows", []) if os.path.exists(path) else []
+            age = time.time() - os.path.getmtime(path) if os.path.exists(path) else None
+            done = len(rows)
+            state = "done" if done >= pairs else "waiting" if age is None else "running" if age < 1800 else "stopped"
+            run = {"config": config, "n": n, "done": done, "reached": sum(1 for r in rows if r.get("reached")),
+                   "state": state, "age": age, "pace": _per_reach_s(path)}
+            runs.append(run)
+            if state == "running":
+                now = run
+    for run in runs:                                   # a pace for every run not started, from its step's runs so far
+        if run["pace"] is None:
+            known = [r for r in runs if r["config"] == run["config"] and r["pace"] and reference.get(r["n"])]
+            if known and reference.get(run["n"]):
+                base = max(known, key=lambda r: r["n"])
+                run["pace"] = base["pace"] * reference[run["n"]] / reference[base["n"]]
+    left_s = lambda r: (pairs - r["done"]) * (r["pace"] or 0.0) + (RUN_OVERHEAD_S if r["state"] == "waiting" else 0.0)
+
+    total_runs, total_reaches = len(runs), len(runs) * pairs
+    runs_done = sum(1 for r in runs if r["state"] == "done")
+    reaches_done = sum(min(r["done"], pairs) for r in runs)
+    lines = ["Resolution study: TIAGo %d-%d DoF at %d NEST steps, %d reaches per run (%d runs, %d reaches)"
+             % (dofs[0], dofs[-1], len(plan["settings"]), pairs, total_runs, total_reaches), ""]
+    if now is not None:
+        lines.append("Now:      %s tiago_%d_dof, reach %d/%d, last reach %s ago, this run about %s left"
+                     % (now["config"], now["n"], now["done"], pairs, clock(now["age"]), clock(left_s(now))))
+    elif runs_done == total_runs:
+        lines.append("Now:      every run done")
+    else:
+        lines.append("Now:      nothing running (%d runs left: experiments/supplementary/resolution/run.bash resumes)"
+                     % (total_runs - runs_done))
+    stopped = [r for r in runs if r["state"] == "stopped"]
+    if stopped:
+        lines.append("Stopped:  %s (no reach for 30 min; see logs/run.log)"
+                     % ", ".join("%s tiago_%d_dof" % (r["config"], r["n"]) for r in stopped))
+    lines.append("Overall:  %s %d/%d runs, %d/%d reaches, about %s left (estimate)"
+                 % (bar(reaches_done / float(total_reaches), 24), runs_done, total_runs, reaches_done, total_reaches,
+                    clock(sum(left_s(r) for r in runs))))
+    lines += ["", "%-15s %-10s %-10s %-14s %-16s %s" % ("step", "runs done", "runs left", "reaches done", "reached target",
+                                                       "time left")]
+    for config in plan["settings"]:
+        mine = [r for r in runs if r["config"] == config]
+        d = sum(1 for r in mine if r["state"] == "done")
+        reaches = sum(min(r["done"], pairs) for r in mine)
+        reached = sum(r["reached"] for r in mine)
+        lines.append("%-15s %-10s %-10d %-14s %-16s %s" % (config, "%d/%d" % (d, len(mine)), len(mine) - d,
+                                                           "%d/%d" % (reaches, len(mine) * pairs),
+                                                           "%d/%d" % (reached, reaches) if reaches else "-",
+                                                           "done" if d == len(mine) else "about " + clock(sum(left_s(r) for r in mine))))
+    lines += ["", "Each run (runs in this order):"]
+    for r in runs:
+        detail = "" if r["age"] is None or r["state"] == "done" else "last reach %s ago" % clock(r["age"])
+        reached = "reached %2d" % r["reached"] if r["done"] else "          "
+        lines.append("%-15s tiago_%d_dof %-8s %s %2d/%d  %s  %s" % (r["config"], r["n"], r["state"],
+                                                                 bar(r["done"] / float(pairs), 12), r["done"], pairs,
+                                                                 reached, detail))
     return "\n".join(lines)

@@ -4,7 +4,7 @@
 #   docker/run.bash nest [--image baselines] [--cuda] [--out DIR] -- COMMAND        one-shot, no network
 #        [--rapl] [--cpuset CPUS] [--memory SIZE]       measurement options (experiments.energy)
 #   docker/run.bash sim  [--port 8765] [--out DIR] -- COMMAND                      the same, with one port published on localhost
-#   docker/run.bash gazebo up NAME [--image baselines] [--cuda] [--gpu] [--port 8765] [--out DIR]
+#   docker/run.bash gazebo up NAME [--image baselines] [--cuda] [--gpu] [--port 8765] [--out DIR] [--cpuset CPUS]
 #                                                       start Gazebo with the TIAGo in an empty world, in the background
 #   docker/run.bash gazebo exec NAME -- COMMAND        run a command beside that Gazebo (ROS, NEST and this repo set up)
 #   docker/run.bash gazebo down NAME                   stop it
@@ -55,9 +55,10 @@ if [[ $mode == gazebo ]]; then
     action=${1:-}; name=${2:-}; shift 2 || die 'gazebo needs: up NAME, exec NAME -- COMMAND, or down NAME'
     case "$action" in
     up)
-        gpu=0; cuda=0; image=model; out=; port=8765
+        gpu=0; cuda=0; image=model; out=; port=8765; cpuset=
         while (($#)); do
             case "$1" in
+                --cpuset) cpuset=$2; shift 2 ;;
                 --gpu) gpu=1; shift ;;
                 --cuda) cuda=1; shift ;;
                 --image) image=$2; shift 2 ;;
@@ -76,6 +77,7 @@ if [[ $mode == gazebo ]]; then
               -p "127.0.0.1:$port:$port" -v "$repo_dir:/work"
               -v "$repo_dir/robots/tiago/gazebo/ring_ik.world:/tiago_public_ws/src/pal_gazebo_worlds/worlds/ring_ik.world:ro")
         [[ -z $out ]] || { mkdir -p "$out"; args+=(-v "$(cd "$out" && pwd -P):/out"); }
+        [[ -z $cpuset ]] || args+=(--cpuset-cpus "$cpuset" --cgroup-parent bench.slice)
         if ((gpu)); then
             [[ -n ${DISPLAY:-} ]] || die '--gpu needs a desktop session (DISPLAY)'
             xauth_file=$(mktemp /tmp/ring-se3-xauth.XXXXXX)
@@ -114,8 +116,10 @@ PY
         # with a terminal, Ctrl-C reaches the command inside the container (without one it would keep running there)
         tty=(); [[ -t 0 ]] && tty=(-t)
         # one stream here (a terminal merges them): progress comes line by line, which the banner filter passes as it comes
+        set +e
         docker exec -i "${tty[@]}" -e "REACHING_PROGRESS=${REACHING_PROGRESS:-lines}" "$name" bash -c "$setup && $1" 2>&1 \
-            | grep --line-buffered -v -E "$banner" || true
+            | grep --line-buffered -v -E "$banner"
+        exit "${PIPESTATUS[0]}"                     # the command's own exit status
         ;;
     down) docker stop "$name" >/dev/null && echo "stopped $name" ;;
     *) die "unknown gazebo action $action (up, exec, down)" ;;

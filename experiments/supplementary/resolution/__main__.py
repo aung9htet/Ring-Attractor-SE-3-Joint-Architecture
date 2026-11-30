@@ -68,13 +68,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "select":
         print("selected:", select())
         return 0
-    shown = 0
+    import shutil
     while True:
         block = time.strftime("%Y-%m-%d %H:%M:%S") + "\n" + status_text()
-        if args.watch and sys.stdout.isatty() and shown:
-            sys.stdout.write("\033[%dF\033[J" % shown)
+        if args.watch and sys.stdout.isatty():
+            rows = shutil.get_terminal_size().lines
+            if block.count("\n") + 2 > rows:                # too tall to redraw in place: the summary only
+                block = block.split("\n\nEach run")[0] + "\n\n(the list of every run: a taller window, or no --watch)"
+            sys.stdout.write("\033[H\033[2J")              # clear and redraw, never scrolling
         print(block, flush=True)
-        shown = block.count("\n") + 1
         if not args.watch:
             return 0
         try:

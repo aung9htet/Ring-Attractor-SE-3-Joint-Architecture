@@ -93,10 +93,10 @@ DOF_COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
 
 
 def energy_path(controller: str, n: int, device: str = "cpu") -> str:
-    """The result file a Fig. 6c, d series is drawn from. The RAK model on the CPU: the inference configuration
-    ``ring_attractor_kinematics/configuration/inference/selected.yaml`` names (the resolution study's
-    ``results/<selected>/tiago_<n>_dof.json``: the fastest step that reaches as well as the paper's runs), or, before
-    one is selected, the paper's runs. Everything else: ``results/energy/``."""
+    """The result file a Fig. 6c, d series is drawn from. The RAK model on the CPU: the inference settings
+    ``experiments/supplementary/resolution/selected.yaml`` names (the resolution study's
+    ``results/supplementary/resolution/<selected>/tiago_<n>_dof.json``: the coarsest step that reaches as well as the
+    paper's runs), or, before one is selected, the paper's runs. Everything else: ``results/energy/``."""
 
     if controller == "rak" and device == "cpu" and os.path.exists(SELECTED):
         import yaml

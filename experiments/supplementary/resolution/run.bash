@@ -47,12 +47,16 @@ fi
 source $study/tune/settings.env
 say "tuned: $TUNED_THREADS threads, OpenMP '${TUNED_OMP}'"
 for settings in $(python3 -c "import yaml; print(' '.join(yaml.safe_load(open('$study/experiment.yaml'))['settings']))"); do
-    say "start $settings"
-    if container "${TUNED_OMP:+export $TUNED_OMP; }python3 -B -m $module run --settings $settings --threads $TUNED_THREADS"; then
-        say "done $settings"
-    else
-        say "FAILED $settings (run this script again to resume)"
-    fi
+    # one container per DoF, as run_all.bash: each run checks its CPUs before NEST starts (NEST's OpenMP binding then
+    # narrows the process to one core, so a second run in the same process would see the wrong CPUs)
+    for n in 1 2 3 4 5 6 7; do
+        say "start $settings tiago_${n}_dof"
+        if container "${TUNED_OMP:+export $TUNED_OMP; }python3 -B -m $module run --settings $settings --dof $n --threads $TUNED_THREADS"; then
+            say "done $settings tiago_${n}_dof"
+        else
+            say "FAILED $settings tiago_${n}_dof (run this script again to resume)"
+        fi
+    done
 done
 python3 -m $module table
 python3 -m $module select && say "selected: $(sed -n 's/^selected: //p' $study/selected.yaml)"
