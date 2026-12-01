@@ -14,25 +14,12 @@ to read them, not NEST, Docker or the rest of this repository.
 
 These are the default networks, without predictive encoding.
 
-## Get them
-
-They are ordinary files in this repository (no Git LFS), so a normal `git clone` includes them. To get only this folder
-and the few files at the top of the repository:
-
-```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/aung9htet/Ring-Attractor-SE-3-Joint-Architecture.git
-cd Ring-Attractor-SE-3-Joint-Architecture
-git sparse-checkout set weights
-python3 weights/load.py --check         # every file: checksum, sizes and node ids
-```
-
-For another branch, add `--branch NAME` to `git clone`.
-
 ## Read one
 
 ```bash
 python3 weights/load.py                 # the networks here
 python3 weights/load.py tiago_7_dof     # what is in one
+python3 weights/load.py --check         # check every file: checksum, sizes and node ids
 ```
 
 ```python

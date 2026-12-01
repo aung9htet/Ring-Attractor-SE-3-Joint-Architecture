@@ -37,7 +37,7 @@ is a run's own (it sets only the random input trains).
 ## Towards SpiNNaker2
 
 The trained networks are in [weights/](../weights/README.md) in a plain form for another simulator or the chip: how to
-get them, read them and check them is there. `python -m rak_training export NAME` writes one again.
+read them and check them is there. `python -m rak_training export NAME` writes one again.
 
 - `config.json` (readable): the arm and task, timing, neuron models and their parameters, every group of nodes, and the
   inputs and outputs with how to encode and decode them.
