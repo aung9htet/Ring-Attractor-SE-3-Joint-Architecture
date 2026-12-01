@@ -1,6 +1,6 @@
 """The resources a result is defined for: ``machine.env`` (what was asked), the hardware, and what the run had.
 
-Every result file stores ``resources()`` under ``"resources"``; ``results/resources.json`` lists, for the whole
+Every result file stores ``resources()`` under ``"resources"``; ``results/energy/resources.json`` lists, for the whole
 results folder, the set-up and which files were measured with it. A run does not add reaches to a file measured on
 other resources (``same_set_up``).
 """
@@ -12,6 +12,8 @@ import platform
 from typing import Any, Dict, List
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+#: where every run is written and read (run, status, compare)
+RESULTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "results", "energy")
 SET_UP_KEYS = ("BENCH_CPUS", "RESERVED_CPUS", "HOST_CPUS", "THREADS", "MEMORY", "BOOST", "GOVERNOR", "IDLE_S",
                "IDLE_AROUND_S", "REACH_S")
 

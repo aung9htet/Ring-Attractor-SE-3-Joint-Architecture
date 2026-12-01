@@ -21,10 +21,9 @@ import sys
 import time
 from typing import List, Optional
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 #: (controller, DoF): 6c is the RAK model on TIAGo 1-7 DoF; 6d every controller on TIAGo 7-DoF
 RUNS = [("rak", n) for n in range(1, 8)] + [(c, 7) for c in ("dls_ik", "ccd_ik", "mpc_nn_dynamics", "pets")]
-from .machine import config  # noqa: E402
+from .machine import RESULTS, config  # noqa: E402
 
 MACHINE = config()                                     # machine.env: the defaults of run
 PAIRS = int(MACHINE.get("PAIRS", 5))
@@ -41,7 +40,7 @@ def status_text() -> str:
     from benchmark.progress import bar, clock
     lines = ["Energy benchmark, TIAGo (kinematic arm), %d reaches per run" % PAIRS, ""]
     for controller, n in RUNS:
-        path = os.path.join(HERE, "results", "%s_tiago%d.json" % (controller, n))
+        path = os.path.join(RESULTS, "%s_tiago%d.json" % (controller, n))
         done, age = 0, None
         if os.path.exists(path):
             try:
@@ -67,7 +66,7 @@ def compare_text() -> str:
     """One line per result file: ms/s, J/s (total and above baseline; paced for the CPU), the resources it is for."""
 
     from . import metrics
-    folder = os.path.join(HERE, "results")
+    folder = RESULTS
     lines = ["%-34s %7s %9s %11s %11s %11s  %s" % ("file", "reaches", "ms/s", "J/s total", "J/s above", "J/s paced", "resources"),
              "%-34s %7s %9s %11s %11s %11s" % ("", "", "(1000=RT)", "", "baseline", "total")]
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
@@ -102,7 +101,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--even-idle-bins", action="store_true",
                         help="idle recordings in even bins that take --idle-around-s (power.idle_trace)")
     parser.add_argument("--settings", default=None, help="the RAK model's inference settings (rak_inference/settings/; default paper)")
-    parser.add_argument("--results-dir", default=None, help="write <dir>/tiago_<n>_dof.json instead of results/")
+    parser.add_argument("--results-dir", default=None, help="write <dir>/tiago_<n>_dof.json instead of results/energy/")
     parser.add_argument("--any-resources", action="store_true",
                         help="run on a machine not set up as machine.env says (recorded in the result file)")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)

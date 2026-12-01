@@ -64,7 +64,7 @@ run on the GPU.
 
 ## Quick start
 
-Train one network, then run one reach of the 4-DoF TIAGo arm (a few minutes). `RESULTS_ROOT` keeps the new run in
+Train one network, then run one reach of the 4-DoF TIAGo arm (one to two minutes). `RESULTS_ROOT` keeps the new run in
 `outputs/`, which Git ignores, so it never touches the stored results:
 
 ```bash
@@ -123,8 +123,9 @@ docker/run.bash nest -- 'python3 -B -m analysis figure fig4'         # or one fi
 - **Kinematic arm:** the RAK runs depend on the NEST version, the kernel seed and the thread count. Keep the model image
   (NEST 3.4) and 8 threads.
 - **Gazebo and MuJoCo:** the simulators vary between runs, so errors and the number of targets reached can change slightly.
-- **Energy and time:** these depend on the CPU and what else is running. The energy and NEST-step RAK runs in Fig. 6c, d use
-  NEST 3.10, compiled for the CPU (the fast image).
+- **Energy and time:** these depend on the CPU and what else is running. The RAK results in Fig. 6c, d are the NEST-step
+  study's 0.1 ms runs, on NEST 3.10 compiled for the CPU (the fast image). The RAK files in `results/energy/` are earlier
+  runs on NEST 3.4 and are not drawn.
 - **Time to reach:** score new reaching runs as the stored ones before comparing times ([benchmark](benchmark/README.md#the-reaching-task)).
 
 ## Repository layout

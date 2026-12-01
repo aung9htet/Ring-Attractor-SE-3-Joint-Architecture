@@ -29,6 +29,6 @@ robots/ur5e/docker/run.bash exec try-ur5e -- 'RESULTS_ROOT=/work/outputs python3
 robots/ur5e/docker/run.bash down try-ur5e
 ```
 
-Train the network an experiment needs first (`rak_robot_config/`). `benchmark --help` in each command lists its options.
+Train the network an experiment needs first (`rak_robot_config/`). `python3 -B -m experiments.rak benchmark --help` lists the options of the RAK experiments.
 
 The order, and how to draw the figures afterwards: the main [README](../README.md), "Reproduce the paper".

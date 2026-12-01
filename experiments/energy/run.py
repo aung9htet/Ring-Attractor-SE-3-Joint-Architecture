@@ -1,9 +1,9 @@
 """One run: a controller on ``tiago{n}`` (kinematic arm), the first ``pairs`` of the arm's test pairs, every reach
 metered tick by tick (latency, CPU package energy). The package's idle power is measured before the run.
 
-``results/<controller>_tiago{n}[_<device>].json``, written after every reach; running again goes on where it stopped.
+``results/energy/<controller>_tiago{n}[_<device>].json``, written after every reach; running again goes on where it stopped.
 Each file says what resources it was measured on (``"resources"``, from ``machine.resources``), and
-``results/resources.json`` lists them for the whole folder. A run refuses to start on a machine that is not as
+``results/energy/resources.json`` lists them for the whole folder. A run refuses to start on a machine that is not as
 ``machine.env`` sets it up (``any_resources`` overrides, and the file then says so), and never adds reaches to a file
 measured on other resources.
 """
@@ -15,10 +15,9 @@ import os
 import time
 from typing import Any, Dict, List, Optional
 
-from .controllers import HERE, make_loop
-from .machine import load, resources, same_set_up
+from .controllers import make_loop
+from .machine import RESULTS, load, resources, same_set_up
 
-RESULTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "results", "energy")
 KEEP = ("reached", "final_error_deg", "final_error_reach", "duration_s")
 
 
@@ -69,7 +68,7 @@ def run(controller: str, n: int, pairs: int = 30, threads: int = 8, device: str 
     ``even_idle_bins``: the idle recordings in even bins that take ``idle_around_s`` (power.idle_trace); the file
     then says ``"idle_bins": "even"``. ``settings``: the RAK model's inference settings (controllers.make_loop); settings
     on the fast image is measured on machine.env's fast set-up (FAST_CPUS). ``results_dir``: write
-    ``<results_dir>/tiago_<n>_dof.json`` instead of ``results/<controller>_tiago<n>.json``."""
+    ``<results_dir>/tiago_<n>_dof.json`` instead of ``results/energy/<controller>_tiago<n>.json``."""
 
     from benchmark.runner import test_pairs, tick_progress
     from benchmark.closed_loop import trial_row

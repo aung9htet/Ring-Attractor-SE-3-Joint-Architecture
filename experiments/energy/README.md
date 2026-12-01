@@ -77,7 +77,7 @@ experiments/energy/
   meter.py          per tick: latency and energy around the controller's two hooks
   controllers.py    the five controllers on TIAGo's kinematic arm (RAK: rak_robot_config through rak_inference)
   run.py            one run (a controller, a DoF), resumable -> results/energy/<controller>_tiago<n>.json
-  __main__.py       python -m experiments.energy run | status
+  __main__.py       python -m experiments.energy run | status | compare
   run_all.bash      every run, one after another, then Fig. 6
 results/energy/     per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
     resources.json  the whole folder: each set-up of resources, and the files measured with it
