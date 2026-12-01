@@ -1,12 +1,13 @@
 """A trained network in a plain form for other simulators and hardware (SpiNNaker2): ``python -m rak_training export
-NAME`` writes ``rak_robot_config/NAME/trained/export/``:
+NAME`` writes ``weights/NAME/`` (weights/README.md):
 
 ``config.json`` (readable): the arm and task, timing, neuron models and their parameters, every group of nodes, and the
 inputs and outputs with how to encode and decode them (rak_inference/README.md explains each).
 
 ``weights.npz``: every node (model, per-node parameters), every synapse in CSR form by source (``indptr`` over node
 ids, ``target``, ``weight`` in pA, ``delay`` and ``receptor`` where they vary; float64, as NEST holds them), and the
-goal-position encoders.
+goal-position encoders. Compressed with LZMA, which ``numpy.load`` reads as any other ``.npz``; the same network gives
+the same file.
 
 The network is the trained one (``rak_inference.load``: the recorded build replayed), read back from NEST at time 0:
 nothing is simulated before. Per 50 ms tick the host then only writes inputs and reads outputs, which is what
@@ -15,14 +16,17 @@ nothing is simulated before. Per 50 ms tick the host then only writes inputs and
 
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import os
 import time
+import zipfile
 from typing import Any, Dict, List
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+WEIGHTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "weights")
 CHUNK = 2000                       # source nodes per GetConnections call
 #: per-node parameters kept for each model (everything that sets the dynamics; the rest are NEST bookkeeping)
 NEURON_PARAMS = ("C_m", "E_L", "I_e", "V_m", "V_min", "V_reset", "V_th", "t_ref", "tau_m")
@@ -37,6 +41,32 @@ def ring_map(mapping: Any) -> Dict[str, Any]:
             "circular": bool(mapping.circular), "arc_fraction": float(mapping.arc_fraction)}
 
 
+def save_arrays(path: str, arrays: Dict[str, np.ndarray]) -> None:
+    """An ``.npz`` compressed with LZMA, without times of writing in it (the same arrays give the same bytes)."""
+
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_LZMA) as archive:
+        for name, array in arrays.items():
+            stream = io.BytesIO()
+            np.lib.format.write_array(stream, np.asanyarray(array), allow_pickle=False)
+            entry = zipfile.ZipInfo(name + ".npy", date_time=(1980, 1, 1, 0, 0, 0))
+            entry.compress_type = zipfile.ZIP_LZMA
+            archive.writestr(entry, stream.getvalue())
+
+
+def write_checksums(folder: str = WEIGHTS) -> None:
+    """``weights/SHA256SUMS`` for every network there (``sha256sum -c`` reads it)."""
+
+    lines = []
+    for name in sorted(os.listdir(folder)):
+        for file in ("config.json", "weights.npz"):
+            path = os.path.join(folder, name, file)
+            if os.path.exists(path):
+                with open(path, "rb") as stream:
+                    lines.append("%s  %s/%s\n" % (hashlib.sha256(stream.read()).hexdigest(), name, file))
+    with open(os.path.join(folder, "SHA256SUMS"), "w", encoding="utf-8") as stream:
+        stream.writelines(lines)
+
+
 def ids(collection: Any) -> List[int]:
     return [int(i) for i in collection.tolist()]
 
@@ -45,7 +75,6 @@ def export(config_name: str) -> str:
     import nest
 
     from benchmark.geometry.chains import workspace
-    import rak_robot_config
     from rak_inference.load import load
     from rak_training.model.neurons.ring_layout import STIMULUS_HALF_WIDTH, STIMULUS_RATE_HZ, STIMULUS_WEIGHT
 
@@ -142,11 +171,13 @@ def export(config_name: str) -> str:
                                  "in id order), indptr/target/weight[/delay][/receptor] (CSR synapses by source id; ids "
                                  "start at 1, indptr is indexed by id - 1), goal_source_<i>/gain_x and /bias"},
     }
-    folder = os.path.join(rak_robot_config.load(config_name).trained, "export")
+    folder = os.path.join(WEIGHTS, config_name)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "config.json"), "w", encoding="utf-8") as stream:
         json.dump(config, stream, indent=1)
-    np.savez_compressed(os.path.join(folder, "weights.npz"), **arrays)
+        stream.write("\n")
+    save_arrays(os.path.join(folder, "weights.npz"), arrays)
+    write_checksums()
     print("%s: %d neurons, %d synapses, %.0f MB, %.0f s" % (chain.name, config["neurons"], config["synapses"],
                                                           os.path.getsize(os.path.join(folder, "weights.npz")) / 1e6, time.time() - started),
           flush=True)

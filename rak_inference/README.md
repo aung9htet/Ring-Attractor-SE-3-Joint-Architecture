@@ -36,8 +36,8 @@ is a run's own (it sets only the random input trains).
 
 ## Towards SpiNNaker2
 
-`python -m rak_training export NAME` writes `rak_robot_config/NAME/trained/export/`: the trained network in a plain
-form for another simulator or the chip.
+The trained networks are in [weights/](../weights/README.md) in a plain form for another simulator or the chip: how to
+get them, read them and check them is there. `python -m rak_training export NAME` writes one again.
 
 - `config.json` (readable): the arm and task, timing, neuron models and their parameters, every group of nodes, and the
   inputs and outputs with how to encode and decode them.
@@ -83,7 +83,7 @@ same for any back end.
 - **Synapses:** static, as trained. Every delay is 1 ms.
 - **Input generators:** 2,000 Poisson generators (7 DoF), all inputs: their rates are set by the host every tick (0 at start).
 
-## What the host does each tick (the formulas are also in `trained/export/config.json`; `RakModel.encode` / `decode` implement them)
+## What the host does each tick (the formulas are also in `weights/NAME/config.json`; `RakModel.encode` / `decode` implement them)
 
 - **Encode joint angles.** For each joint k, find its ring position p = `position(map, q_k)`:
   - circular ring: `(q mod 2π) / 2π · size`;

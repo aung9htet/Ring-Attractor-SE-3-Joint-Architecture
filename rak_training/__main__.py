@@ -4,7 +4,7 @@
                               the decoders every network is built with (rak_training/calibration/artifacts/; ~75 min)
     train NAME [NAME ..] | all    build rak_robot_config/NAME and save it to rak_robot_config/NAME/trained/
     verify NAME [NAME ..] | all   is trained/ exactly the build? every connection and every output of 60 ticks
-    export NAME [NAME ..] | all   trained/ in a plain form for other hardware (SpiNNaker2): trained/export/
+    export NAME [NAME ..] | all   trained/ in a plain form for other hardware (SpiNNaker2): weights/NAME/
 """
 
 from __future__ import annotations

@@ -188,7 +188,7 @@ The CPU side here is measured the same way in every respect that matters:
 | | CPU (this folder) | SpiNNaker2 run, to be comparable |
 |---|---|---|
 | **Task** | `tiago{n}`, the first `PAIRS` test pairs, kinematic arm, 50 ms control tick | the same, through `rak_inference.RakModel`'s lean loop with a SpiNNaker2 back end (`encode` / `step` / `decode`) |
-| **Network** | `rak_robot_config/tiago_<n>_dof/trained/` | the same network: `trained/export/` (`python -m rak_training export`) |
+| **Network** | `rak_robot_config/tiago_<n>_dof/trained/` | the same network: `weights/tiago_<n>_dof/` ([weights](../../weights/README.md)) |
 | **`latency_s`** per control tick | wall time of `targets()` + `advance()`: encoding the inputs, one 50 ms network step, decoding the targets | wall time from sending one tick's inputs to having its decoded targets, host↔board transfers included |
 | **`energy_j`** per control tick | the CPU package, over that same window, total (baseline included) | the chip total over that window, all voltage domains |
 | **`idle_w`** | the package with nothing of ours running, 10 s before each run | the chip with the network loaded and the cores asleep, on the same meter |

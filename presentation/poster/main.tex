@@ -1,0 +1,168 @@
+% RAK poster: A0, portrait.
+% Overleaf: New Project > Upload Project > poster_overleaf.zip, then Recompile (compiler: pdfLaTeX).
+% The text is all in this file; the pictures are in figures/.
+
+\RequirePackage{fix-cm}
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,left=26mm,right=26mm,top=0mm,bottom=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{textcomp}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---- Fill these in (an empty one is not printed) ----
+\newcommand{\posterauthors}{}        % for example: First Author, Second Author
+\newcommand{\posterplace}{}          % for example: Department, University
+\newcommand{\postercode}{github.com/aung9htet/Ring-Attractor-SE-3-Joint-Architecture}
+
+% ---- Colours (the same as the paper's figures) ----
+\definecolor{ink}{HTML}{1B2A33}
+\definecolor{muted}{HTML}{5B6B75}
+\definecolor{dark}{HTML}{0B3D45}
+\definecolor{pale}{HTML}{EEF4F5}
+\definecolor{state}{HTML}{087F8C}
+\definecolor{goal}{HTML}{B8780B}
+\definecolor{correction}{HTML}{6F42AE}
+\color{ink}
+
+\newcommand{\degree}{\textdegree\kern0.15em}
+
+% ---- Text sizes ----
+\newcommand{\bodysize}{\fontsize{25}{34}\selectfont}
+\newcommand{\stepsize}{\fontsize{22.5}{30}\selectfont}
+\newcommand{\notesize}{\fontsize{19}{25}\selectfont}
+\newcommand{\heading}[1]{{\fontsize{42}{50}\selectfont\bfseries\color{dark}#1\par}\vspace{5mm}}
+\newcommand{\note}[1]{{\notesize\color{muted}#1\par}}
+
+% \step{colour}{title}{picture}{text}
+\newcommand{\step}[4]{%
+  \begin{minipage}[t]{150mm}\raggedright
+    {\color{#1}\rule{\linewidth}{2mm}}\par\vspace{4mm}
+    {\fontsize{29}{35}\selectfont\bfseries\color{#1}#2\par}\vspace{4mm}
+    \begin{minipage}[c][82mm][c]{\linewidth}\centering
+      \includegraphics[width=\linewidth,height=82mm,keepaspectratio]{#3}%
+    \end{minipage}\par\vspace{3mm}
+    {\stepsize#4\par}
+  \end{minipage}}
+
+% \result{title}{picture}{text}{note}
+\newcommand{\result}[4]{%
+  \begin{minipage}[t]{384mm}\raggedright
+    \heading{#1}#2\par\vspace{4mm}
+    {\bodysize#3\par}\vspace{3mm}\note{#4}
+  \end{minipage}}
+
+% \robot{picture}{name}{DoF}{targets reached}
+\newcommand{\robot}[4]{%
+  \begin{minipage}[t]{91mm}\centering
+    \includegraphics[width=\linewidth]{#1}\par\vspace{3mm}
+    {\stepsize#2\par #3\par}\vspace{2mm}
+    {\fontsize{34}{38}\selectfont\bfseries\color{state}#4/30\par}
+  \end{minipage}}
+
+\begin{document}
+\bodysize
+
+% ======== Title ========
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[dark] (current page.north west) rectangle ([yshift=-116mm]current page.north east);
+  \fill[pale] (current page.south west) rectangle ([yshift=92mm]current page.south east);
+  \node[anchor=west,text=white,inner sep=0] at ([xshift=26mm,yshift=-58mm]current page.north west) {\begin{minipage}{789mm}\raggedright
+    {\fontsize{92}{104}\selectfont\bfseries RAK: reaching a pose with spiking neurons\par}\vspace{9mm}
+    {\fontsize{37}{46}\selectfont Ring-attractor kinematics: a spiking network moves a robot arm's hand to a goal position and orientation\par}%
+    \ifx\posterauthors\empty\else\vspace{7mm}{\fontsize{30}{37}\selectfont\posterauthors\par}\fi
+    \ifx\posterplace\empty\else\vspace{2mm}{\fontsize{25}{31}\selectfont\posterplace\par}\fi
+  \end{minipage}};
+  % ======== Foot ========
+  \node[anchor=north west,inner sep=0] at ([xshift=26mm,yshift=80mm]current page.south west) {\begin{minipage}[t]{372mm}\raggedright
+    \heading{What it shows}
+    {\bodysize One spiking network can represent an arm, find its error and share the correction among the joints, in closed
+    loop and on different robots.\par}\vspace{4mm}
+    {\stepsize\bfseries\color{state}\href{https://\postercode}{\postercode}\par}\end{minipage}};
+  \node[anchor=north west,inner sep=0] at ([xshift=431mm,yshift=80mm]current page.south west) {\begin{minipage}[t]{384mm}\raggedright
+    \heading{Limits and next steps}
+    {\bodysize RAK is less accurate than the other controllers tested. The 7-DoF network needs about 4.7~s of computing on
+    a CPU for each second of movement (NEST 3.10). Everything here is in simulation. Next: neuromorphic hardware
+    (SpiNNaker2).\par}\end{minipage}};
+\end{tikzpicture}%
+\vspace*{128mm}
+
+% ======== Circuit and idea ========
+\begin{minipage}[t]{412mm}\vspace{0pt}\raggedright
+  \heading{The circuit}
+  \includegraphics[width=\linewidth]{circuit.pdf}\par\vspace{3mm}
+  \note{Teal: state. Gold: goal. Purple: correction. Blue: predictive encoding (optional). Coloured labels and dashed boxes:
+  what is stopped in the joint-loss tests. Numbers: groups of neurons (Fig.~1e of the paper).}
+\end{minipage}\hfill
+\begin{minipage}[t]{361mm}\vspace{0pt}\raggedright
+  \heading{The task}
+  Move the hand to a goal position and turn it to a goal orientation, both at once. A target counts as reached when the
+  hand ends within 5\degree{} and 5\% of the arm's reach (40.3~mm for TIAGo's 7-DoF arm).\par
+  \vspace{10mm}
+  \heading{The idea}
+  \begin{itemize}[leftmargin=10mm,labelsep=4mm,itemsep=5mm,topsep=0mm,parsep=0mm,label={\color{state}\textbullet}]
+    \item \textbf{Represent} the arm with spikes: joint angles on rings, the hand's position on sheets.
+    \item \textbf{Compare} the hand with the goal to get the error.
+    \item \textbf{Share} the error among the joints, from base to wrist, every 50~ms.
+    \item \textbf{No training on reaching:} the wiring comes from the arm's geometry. TIAGo's 7-DoF arm needs 69,036
+      neurons and 38.5 million synapses.
+  \end{itemize}
+  \vspace{9mm}
+  \begin{minipage}[t]{117mm}\centering\includegraphics[width=\linewidth]{moment0.jpg}\par\vspace{2mm}{\stepsize 0.1~s}\end{minipage}\hfill
+  \begin{minipage}[t]{117mm}\centering\includegraphics[width=\linewidth]{moment1.jpg}\par\vspace{2mm}{\stepsize 2.0~s}\end{minipage}\hfill
+  \begin{minipage}[t]{117mm}\centering\includegraphics[width=\linewidth]{moment2.jpg}\par\vspace{2mm}{\stepsize 6.0~s}\end{minipage}
+  \par\vspace{5mm}
+  \note{One reach by RAK (TIAGo 7 DoF, Gazebo, the first test target). Gold: the goal's position (star) and orientation
+  (lines). Teal: the hand's pose, and its path so far.}
+\end{minipage}
+
+\vspace{13mm}
+% ======== How it works ========
+\heading{How it works: one moment of that reach (2.0 s)}
+\step{state}{1. Joint angles}{rings.pdf}{Each joint angle is a bump of spikes on its own ring of 200 neurons. The bump moves as
+  the joint turns.}\hfill
+\step{state}{2. Hand pose}{sheets.pdf}{Spiking populations combine the angles into the hand's pose. Its position is a packet of
+  spikes on three sheets.}\hfill
+\step{goal}{3. Error}{compare.pdf}{The hand (teal) is compared with a goal (gold) that moves smoothly to the target (star). The
+  difference is the error.}\hfill
+\step{correction}{4. The cascade}{shares.pdf}{The error goes from base to wrist. Each joint takes the part it can correct and
+  passes on the rest.}\hfill
+\step{correction}{5. Joint targets}{targets.pdf}{The centre of the activity on each joint's second ring (purple) is its target.
+  The arm moves, and the loop repeats.}
+
+\vspace{15mm}
+% ======== Results ========
+\result{Reaching a pose}{\includegraphics[width=\linewidth]{reached.pdf}}{RAK reaches \textbf{28 of 30} targets, with or
+  without predictive encoding. Without it, the median final errors are 1.8\degree{} and 17~mm. Those of the four other
+  controllers are smaller (0.4--1.3\degree{}, 2.5--7.4~mm).}{TIAGo 7 DoF, Gazebo, one run per
+  controller. Reached: within 5\degree{} and 5\% of the arm's reach (40.3~mm) at the end.}\hfill
+\result{Predictive encoding corrects the lag}{\includegraphics[width=\linewidth]{estimate.pdf}}{The network's estimate of the hand
+  lags by about 0.2~s. Writing the joint angles ahead, by the commanded velocity, makes its error
+  \textbf{2.3 to 4.7 times smaller} on this path.}{Error of the hand's orientation estimate while moving, on
+  one path at three speeds. TIAGo 7 DoF, forward kinematics only.}
+
+\vspace{13mm}
+\result{One joint stuck}{\includegraphics[width=\linewidth]{stuck.pdf}}{With a joint stuck from the start and no controller told,
+  RAK reaches \textbf{14 of 30}, close to DLS IK and CCD IK (12 each). The learned controllers reach more
+  (20 and 22).}{TIAGo 7 DoF, Gazebo. On the kinematic arm, with a joint stuck at 2~s, RAK's other joints
+  rescued 34 of the 64 reaches that would otherwise have been missed (3 seeds).}\hfill
+\result{The same model on four robots}{\vspace{2mm}%
+  \robot{robot_tiago.jpg}{TIAGo}{7 DoF}{28}\hfill
+  \robot{robot_franka_fr3.jpg}{Franka Research 3}{7 DoF}{27}\hfill
+  \robot{robot_ur5e.jpg}{UR5e}{6 DoF}{21}\hfill
+  \robot{robot_kangaroo.jpg}{Kangaroo, left arm}{4 DoF}{25}\par\vspace{3mm}}{For another arm, the network is built again from its
+  geometry. The model itself stays the same.}{Targets reached. TIAGo, Franka and UR5e in Gazebo, Kangaroo in MuJoCo. The
+  pictures show the end of one example reach each.}
+
+\end{document}

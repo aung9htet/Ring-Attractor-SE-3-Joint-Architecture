@@ -13,7 +13,7 @@ rak_training/
   record.py       RecordingBackend: every NEST call of a build, in order, at full precision; replay
   state.py        the Python state a build leaves, saved for running (state.pkl)
   verify.py       is trained/ exactly the build? (every connection, every output of 60 ticks, the lean loop)
-  export.py       trained/ in a plain form for other hardware (trained/export/)
+  export.py       trained/ in a plain form for other hardware (weights/)
 ```
 
 ## Commands
@@ -23,7 +23,7 @@ rak_training/
 | `calibrate {value_populations \| bounded_readouts \| sheet_anchor \| ramp_readout \| shift_cells \| observer \| all}` | measure the decoders in NEST (stored in `calibration/artifacts/`; optional: they are in the repository) | ~75 min (all) |
 | `train NAME [NAME ..] \| all` | build each network and save `trained/` | 1–4 min each |
 | `verify NAME [NAME ..] \| all` | build it again, load `trained/` in another process, and compare every connection and every output of 60 ticks of moving inputs (and the lean loop's joint targets) | 5–20 min each |
-| `export NAME [NAME ..] \| all` | write `trained/export/` (rak_inference/README.md: "Towards SpiNNaker2") | ~3 min each |
+| `export NAME [NAME ..] \| all` | write `weights/NAME/` ([weights](../weights/README.md); the stored ones are in the repository) | ~3 min each |
 
 ## What training is
 

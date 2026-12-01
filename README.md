@@ -13,6 +13,10 @@ controllers it is compared with, every experiment, every result and the code tha
   network's lag.
 - **Robots:** TIAGo (1–7 DoF), Franka Research 3, UR5e, Kangaroo, and a synthetic arm.
 
+**See it:** the [video](presentation/presentation_video.mp4) (4 min) and the [poster](presentation/poster.pdf).
+**Use the network elsewhere** (for example on SpiNNaker2): the [trained weights](weights/README.md), which need only
+Python and NumPy to read.
+
 ## Results
 
 The 30 test targets of the TIAGo 7-DoF arm in Gazebo. A target is reached when the hand ends within 5° and 5% of reach
@@ -83,7 +87,8 @@ in order from the repository root. Runs resume where they stopped and show their
 `results/`, and a run that is already complete there is not run again: to make it again, set `RESULTS_ROOT` or move the stored
 file away first. Times are for an AMD Ryzen 9 7900X (12 cores) with 32 GB of RAM and an RTX 4070 Ti.
 
-**1. Train the RAK networks.** `trained/` is not in Git.
+**1. Train the RAK networks.** `trained/` is not in Git; the plain copies in [weights/](weights/README.md) are for other
+simulators and chips, not for these experiments.
 
 ```bash
 docker/run.bash nest -- 'python3 -B -m rak_training train all'       # every network
@@ -141,6 +146,8 @@ benchmark/         the task, the closed loop, the simulated arms, scoring and st
 experiments/       every experiment: its settings, runner and README
 analysis/          every figure, and the numbers behind each panel
 results/           every stored result
+weights/           the trained networks in a plain form, for SpiNNaker2 and other simulators or chips
+presentation/      the poster (LaTeX, for Overleaf) and the videos
 ```
 
 Each folder has its own README. To add a robot, see [robots](robots/README.md#adding-a-robot).
