@@ -45,7 +45,7 @@ numbers and the resources it was measured on. A file that cannot be compared is 
   - **RAK model:** the trained network `rak_robot_config/tiago_<n>_dof/` run by `rak_inference.RakModel`'s lean loop
     (the joint angles and goal in, the joint targets out) with inference settings (`--settings`, default `paper`:
     NEST 0.1 ms, `THREADS` threads (8)). The paper's RAK files here were measured with the earlier float32 export of the
-    same networks (`ExportedNetwork`, kept in the backup), which the lean loop replaces.
+    same networks (an older inference loop), which the lean loop replaces.
   - **DLS IK, CCD IK:** the repo's solvers, one thread.
   - **NN dynamics + MPC, PETS:** the trained models of the paper (`results/<name>/training/model.pt`) and their
     planners, PyTorch on the CPU with `THREADS` threads (`--device cuda` runs them on the GPU, whose power is not measured).
@@ -76,12 +76,11 @@ experiments/energy/
   power.py          the CPU's energy counter; idle power
   meter.py          per tick: latency and energy around the controller's two hooks
   controllers.py    the five controllers on TIAGo's kinematic arm (RAK: rak_robot_config through rak_inference)
-  run.py            one run (a controller, a DoF), resumable -> results/<controller>_tiago<n>.json
+  run.py            one run (a controller, a DoF), resumable -> results/energy/<controller>_tiago<n>.json
   __main__.py       python -m experiments.energy run | status
   run_all.bash      every run, one after another, then Fig. 6
-  results/          per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
+results/energy/     per run: its resources; per reach: reached, errors, idle_w, load, per tick latency_s and energy_j
     resources.json  the whole folder: each set-up of resources, and the files measured with it
-  logs/             run_all.bash's log (not committed)
 ```
 
 ## The machine set-up
@@ -122,11 +121,11 @@ How they are applied:
     programs were kept);
   - `as_set_up`, `differences`: whether the two agree, and if not, how.
 
-  Each reach also stores the load average. `results/resources.json` lists every set-up in the folder and the files
+  Each reach also stores the load average. `results/energy/resources.json` lists every set-up in the folder and the files
   measured with it.
 - **No mixing:** a run refuses to start unless the machine is as `machine.env` sets it up. `--any-resources` runs
   anyway, and the file then records the differences. A run also refuses to add reaches to a file measured on other
-  resources. Fig. 6c, d draws only files measured as set up, and its panel data `fig6cde_energy.csv` gives the
+  resources. Fig. 6c, d draws only files measured as set up, and its panel data `fig6cd_energy.csv` gives the
   resources of every curve.
 
 **What it does not cover:**
@@ -153,7 +152,7 @@ sudo experiments/energy/host.bash restore            # afterwards: the machine a
 
 On this machine all runs take about 6–7 hours, most of it PETS (about 3 h: 0.6 s of computing per 50 ms tick) and
 the RAK model with 6 and 7 joints (about 1.5 h). Runs never overlap, and running `run_all.bash` again after a stop
-goes on where it stopped. To measure again from scratch, move `results/` away first.
+goes on where it stopped. To measure again from scratch, move `results/energy/` away first.
 
 One run by hand, with the same set-up (the baselines image has NEST and PyTorch):
 
@@ -166,7 +165,7 @@ docker/run.bash nest --image baselines --rapl --cpuset "$BENCH_CPUS" --memory "$
 Options of `run` (defaults from `machine.env`): `--controller rak|dls_ik|ccd_ik|mpc_nn_dynamics|pets`, `--dof 7`,
 `1-7` or `2,4`, `--pairs`, `--threads`, `--device cpu|cuda`, `--idle-s`, `--max-minutes M`, `--any-resources`.
 
-Fig. 6 alone, from the results: `docker/run.bash nest -- 'python3 -B -m robot_comparison figure'`.
+Fig. 6 alone, from the results: `docker/run.bash nest -- 'python3 -B -m analysis figure fig6'`.
 
 ## The RAK model at other NEST steps
 
@@ -215,5 +214,5 @@ Points to keep in mind:
 
 Write it as `results/energy/rak_tiago{n}_spinnaker2.json`; `run.py`'s `run_path(controller, n, "spinnaker2")` gives the
 name. Then `python3 -m experiments.energy compare` checks it and prints it beside the CPU run, and
-`python -m robot_comparison figure` draws it: dashed in Fig. 6c, and as "RAK (SpiNNaker2)" in d and e
-(`ENERGY_CONTROLLERS` in `robot_comparison/figure.py`).
+`python -m analysis figure fig6` draws it: dashed in Fig. 6c, and as "RAK (SpiNNaker2)" in Fig. 6d
+(`ENERGY_CONTROLLERS` in `analysis/fig6.py`).

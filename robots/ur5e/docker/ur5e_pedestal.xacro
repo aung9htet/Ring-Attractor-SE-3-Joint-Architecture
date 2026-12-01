@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- ur_gazebo's urdf/ur.xacro, unchanged except world_joint: the base 0.8 m up, on a pedestal (ur5e_rak). -->
+<!-- ur_gazebo's urdf/ur.xacro, unchanged except world_joint: the base 0.8 m up, on a pedestal (robots/ur5e). -->
 <robot xmlns:xacro="http://wiki.ros.org/xacro" name="$(arg robot_model)_robot">
   <!--
     This is a top-level xacro instantiating the Gazebo-specific version of the
@@ -76,7 +76,7 @@
   <joint name="world_joint" type="fixed">
     <parent link="world"/>
     <child link="base_link"/>
-    <origin xyz="0 0 0.8" rpy="0 0 0"/>   <!-- ur5e_rak: on a 0.8 m pedestal (the arm reaches 0.58 m below its base) -->
+    <origin xyz="0 0 0.8" rpy="0 0 0"/>   <!-- robots/ur5e: on a 0.8 m pedestal (the arm reaches 0.58 m below its base) -->
   </joint>
 
   <link name="tool0_controller"/>

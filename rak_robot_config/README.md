@@ -30,9 +30,9 @@ Written by `python -m rak_training train NAME`:
 
 | File | What it holds |
 |---|---|
-| `network.npz` | every NEST call of the build, in order, at full precision: nodes and their parameters, connections (source, target, weight, delay, receptor) |
+| `network.npz`, `network.json` | every NEST call of the build, in order, at full precision: nodes and their parameters, connections (source, target, weight, delay, receptor) |
 | `groups.json` | every named group of neurons and its node ids: input and output rings, sheets, read-out cells, the classes that can be silenced |
-| `decoders.npz`, `network.json` | how to encode inputs and decode outputs and read-outs: ring maps, read-out weights, timing |
+| `state.pkl` | the Python state a build leaves, which `rak_inference` puts back on the replayed network: how to encode inputs and decode outputs |
 | `manifest.json` | the code version, the calibration it was built with, the NEST version, and a hash of every file |
 
 ## Adding a robot

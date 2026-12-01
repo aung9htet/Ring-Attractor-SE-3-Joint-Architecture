@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <launch>
-  <!-- ur_gazebo's launch/inc/load_ur.launch.xml, unchanged except the xacro: /opt/ur5e_pedestal.xacro (ur5e_rak). -->
+  <!-- ur_gazebo's launch/inc/load_ur.launch.xml, unchanged except the xacro: /opt/ur5e_pedestal.xacro (robots/ur5e). -->
   <arg name="robot_model" default="ur5e"/>
   <arg name="joint_limit_params" default="$(find ur_description)/config/ur5e/joint_limits.yaml"/>
   <arg name="kinematics_params" default="$(find ur_description)/config/ur5e/default_kinematics.yaml"/>

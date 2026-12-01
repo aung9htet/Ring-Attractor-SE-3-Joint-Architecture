@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <launch>
   <!-- ur_gazebo's ur5e_bringup.launch, unchanged except: the robot description with the base 0.8 m up
-       (/opt/load_ur5e_pedestal.launch.xml), no GUI, and a visual-only pedestal under the base (ur5e_rak). -->
+       (/opt/load_ur5e_pedestal.launch.xml), no GUI, and a visual-only pedestal under the base (robots/ur5e). -->
   <!--
     Main entry point for loading a single UR5e into Gazebo, in isolation, in the
     empty world.

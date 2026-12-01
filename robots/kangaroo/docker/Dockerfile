@@ -1,6 +1,6 @@
 # ROS 2 Humble + MuJoCo + PAL Kangaroo simulation, all from ROS apt binaries.
 # Copied from the SO-3 repo (docker/kangaroo/Dockerfile, origin/kangaroo-migration 39a3ad9); the launch file is copied last
-# so editing it keeps the NEST layer. Build: kangaroo_rak/docker/run.bash build
+# so editing it keeps the NEST layer. Build: robots/kangaroo/docker/run.bash build
 # Base pinned by digest (osrf/ros:humble-desktop, built 2026-09-10).
 FROM osrf/ros@sha256:fb07245b32187d74350be25323d8ad2f8ca5c25c325759911a1eff2267a49c1e
 
@@ -32,7 +32,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends xvfb && rm -rf 
 
 COPY kangaroo_sim.launch.py /opt/kangaroo_sim.launch.py
 
-# MuJoCo's Python bindings and software OpenGL, only for the set-up picture of Fig. 6a (kangaroo_rak/capture.py renders
+# MuJoCo's Python bindings and software OpenGL, only for the set-up picture of Fig. 6a (experiments/robots/capture.py renders
 # PAL's model off-screen; the simulation itself is PAL's mujoco_ros2_control, unchanged)
 RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6 python3-pip && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir mujoco==3.2.7

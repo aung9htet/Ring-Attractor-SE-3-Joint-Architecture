@@ -6,7 +6,7 @@ network in NEST to record the spikes drawn in Fig. 2.
 
 ## Order of work
 
-1. **Run the models** as in the main [README](../README.md) ("Reproducing everything"; experiments/README.md). This
+1. **Run the models** as in the main [README](../README.md) ("Reproduce the paper"; experiments/README.md). This
    fills `results/`. The repository already holds every run, so this step is
    needed only to reproduce them.
 2. **Run the analysis below**, inside the model image, from the repository root. Outputs go to `analysis/`.
@@ -62,7 +62,7 @@ scored at the trial's last sample: θ ≤ 5° and ‖Δp‖ ≤ 5% of reach (40.
 | Fig. 2 | `fig2` | `fig2_representation` | `derive`, `activity` | `illustrative_activity.npz`; RAK `held_pose/summary.json`; `common_path_traces.npz`; RAK `reach_kinematic/tiago7_seed1.json` (goal of target 0) | `fig2_*.csv` |
 | Fig. 3 | `fig3` | `fig3_reaching` | — | RAK `reach_gazebo/` (without and with predictive encoding); `dls_ik/`, `ccd_ik/`, `mpc_nn_dynamics/`, `pets/` `reach_gazebo/`; RAK `reach_kinematic/` (Supp. Table S3) | `fig3_*.csv`, `supp_rak_kinematic_plant.csv` (Table S3) |
 | Fig. 4 | `fig4` | `fig4_prediction` | `derive` | `common_path_traces.npz`; RAK `moving_estimate/summary.json`; every controller's `reach_gazebo/` (d, e); RAK `reach_kinematic/`, `reach_gain/`, `reach_gazebo/` (Supp. Table S4) | `fig4_*.csv`, `tableS4_predictive_encoding_paired.csv` (Table S4) |
-| Fig. 5 | `fig5` | `fig5_ablation` | `derive` | RAK `joint_loss/` (seeds 1–3, every condition); every controller's `reach_gazebo/` and `joint_loss_gazebo/` lock run (panel d, only runs stuck from the start; "not run yet" until `docker/run_tiago_stuck.bash` has run); RAK `reach_kinematic/tiago7_seed{2,3}.json` (intact reference); `sensitivity_metrics.json`; RAK `held_pose/summary.json` | `fig5_*.csv`, `ablation_counts.json` |
+| Fig. 5 | `fig5` | `fig5_ablation` | `derive` | RAK `joint_loss/` (seeds 1–3, every condition); every controller's `reach_gazebo/` and `joint_loss_gazebo/` lock run (panel d, only runs stuck from the start; "not run yet" until `experiments/baselines/run_stuck.bash` has run); RAK `reach_kinematic/tiago7_seed{2,3}.json` (intact reference); `sensitivity_metrics.json`; RAK `held_pose/summary.json` | `fig5_*.csv`, `ablation_counts.json` |
 | Supp. events of one reach | `supp_reach_events` | `supp_reach_events` | — | RAK `reach_gazebo/tiago7_seed1.json` (target 0) | `supp_reach_events_*.csv` |
 | Supp. supporting controls | `supp_supporting` | `supp_supporting` | — | RAK `reach_disturbance/`, `reach_gain/` | `supp_gain_*.csv`, `supp_push_recovery.csv` |
 | Supp. joint loss by joint and exact map | `supp_joint_loss` | `supp_joint_loss` | — | RAK `joint_loss/`, `joint_map/all.json` | `supp_joint_loss_*.csv`, `supp_joint_map.csv` |
@@ -73,7 +73,7 @@ scored at the trial's last sample: θ ≤ 5° and ‖Δp‖ ≤ 5% of reach (40.
 | Supp. chart poles | `supp_observer_pole` | `supp_observer_pole` | — | RAK `moving_estimate/summary.json` (`pole` path) | — |
 | Supp. exact-loop screening | `supp_screening` | `supp_screening` | — | RAK `screening/summary.json` | — |
 | Fig. 6 | `fig6` | `fig6_robots` | — | a: `robots/<robot>/setup.png`; b: TIAGo's `reach_gazebo/tiago7_seed1.json` and `results/robots/` (Franka, UR5e, Kangaroo left arm); c, d: `results/energy/` (the RAK model: the resolution study's selected settings once `experiments/supplementary/resolution/selected.yaml` exists, else the paper's runs) | `fig6b_reaches.csv`, `fig6cd_energy.csv` |
-| Supp. NEST step | `supp_resolution` | `supp_resolution` | the resolution study | `results/supplementary/resolution/`; the paper's `results/energy/rak_tiago{n}.json` | `supp_resolution.csv` |
+| Supp. NEST step | `supp_resolution` | `supp_resolution` | the resolution study | `results/supplementary/resolution/` | `supp_resolution.csv` |
 
 Examples:
 
@@ -95,4 +95,4 @@ docker/run.bash nest -- 'python3 -B -m analysis derive && python3 -B -m analysis
 | `architecture/` | Fig. 1: `snapshot.py` (the geometry), `figure1_art.py` and `figure1_population_strip.py` (glyphs), `draw_figure1_b_final.py` (composes a with the circuit b–d, its blue predictive-encoding marks, the Fig. 5 ablation badges and dashed outlines, and the motif numbers of e, as one SVG), `render_figure1_b_final.py` (PDF and PNG, with Chrome) |
 
 The analysis reads only `results/` and the repository's own packages (`benchmark`,
-`ring_attractor_kinematics`), so after a model is rerun, rerunning the analysis redraws every figure from the new runs.
+`experiments`, `rak_inference`, `rak_training`, `robots`), so after a model is rerun, rerunning the analysis redraws every figure from the new runs.

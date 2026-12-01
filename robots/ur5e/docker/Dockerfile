@@ -1,6 +1,6 @@
 # The model image of this repo (ROS Noetic, Gazebo 11, NEST 3.4 (commit 41892a5), Python 3.8; docker/image.env MODEL_IMAGE)
 # plus the official ROS packages of the Universal Robots UR5e (universal_robot: ur_description, ur_gazebo).
-# Build: ur5e_rak/docker/run.bash build
+# Build: robots/ur5e/docker/run.bash build
 ARG MODEL_IMAGE
 FROM ${MODEL_IMAGE}
 USER root

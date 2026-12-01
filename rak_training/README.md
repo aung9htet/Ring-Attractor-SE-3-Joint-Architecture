@@ -42,3 +42,17 @@ lesion silences named groups; `rak_inference.RakModel.silence`).
 
 A new robot needs no code here: `rak_robot_config/README.md` ("Adding a robot"). A configuration that needs something
 the default build does not do overrides one method of `Trainer`.
+
+## The cascade and CCD
+
+The RAK model decides how far each joint moves with a *cascade*:
+every 50 ms it goes through the joints from base to wrist; joint 1 takes the part of the remaining hand error (turn and
+offset) that its own axis can make, capped at its step limit; that part is subtracted from the error; joint 2 takes its
+share of what joint 1 left; and so on to the wrist. Spiking populations compute this. The idea comes from cyclic
+coordinate descent (CCD), the classical inverse-kinematics method that also moves one joint at a time, each correcting
+what the others left. The cascade is a linearised, single-sweep form of it run continuously in closed loop: each joint's
+share comes from its first-order effect (axis and lever) rather than an exact rotation with the pose recomputed, one sweep
+is made per tick rather than sweeps to convergence, every joint moves at once while the loop keeps running, and the sweep
+goes from base to wrist. Standard CCD IK (`baselines/ccd_ik/`) is therefore one of the baselines. The exact cascade without neurons
+(`rak_training/model/rules/cascade_rule.py`) is kept as the RAK model's exact-loop twin of every trial, not as a
+benchmark of its own.

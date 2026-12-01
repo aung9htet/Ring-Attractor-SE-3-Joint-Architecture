@@ -1,6 +1,6 @@
 # The model image of this repo (ROS Noetic, Gazebo 11, NEST 3.4 (commit 41892a5), Python 3.8; docker/image.env MODEL_IMAGE)
 # plus the official ROS packages of the Franka Research 3 (franka_ros: franka_description, franka_gazebo).
-# Build: franka_rak/docker/run.bash build
+# Build: robots/franka_fr3/docker/run.bash build
 ARG MODEL_IMAGE
 FROM ${MODEL_IMAGE}
 USER root

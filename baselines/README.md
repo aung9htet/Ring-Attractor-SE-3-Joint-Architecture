@@ -67,14 +67,14 @@ differences in final error and time).
 
 Every baseline also runs on the kinematic plant (`--plant light`, results in `reach_kinematic/`), which needs no Gazebo.
 
-**Results** (27 November 2026, `results/comparison/reach_gazebo.json`): the 30 reported pairs of the 7-DoF TIAGo arm in
+**Results** (`results/comparison/reach_gazebo.json`): the 30 reported pairs of the 7-DoF TIAGo arm in
 Gazebo, position and orientation. Errors and times are medians over all 30 targets (missed targets count at 25 s for
 time); path ratio is the hand's path over the straight-line distance.
 
 | Controller | Reached (Wilson 95%) | Orientation | Position | Time to enter tolerance | Path ratio | Trained on |
 |---|---|---|---|---|---|---|
 | RAK model | 28/30 (79–98%) | 1.77° | 17.2 mm | 5.65 s | 1.44 | — |
-| RAK model, predictive encoding | 27/30 (74–97%) | 1.95° | 17.2 mm | 5.45 s | 1.41 | — |
+| RAK model, predictive encoding | 28/30 (79–98%) | 1.81° | 17.4 mm | 5.75 s | 1.48 | — |
 | DLS IK | 30/30 (89–100%) | 0.36° | 2.5 mm | 4.65 s | 1.02 | — |
 | CCD IK | 30/30 (89–100%) | 0.48° | 2.6 mm | 4.65 s | 1.02 | — |
 | NN dynamics + MPC | 29/30 (83–99%) | 1.26° | 7.4 mm | 7.35 s | 5.70 | 15,879 transitions, 50 episodes |

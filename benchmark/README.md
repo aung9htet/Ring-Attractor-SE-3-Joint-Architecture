@@ -27,12 +27,16 @@ Every controller is measured on the same task (`benchmark/task.py`, `benchmark/c
   reach in 2 s, or at 25 s. It counts as **reached** when, at its last sample, orientation is within 5° and position
   within 5% of reach (40.3 mm on the 7-DoF TIAGo arm), only what the task asks. The tolerances only judge a trial;
   no controller and no trial ending reads them.
-* **Re-scoring.** The runs stored here were made when the position tolerance was 4% of reach, and were scored again at 5%
-  on 27 November 2026 without running them again (`python3 -B -m benchmark rescore`, then
+* **Re-scoring.** Most stored runs were made when the position tolerance was 4% of reach, and were scored again at 5%
+  without running them again (`python3 -B -m benchmark rescore`, then
   `python3 -B -m experiments.rak benchmark twins` for the exact-loop twins and the joint-loss reachability
   check, `benchmark screening` and `benchmark joint_map` run again, and every summary recomputed). Reached is decided from the stored final errors, exactly; the time from which the hand
   stays in tolerance is read from the stored time course (one sample every 0.2 s), so it can be up to 0.2 s late.
   Each re-scored run file says so under `scoring`.
+* **Comparing a new run with a stored one.** A new run takes its time to reach from every 50 ms tick, a re-scored run from
+  the samples saved every 0.2 s. Score a new reaching run in the same way before comparing times, then recompute the summary:
+  `python3 -B -m benchmark rescore MODEL/BENCHMARK` (it leaves files that already have `scoring`), then
+  `python3 -B -m experiments.rak summarise BENCHMARK`. All the reaching runs compared in Figs. 3 and 4 are scored this way.
 
 ## Result files
 

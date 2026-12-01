@@ -1,89 +1,40 @@
-# Ring-attractor kinematics: pose reaching in spiking neurons, and the baselines it is compared with
+# RAK: ring-attractor kinematics for pose reaching with spiking neurons
 
-This repository holds a spiking neural network, the **RAK model** (ring-attractor kinematics), that takes a robot arm's
-hand to a goal **pose** (position and orientation together); the controllers it is compared with; the shared benchmark
-they are all measured on; and every result and figure of the paper. Everything runs in Docker. Every result in
-`results/` can be produced again with the commands below, and every figure redrawn from them.
+The **RAK model** is a spiking neural network that moves a robot arm's hand to a goal **pose** (position and orientation
+together). It is built from the arm's geometry, with no training on reaching. This repository holds the model, the
+controllers it is compared with, every experiment, every result and the code that draws every figure.
 
-## Layout
+![The RAK model: the hand paths of every controller, the circuit, and its population motifs](analysis/figures/fig1_model.png)
 
-```
-README.md          this file: how to reproduce everything
-docker/            the images (model, baselines, fast) and run.bash, which starts every container
-robots/            every robot: robot.yaml (its arm, from the URDF), its docker/, its set-up picture   robots/README.md
-rak_robot_config/  one folder per RAK network: config.yaml, and trained/ once trained              rak_robot_config/README.md
-rak_training/      the RAK model's architecture (model/), its calibration, and training             rak_training/README.md
-rak_inference/     running a trained network (RakModel), the closed-loop session, the simulator     rak_inference/README.md
-baselines/         DLS IK, CCD IK, NN dynamics + MPC, PETS (+ learned_dynamics, Jacobian transpose)  baselines/README.md
-benchmark/         the task, the closed loop, the plants, the runner, statistics, status            benchmark/README.md
-experiments/       every experiment: rak/, baselines/, robots/, energy/, supplementary/resolution/   experiments/README.md
-analysis/          every figure, main and supplementary, from results/                             analysis/README.md
-results/           every result: <model>/<benchmark>/, robots/, energy/, supplementary/
-```
+- **State:** joint angles are bumps of activity on ring attractors, and the hand's position is a packet on three 2-D sheets.
+- **Correction:** spiking populations compose the hand's pose, compare it with the goal, and pass the remaining error
+  down the arm joint by joint (the *cascade*, explained in [rak_training](rak_training/README.md#the-cascade-and-ccd)).
+- **Predictive encoding** (optional): the joint angles are written ahead by the commanded velocity, to make up for the
+  network's lag.
+- **Robots:** TIAGo (1–7 DoF), Franka Research 3, UR5e, Kangaroo, and a synthetic arm.
 
-**The RAK model** (`rak_training/model/`) is a spiking network (NEST, leaky integrate-and-fire neurons). Joint angles
-live as bumps on ring attractors; the hand's position as packets on three 2-D attractor sheets; populations compose the
-hand's pose from the joints and compare it with the goal; a *cascade* hands the remaining error down the arm joint by
-joint. Variants: the default (the turn read from the hand's late decoded matrix), *predictive encoding* (joint angles
-written ahead by the commanded velocity) and *observer* (a two-chart orientation observer). Each network the paper runs
-is one folder of `rak_robot_config/` (a robot's arm, a task, a variant); `rak_training` makes it, and `rak_inference`
-runs it from its saved files alone. **The baselines** are in `baselines/README.md`.
+## Results
 
-**What "cascade" means, and how it relates to CCD.** The RAK model decides how far each joint moves with a *cascade*:
-every 50 ms it goes through the joints from base to wrist; joint 1 takes the part of the remaining hand error (turn and
-offset) that its own axis can make, capped at its step limit; that part is subtracted from the error; joint 2 takes its
-share of what joint 1 left; and so on to the wrist. Spiking populations compute this. The idea comes from cyclic
-coordinate descent (CCD), the classical inverse-kinematics method that also moves one joint at a time, each correcting
-what the others left. The cascade is a linearised, single-sweep form of it run continuously in closed loop: each joint's
-share comes from its first-order effect (axis and lever) rather than an exact rotation with the pose recomputed, one sweep
-is made per tick rather than sweeps to convergence, every joint moves at once while the loop keeps running, and the sweep
-goes from base to wrist. Standard CCD IK (`baselines/ccd_ik/`) is therefore one of the baselines. The exact cascade without neurons
-(`rak_training/model/rules/cascade_rule.py`) is kept as the RAK model's exact-loop twin of every trial, not as a
-benchmark of its own.
+The 30 test targets of the TIAGo 7-DoF arm in Gazebo. A target is reached when the hand ends within 5° and 5% of reach
+(40.3 mm). Errors, times and path ratios are medians over all 30 targets; a missed target counts as 25 s.
 
-## Reproducing everything
+| Controller | Reached | Orientation error | Position error | Time to reach | Path ratio |
+|---|---|---|---|---|---|
+| RAK | 28/30 | 1.77° | 17.2 mm | 5.65 s | 1.44 |
+| RAK, predictive encoding | 28/30 | 1.81° | 17.4 mm | 5.75 s | 1.48 |
+| DLS IK | 30/30 | 0.36° | 2.5 mm | 4.65 s | 1.02 |
+| CCD IK | 30/30 | 0.48° | 2.6 mm | 4.65 s | 1.02 |
+| NN dynamics + MPC | 29/30 | 1.26° | 7.4 mm | 7.35 s | 5.70 |
+| PETS | 30/30 | 0.69° | 2.8 mm | 3.45 s | 1.77 |
 
-The repository already holds every result, so the figures can be redrawn without running anything (step 4). To make
-the results again, run the steps in order, from the repository root. Every runner resumes where it stopped and shows a
-progress bar; each folder's README gives its options, run times and outputs. Times are for this machine (AMD Ryzen 9
-7900X, 32 GB, RTX 4070 Ti).
-
-**1. Install** (below), once.
-
-**2. Train the RAK networks** (`rak_robot_config/`, about 1–4 min each; `trained/` is not in git):
-
-```bash
-docker/run.bash nest -- 'python3 -B -m rak_training train all'       # every network (~1 h); or name the ones needed
-docker/run.bash nest -- 'python3 -B -m rak_training verify all'      # optional: trained/ is exactly the build
-docker/run.bash nest -- 'python3 -B -m rak_training calibrate all'   # optional: the decoders again (~75 min; they are stored)
-```
-
-**3. Run the experiments:**
-
-| Step | Experiment | Figures | Start it | README |
-|---|---|---|---|---|
-| 3a | The RAK model on TIAGo: the forward network, reaching (kinematic arm and Gazebo), gains, pushes, poles, joint and neuron loss, cost | Figs. 2–5, supplementary | `docker/run.bash nest -- 'python3 -B -m experiments.rak benchmark NAME'`, one per row of its table | [experiments/rak](experiments/rak/README.md) |
-| 3b | The baselines on TIAGo in Gazebo | Figs. 1a, 3, 4 | `nohup experiments/baselines/run.bash > /dev/null 2>&1 &` | [baselines](baselines/README.md) |
-| 3c | One joint stuck from the start, every controller, TIAGo in Gazebo (after 3a, 3b) | Fig. 5d | `nohup experiments/baselines/run_stuck.bash > /dev/null 2>&1 &` | [baselines](baselines/README.md) |
-| 3d | The RAK model on Franka Research 3, UR5e and Kangaroo | Fig. 6a, b | `nohup experiments/robots/run.bash ROBOT > /dev/null 2>&1 &` | [experiments/robots](experiments/robots/README.md) |
-| 3e | Energy and latency on the CPU, every controller on TIAGo (the machine idle and prepared) | Fig. 6c, d | `sudo experiments/energy/host.bash prepare`, then `nohup experiments/energy/run_all.bash > /dev/null 2>&1 &` | [experiments/energy](experiments/energy/README.md) |
-| 3f | The RAK model at NEST steps 0.1–1 ms, TIAGo 1–7 DoF (after 3e; picks Fig. 6c, d's RAK) | supplementary, Fig. 6c, d | `nohup experiments/supplementary/resolution/run.bash > /dev/null 2>&1 &` | [experiments/supplementary/resolution](experiments/supplementary/resolution/README.md) |
-
-`python3 -m benchmark status --watch 60` shows every TIAGo run of every model; each experiment has its own `status`.
-Gazebo and MuJoCo use several cores each: run 3b–3d one after another unless the machine is idle. The energy runs
-(3e, 3f) must run alone: they pin their cores and fix the CPU clock (`experiments/energy/machine.env`), and anything else
-running adds to the energy counter.
-
-**4. Draw every figure:**
-
-```bash
-docker/run.bash nest -- 'python3 -B -m analysis all'                 # every figure (~1 min): analysis/figures/
-python3 -B -m analysis.architecture.render_figure1_b_final           # on the host: Fig. 1's PDF (needs Chrome)
-```
-
-Every figure's name, inputs and panel data: `python3 -B -m analysis list` and [analysis/README.md](analysis/README.md).
+These rows are `results/comparison/reach_gazebo.json`. Compare the controllers target by target (Fig. 4), not by these
+medians alone: with predictive encoding the path is shorter on the same targets (median change in path ratio −0.07, 95%
+interval −0.09 to −0.02), although its own median is slightly higher.
 
 ## Install
+
+You need Linux, Docker, Git and Python 3 with PyYAML (for the `status` commands). Only the two learned baselines need an
+NVIDIA GPU. Fig. 1's PDF needs Chrome or Chromium on the host.
 
 Everything runs in Docker. Three images are recorded in `docker/image.env`; each robot other than TIAGo builds its own (`robots/<robot>/docker/`, done by its runner):
 
@@ -106,9 +57,92 @@ The GPU needs the NVIDIA driver (525 or later) and the NVIDIA Container Toolkit 
 docker/run.bash nest --image baselines --cuda -- 'python3 -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"'
 ```
 
+
 What runs where: the RAK model runs in NEST on the CPU (NEST has no GPU back end for this network); Gazebo's physics runs
 on the CPU; DLS IK and CCD IK need little; only the two learned baselines' training and planning
 run on the GPU.
+
+## Quick start
+
+Train one network, then run one reach of the 4-DoF TIAGo arm (a few minutes). `RESULTS_ROOT` keeps the new run in
+`outputs/`, which Git ignores, so it never touches the stored results:
+
+```bash
+docker/run.bash nest -- 'python3 -B -m rak_training train tiago_4_dof'
+docker/run.bash nest -- 'RESULTS_ROOT=/work/outputs python3 -B -m experiments.rak benchmark reach_kinematic --arm tiago4 --shard 0/30'
+```
+
+The run is in `outputs/ring_attractor_kinematics/reach_kinematic/`. To see the model move an arm in the browser, run
+`docker/run.bash sim -- 'python3 -B -m rak_inference simulator --chain tiago7'` (train `tiago_7_dof` first).
+To try any other experiment in the same way, see [experiments](experiments/README.md#try-an-experiment-first).
+
+## Reproduce the paper
+
+Every result is already in `results/`, so **step 3 alone redraws every figure**. To make the results again, run the steps
+in order from the repository root. Runs resume where they stopped and show their progress. The commands below write to
+`results/`, and a run that is already complete there is not run again: to make it again, set `RESULTS_ROOT` or move the stored
+file away first. Times are for an AMD Ryzen 9 7900X (12 cores) with 32 GB of RAM and an RTX 4070 Ti.
+
+**1. Train the RAK networks.** `trained/` is not in Git.
+
+```bash
+docker/run.bash nest -- 'python3 -B -m rak_training train all'       # every network
+docker/run.bash nest -- 'python3 -B -m rak_training verify all'      # optional: is trained/ exactly the build?
+docker/run.bash nest -- 'python3 -B -m rak_training calibrate all'   # optional: measure the decoders again (~75 min; they are stored)
+```
+
+**2. Run the experiments.**
+
+| Figures | Experiment | Command | Time | Needs | Output in `results/` |
+|---|---|---|---|---|---|
+| 1a, 2–5, supplementary | [The RAK model on TIAGo and the synthetic arm](experiments/rak/README.md) | `docker/run.bash nest -- 'python3 -B -m experiments.rak benchmark NAME'`; Gazebo runs and every NAME are in its README | minutes to hours each | CPU (8 threads) | `ring_attractor_kinematics/` |
+| 1a, 3, 4c, d | [The baselines in Gazebo](baselines/README.md) | `nohup experiments/baselines/run.bash > /dev/null 2>&1 &` | ~1 h | CPU, GPU | `dls_ik/`, `ccd_ik/`, `mpc_nn_dynamics/`, `pets/`, `comparison/` |
+| 5d | [One joint stuck, every controller](experiments/rak/README.md#gazebo) (after the two above) | `nohup experiments/baselines/run_stuck.bash > /dev/null 2>&1 &` | 2–3 h | CPU, GPU | `*/joint_loss_gazebo/` |
+| 6a, b | [The RAK model on other robots](experiments/robots/README.md) | `nohup experiments/robots/run.bash ROBOT > /dev/null 2>&1 &` (`franka_fr3`, `ur5e`, `kangaroo`) | 1–3 h each | CPU | `robots/` |
+| 6c, d | [Energy and latency](experiments/energy/README.md) | `sudo experiments/energy/host.bash prepare`, then `nohup experiments/energy/run_all.bash > /dev/null 2>&1 &` | 6–7 h | an idle CPU with RAPL, sudo | `energy/` |
+| 6c, d, supplementary | [The NEST step](experiments/supplementary/resolution/README.md) (after energy) | `nohup experiments/supplementary/resolution/run.bash > /dev/null 2>&1 &` | ~11 h | an idle CPU with RAPL, sudo | `supplementary/resolution/` |
+| — | [Checks of the derivations](experiments/supplementary/derivations/README.md) | `docker/run.bash nest -- 'python3 -B experiments/supplementary/derivations/verify.py'` | ~3 min | CPU | none (printed) |
+
+After the energy and NEST-step runs, put the machine back with `sudo experiments/energy/host.bash restore`. Nothing else may
+run at the same time as those two. Gazebo and MuJoCo use several cores each, so run the other simulator experiments one
+after another unless the machine is idle. `python3 -m benchmark status --watch 60` shows every TIAGo run; the robot, energy
+and NEST-step experiments have their own `status` command.
+
+**3. Draw every figure** into `analysis/figures/`, with the numbers behind each panel in `analysis/source_data/`:
+
+```bash
+docker/run.bash nest -- 'python3 -B -m analysis all'                 # every figure (about 1 min)
+python3 -B -m analysis.architecture.render_figure1_b_final           # on the host: Fig. 1's PDF (needs Chrome)
+docker/run.bash nest -- 'python3 -B -m analysis figure fig4'         # or one figure; the names: python3 -m analysis list
+```
+
+[analysis/README.md](analysis/README.md) lists every figure, the results it reads and its panel data.
+
+### What to expect when you run it again
+
+- **Kinematic arm:** the RAK runs depend on the NEST version, the kernel seed and the thread count. Keep the model image
+  (NEST 3.4) and 8 threads.
+- **Gazebo and MuJoCo:** the simulators vary between runs, so errors and the number of targets reached can change slightly.
+- **Energy and time:** these depend on the CPU and what else is running. The energy and NEST-step RAK runs in Fig. 6c, d use
+  NEST 3.10, compiled for the CPU (the fast image).
+- **Time to reach:** score new reaching runs as the stored ones before comparing times ([benchmark](benchmark/README.md#the-reaching-task)).
+
+## Repository layout
+
+```
+docker/            the images, and run.bash, which starts every container
+robots/            every robot: its arm (from the URDF), simulator image and set-up picture
+rak_robot_config/  one folder per RAK network: config.yaml, and trained/ once trained
+rak_training/      the RAK model's architecture, its calibration and training
+rak_inference/     running a trained network, the closed loop, the browser simulator
+baselines/         DLS IK, CCD IK, NN dynamics + MPC, PETS (and the Jacobian transpose)
+benchmark/         the task, the closed loop, the simulated arms, scoring and statistics
+experiments/       every experiment: its settings, runner and README
+analysis/          every figure, and the numbers behind each panel
+results/           every stored result
+```
+
+Each folder has its own README. To add a robot, see [robots](robots/README.md#adding-a-robot).
 
 ## Code conventions
 
@@ -119,7 +153,7 @@ run on the GPU.
   (`rak_training/model/rules/references.py`).
 * `benchmark/geometry/`, `rak_training/model/neurons/`, `network/*_wiring.py` and `rules/` run without NEST.
 
-## Licences and references
+## References
 
 * Nagabandi, A., Kahn, G., Fearing, R. S. & Levine, S. Neural network dynamics for model-based deep reinforcement learning
   with model-free fine-tuning. *IEEE International Conference on Robotics and Automation* (2018).
