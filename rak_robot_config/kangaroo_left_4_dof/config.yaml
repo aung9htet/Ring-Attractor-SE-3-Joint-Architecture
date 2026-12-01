@@ -1,0 +1,6 @@
+# the RAK model for PAL Kangaroo's left arm (4 joints, pose)
+name: kangaroo_left_4_dof
+robot: kangaroo
+chain: kangaroo_left_4_dof
+description: the RAK model for PAL Kangaroo's left arm (4 joints, pose)
+task: pose                 # the full pose, although the arm has 4 joints (as the paper's Kangaroo runs)

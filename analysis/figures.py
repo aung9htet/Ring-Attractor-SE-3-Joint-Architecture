@@ -24,14 +24,14 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
-from reaching_benchmark.geometry.chains import get_chain, workspace
-from reaching_benchmark.geometry.kinematics import position
-from reaching_benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, wrap
-from reaching_benchmark.limits import travel, travel_position
-from reaching_benchmark.statistics import mcnemar, paired, censored, success_summary
-from reaching_benchmark.benchmark import STUCK_ONSET_S
-from reaching_benchmark.targets import disabled_joints
-from ring_attractor_kinematics.neurons.ring_layout import RingMap
+from benchmark.geometry.chains import get_chain, workspace
+from benchmark.geometry.kinematics import position
+from benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, wrap
+from benchmark.limits import travel, travel_position
+from benchmark.statistics import mcnemar, paired, censored, success_summary
+from benchmark.runner import STUCK_ONSET_S
+from benchmark.targets import disabled_joints
+from rak_training.model.neurons.ring_layout import RingMap
 
 from .common import DATA, EXPORT, FIGURES as FIG, HASHES, RAK, RESULTS, ensure_dirs, read, relative
 
@@ -56,9 +56,9 @@ SHORT_CTRL = {"rak": "RAK", "rak_pe": "RAK, predictive enc.", "dls_ik": "DLS IK"
 CTRL_COLOUR = {"rak": "#3A3F44", "rak_pe": C["lead"], "dls_ik": "#7A7A7A", "ccd_ik": "#A6761D", "mpc_nn_dynamics": "#1B9E77", "pets": "#7570B3"}
 CTRL_MARK = {"rak": "o", "rak_pe": MARK["lead"], "dls_ik": "D", "ccd_ik": "s", "mpc_nn_dynamics": "p", "pets": "h"}
 LABEL = {"matrix": "RAK model", "lead": "Predictive encoding", "dls": "DLS IK",
-         "intact": "Intact", "lock": "Actuator lock", "motor": "Motor-population silencing",
+         "intact": "Intact", "lock": "Joint stuck (actuator held)", "motor": "Motor-population silencing",
          "allocation": "Allocation-population silencing"}
-SHORT = {"intact": "Intact", "lock": "Lock", "motor": "Motor", "allocation": "Allocation"}
+SHORT = {"intact": "Intact", "lock": "Stuck", "motor": "Motor silenced", "allocation": "Allocation silenced"}
 CONDITIONS = ("lock", "motor", "allocation")
 TEAL = LinearSegmentedColormap.from_list("state", ["#FFFFFF", "#A4D9D8", "#087F8C"])
 WIDTH = 178 / 25.4
@@ -907,7 +907,7 @@ def make_ablation():
         if j == 0:
             panel(ax, letter, title, x=-.19)
             ax.legend(frameon=False, fontsize=5.3, loc="upper right", handlelength=1.2, borderaxespad=.1)
-        ax.text(ONSET_S + .15, .03, "joint disabled", transform=ax.get_xaxis_transform(), fontsize=5.3, color="#59646A")
+        ax.text(ONSET_S + .15, .03, "joint stopped", transform=ax.get_xaxis_transform(), fontsize=5.3, color="#59646A")
 
     # c - targets reached by the RAK model in each condition (bar: mean of the three seeds; whisker: range over seeds)
     ax = fig.add_subplot(row2[0, 0])
@@ -922,7 +922,7 @@ def make_ablation():
         reachable = [sum(bool((r.get("reachability") or {}).get("reachable")) for r in data[(c, s)]) for s in seeds] if c != "intact" else None
         for s, n in zip(seeds, rak):
             successrows.append([c, s, 30, n, None if reachable is None else reachable[seeds.index(s)]])
-    ax.set(xticks=range(4), xticklabels=[SHORT[c] for c in ("intact",) + CONDITIONS], ylabel="Targets reached (of 30)",
+    ax.set(xticks=range(4), xticklabels=[SHORT[c].replace(" ", "\n") for c in ("intact",) + CONDITIONS], ylabel="Targets reached (of 30)",
            ylim=(0, 34), yticks=range(0, 31, 10), xlim=(-.55, 3.55))
     ax.yaxis.grid(True, color="#E3E6E8", lw=.6, zorder=0)
     ax.set_axisbelow(True)
@@ -968,14 +968,15 @@ def make_ablation():
         ax.add_patch(Rectangle(xy, w, h, facecolor=colour, edgecolor="none", zorder=0))
     ax.axhline(1, color="#59646A", lw=.8, ls=":", zorder=1)
     ax.axvline(1, color="#59646A", lw=.8, ls=":", zorder=1)
-    by = lambda i: "  ".join("%s %d" % (SHORT[c], counts[c][i]) for c in CONDITIONS)  # noqa: E731
-    ax.text(18, .056, "Rescued: the stuck joint alone would have failed the reach,\nbut the other joints adjusted and it succeeded\n" + by(1),
+    word = {"lock": "Stuck", "motor": "Motor", "allocation": "Allocation"}
+    by = lambda i: "  ".join("%s %d" % (word[c], counts[c][i]) for c in CONDITIONS)  # noqa: E731
+    ax.text(18, .056, "Rescued: the stopped joint alone would have failed the reach,\nbut the other joints adjusted and it succeeded\n" + by(1),
             fontsize=5.6, color="#1B5E20", ha="right", va="bottom", linespacing=1.15, zorder=4)
     ax.text(18, 18, "Failed: the other joints could not make up for it\n" + by(5), fontsize=5.6, color="#7F1D1D", ha="right", va="top",
             linespacing=1.15, zorder=4)
-    ax.text(.215, .056, "The stuck joint did not matter:\nthe reach succeeded anyway\n" + by(4), fontsize=5.6, color="#46525A", ha="left",
+    ax.text(.215, .056, "The stopped joint did not matter:\nthe reach succeeded anyway\n" + by(4), fontsize=5.6, color="#46525A", ha="left",
             va="bottom", linespacing=1.15, zorder=4)
-    ax.text(.215, 18, "Failed although the stuck joint\nalone would not have: none", fontsize=5.6, color="#8A4B08", ha="left", va="top",
+    ax.text(.215, 18, "Failed although the stopped joint\nalone would not have: none", fontsize=5.6, color="#8A4B08", ha="left", va="top",
             linespacing=1.15, zorder=4)
     ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(ylo, hi),
            xlabel="Reach error if the other joints kept their normal path (1 = success limit: 5° and 40.3 mm)",
@@ -986,7 +987,7 @@ def make_ablation():
     ax.set_yticklabels(["0.3", "1", "3", "10"])
     ax.minorticks_off()
     ax.legend(frameon=False, fontsize=5.6, loc="upper left", bbox_to_anchor=(0, .8), handletextpad=.2)
-    panel(ax, "e", "One joint stuck at 2 s: do the other joints still rescue the reach?", x=-.09)
+    panel(ax, "e", "One joint stopped at 2 s (stuck or silenced): do the other joints still rescue the reach?", x=-.09)
 
     # e - 10% of neurons silenced: the hand-pose estimate (held poses) relative to the intact network, and reaching
     audit = read(DATA / "sensitivity_metrics.json")
@@ -1025,58 +1026,48 @@ def make_ablation():
     for label, rr in (("intact", data[("intact", 1)]), ("whole network 10% silenced", loss)):
         sm = success_summary([r["reached"] for r in rr])
         diffrows.append(["closed_loop", label, 1, sm["reached"], sm["n"]])
-    # d - every controller in Gazebo, the same 30 targets, with each pair's pre-assigned joint stuck from the start:
-    #     intact; no correction (the intact reach's final angles with the stuck joint at its start angle: what an IK
-    #     solved once and played out would reach; geometry only); closed loop (the controller not told, adjusting on
-    #     its own)
-    ax = fig.add_subplot(row2[0, 1])
+    # d - every controller in Gazebo, live, with each pair's pre-assigned joint stuck from the start (the controller not
+    #     told; it corrects itself as it runs): final orientation and position error of each of the 30 reaches (dots),
+    #     median and interquartile range (bar), success limit (dotted), targets reached above
+    sub = row2[0, 1].subgridspec(1, 2, wspace=.32)
     stuckrows = []
-    stuck_joint = disabled_joints(CHAIN, 30)
-    width = .27
-    for j, (key, _) in enumerate(CONTROLLERS):
-        own_intact, own_stuck = stuck_gazebo(key)
-        colour = CTRL_COLOUR[key]
-        n_intact = sum(bool(r["reached"]) for r in own_intact)
-        if own_stuck is not None:
-            start = {int(r["index"]): np.asarray(r["q_onset"], float) for r in own_stuck}
-        else:
-            start = {int(r["index"]): np.asarray(r["q"][0], float) for r in own_intact}
-        planned = 0
-        for r in own_intact:
-            k = int(stuck_joint[int(r["index"])])
-            q = np.asarray(r["final_q"], float).copy()
-            q[k] = start[int(r["index"])][k]
-            planned += tolerance_scaled(*pose_error(q, r["goal_lpy"], r["goal_position"])) <= 1
-        bars = [(j - width, n_intact, dict(color="white", edgecolor=colour, hatch="////", lw=.8), "#59646A"),
-                (j, planned, dict(color=colour, alpha=.3, lw=0), "#59646A")]
-        n_stuck = None
-        if own_stuck is not None:
-            n_stuck = sum(bool(r["reached"]) for r in own_stuck)
-            bars.append((j + width, n_stuck, dict(color=colour, lw=0), colour))
-        else:
-            ax.text(j + width, 1.2, "not run yet", ha="center", va="bottom", rotation=90, fontsize=5, color="#59646A")
-        for x, n, style, tc in bars:
-            ax.bar(x, n, width * .92, zorder=2, **style)
-            ax.text(x, n + .7, "%d" % n, ha="center", fontsize=5.0, color=tc, fontweight="bold" if tc == colour else "normal")
-        stuckrows.append([key, n_intact, int(planned), n_stuck])
-    ax.set(xticks=range(len(CONTROLLERS)), xticklabels=[SHORT_CTRL[k].replace("predictive enc.", "pred. enc.").replace(" + ", " +\n")
-                                                          for k, _ in CONTROLLERS],
-           ylabel="Targets reached (of 30)", ylim=(0, 38), yticks=range(0, 31, 10), xlim=(-.55, len(CONTROLLERS) - .45))
-    for t, (k, _) in zip(ax.get_xticklabels(), CONTROLLERS):
-        t.set_color(CTRL_COLOUR[k])
-    ax.tick_params(axis="x", labelsize=5.6, length=0)
-    ax.yaxis.grid(True, color="#E3E6E8", lw=.6, zorder=0)
-    ax.set_axisbelow(True)
-    ax.spines["bottom"].set_color("#9AA0A4")
-    from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(facecolor="white", edgecolor="#59646A", hatch="////", lw=.8, label="intact"),
-                       Patch(facecolor="#59646A", alpha=.3, lw=0, label="joint stuck, no correction"),
-                       Patch(facecolor="#59646A", lw=0, label="joint stuck, closed loop")],
-              frameon=False, fontsize=5.4, loc="upper center", ncol=3, bbox_to_anchor=(.5, 1.0), borderaxespad=.1, handlelength=1.4,
-              columnspacing=1.2)
-    csvout("fig5_stuck_all_controllers.csv", ["controller", "reached_intact", "reached_no_correction", "reached_stuck_closed_loop"],
+    runs = {key: stuck_gazebo(key)[1] for key, _ in CONTROLLERS}
+    for col, (field, scale, tol, ylabel, ylim) in enumerate((
+            ("final_error_deg", 1.0, TOL_DEG, "Final orientation error (°)", (.1, 100)),
+            ("final_error_reach", RADIUS_MM, TOL_MM, "Final position error (mm)", (1, 1000)))):
+        ax = fig.add_subplot(sub[0, col])
+        for j, (key, _) in enumerate(CONTROLLERS):
+            rows_ = runs[key]
+            colour = CTRL_COLOUR[key]
+            if rows_ is None:
+                ax.text(j, ylim[0] * 1.5, "not run", ha="center", va="bottom", rotation=90, fontsize=5, color="#59646A")
+                continue
+            v = np.array([r[field] * scale for r in rows_])
+            jitter = np.random.default_rng(j).uniform(-.22, .22, len(v))
+            ax.scatter(j + jitter, np.clip(v, ylim[0] * 1.05, ylim[1] / 1.05), s=4, color=colour, alpha=.45, linewidths=0, zorder=2)
+            q25, q50, q75 = np.percentile(v, [25, 50, 75])
+            ax.errorbar(j, q50, yerr=[[q50 - q25], [q75 - q50]], fmt="o", color="#222222", ecolor="#222222", elinewidth=.9,
+                        capsize=3, capthick=.9, markersize=3.6, markerfacecolor="white", markeredgewidth=1.0, zorder=4)
+            if col == 0:
+                ax.text(j, 1.02, "%d" % sum(bool(r["reached"]) for r in rows_), ha="center", va="bottom", fontsize=5.6,
+                        color=colour, fontweight="bold", transform=ax.get_xaxis_transform())
+                stuckrows.append([key, sum(bool(r["reached"]) for r in rows_)])
+            stuckrows[-1 if col == 0 else j] += [q25, q50, q75]
+        ax.axhline(tol, color="#59646A", lw=.8, ls=":", zorder=1)
+        ax.set(yscale="log", ylim=ylim, xlim=(-.6, len(CONTROLLERS) - .4), xticks=range(len(CONTROLLERS)))
+        ax.set_xticklabels([{"rak": "RAK", "rak_pe": "RAK\npred.", "dls_ik": "DLS", "ccd_ik": "CCD", "mpc_nn_dynamics": "NN+\nMPC",
+                             "pets": "PETS"}[k] for k, _ in CONTROLLERS], fontsize=5.2, linespacing=.95)
+        for t, (k, _) in zip(ax.get_xticklabels(), CONTROLLERS):
+            t.set_color(CTRL_COLOUR[k])
+        ax.tick_params(axis="x", length=0)
+        ax.tick_params(axis="y", labelsize=5.4)
+        ax.set_ylabel(ylabel, fontsize=6)
+        if col == 0:
+            ax.text(-.75, 1.02, "reached:", ha="right", va="bottom", fontsize=5, color="#59646A", transform=ax.get_xaxis_transform())
+            panel(ax, "d", "Every controller in Gazebo, one joint stuck from the start (of 30 targets)", x=-.3)
+    csvout("fig5_stuck_all_controllers.csv", ["controller", "reached_stuck", "orientation_q25_deg", "orientation_median_deg",
+                                               "orientation_q75_deg", "position_q25_mm", "position_median_mm", "position_q75_mm"],
            stuckrows)
-    panel(ax, "d", "Every controller in Gazebo, one joint stuck from the start", x=-.09)
     save(fig, "fig5_ablation")
     csvout("fig5_intervention_check.csv", ["condition", "time_from_onset_s", "median_abs_requested_turn_rad_per_tick", "fraction_of_reaches_with_written_target"], checkrows)
     csvout("fig5_error_courses.csv", ["condition", "quantity", "time_s", "q25", "median", "q75"], courserows)

@@ -10,12 +10,12 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-from reaching_benchmark.geometry import kinematics
-from reaching_benchmark.geometry.chains import get_chain, workspace
-from reaching_benchmark.geometry.rotations import lift_pitch_yaw, rotation_angle, turn_between
-from reaching_benchmark.task import IkDesign
-from ring_attractor_kinematics.neurons.ring_layout import RingMap
-from ring_attractor_kinematics.rules.cascade_rule import levers, normalisers, share_caps
+from benchmark.geometry import kinematics
+from benchmark.geometry.chains import get_chain, workspace
+from benchmark.geometry.rotations import lift_pitch_yaw, rotation_angle, turn_between
+from benchmark.task import IkDesign
+from rak_training.model.neurons.ring_layout import RingMap
+from rak_training.model.rules.cascade_rule import levers, normalisers, share_caps
 
 #: neurons per joint ring
 RING_N = 200

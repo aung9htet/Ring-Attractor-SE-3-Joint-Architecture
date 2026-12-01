@@ -1,0 +1,30 @@
+# The fast image (the RAK model's inference settings, rak_inference/settings/): a newer NEST, compiled for the CPU
+# it is built on. Ubuntu 24.04 (Python 3.12), NEST 3.10 (June 2026; the model image has NEST 3.4 (commit 41892a5), February
+# 2023, on Python 3.8, which NEST 3.10 no longer supports), built with -O3 -march=native and OpenMP. It runs the energy
+# benchmark on the kinematic arm only (NumPy and NEST; no ROS, no Gazebo). Built by experiments/supplementary/resolution/run.bash the first time
+# (about 15 min), or by hand:
+#
+#   docker/run.bash build-fast
+#
+# -march=native: the image is only for the machine it was built on (here an AMD Ryzen 9 7900X, Zen 4).
+FROM ubuntu:24.04
+ARG NEST_REF=v3.10
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git ca-certificates python3 python3-dev python3-numpy cython3 \
+      libgsl-dev libltdl-dev libboost-dev libreadline-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch "$NEST_REF" https://github.com/nest/nest-simulator.git /tmp/nest-src \
+    && cmake -S /tmp/nest-src -B /tmp/nest-build -DCMAKE_INSTALL_PREFIX=/usr/local/nest \
+         -Dwith-optimize="-O3 -march=native" -Dwith-openmp=ON -Dwith-mpi=OFF -Dwith-python=ON \
+    && cmake --build /tmp/nest-build -j"$(nproc)" && cmake --install /tmp/nest-build \
+    && rm -rf /tmp/nest-build /tmp/nest-src
+# docker/run.bash sources these in every container; the model image has ROS here, this image has nothing to set up.
+# NEST 3.10 has no nest_vars.sh any more: this one puts PyNEST (wherever it was installed) on the Python path.
+RUN mkdir -p /opt/ros/noetic /tiago_public_ws/devel /usr/local/nest/bin \
+    && touch /opt/ros/noetic/setup.bash /tiago_public_ws/devel/setup.bash \
+    && site=$(dirname "$(dirname "$(find /usr/local/nest /usr/local/lib /usr/lib/python3 -path '*/nest/__init__.py' 2>/dev/null | head -1)")") \
+    && { [ -f /usr/local/nest/bin/nest_vars.sh ] || echo "export PYTHONPATH=$site:\${PYTHONPATH:-}" > /usr/local/nest/bin/nest_vars.sh; } \
+    && bash -c 'source /usr/local/nest/bin/nest_vars.sh && python3 -c "import nest; print(\"NEST\", nest.__version__)"'
+# YAML for the inference settings (rak_inference/settings/)
+RUN apt-get update && apt-get install -y --no-install-recommends python3-yaml && rm -rf /var/lib/apt/lists/*

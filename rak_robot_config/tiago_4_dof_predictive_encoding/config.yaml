@@ -1,0 +1,6 @@
+# TIAGo 4-DoF (position), predictive encoding
+name: tiago_4_dof_predictive_encoding
+robot: tiago
+chain: tiago_4_dof
+description: TIAGo 4-DoF (position), predictive encoding
+method: lead           # predictive encoding: joint angles written ahead by the commanded velocity

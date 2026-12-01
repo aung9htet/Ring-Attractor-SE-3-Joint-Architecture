@@ -1,0 +1,133 @@
+{
+ "plan": {
+  "config": "tiago_7_dof",
+  "ticks": 100,
+  "threads": [
+   8,
+   16
+  ],
+  "settings": "resolution_1.0"
+ },
+ "variants": [
+  {
+   "config": "tiago_7_dof",
+   "settings": "resolution_1.0",
+   "threads": 8,
+   "ticks": 100,
+   "load_s": 8.54060094000306,
+   "idle_w": 39.73815030784557,
+   "omp": {
+    "OMP_WAIT_POLICY": "",
+    "OMP_PROC_BIND": "",
+    "OMP_PLACES": ""
+   },
+   "ms_per_tick": 125.77649249578826,
+   "j_per_tick": 9.181547,
+   "j_per_tick_above": 4.152878468673401,
+   "variant": "default"
+  },
+  {
+   "config": "tiago_7_dof",
+   "settings": "resolution_1.0",
+   "threads": 8,
+   "ticks": 100,
+   "load_s": 8.724966576992301,
+   "idle_w": 37.28423159814332,
+   "omp": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_PROC_BIND": "",
+    "OMP_PLACES": ""
+   },
+   "ms_per_tick": 141.59199999994598,
+   "j_per_tick": 9.7255785,
+   "j_per_tick_above": 4.477047784127342,
+   "variant": "passive"
+  },
+  {
+   "config": "tiago_7_dof",
+   "settings": "resolution_1.0",
+   "threads": 8,
+   "ticks": 100,
+   "load_s": 7.699889302981319,
+   "idle_w": 37.62051885924597,
+   "omp": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_PROC_BIND": "close",
+    "OMP_PLACES": "cores"
+   },
+   "ms_per_tick": 125.9535895078443,
+   "j_per_tick": 9.166892,
+   "j_per_tick_above": 4.4164171222165365,
+   "variant": "passive_bound"
+  },
+  {
+   "config": "tiago_7_dof",
+   "settings": "resolution_1.0",
+   "threads": 16,
+   "ticks": 100,
+   "load_s": 7.596081418014364,
+   "idle_w": 37.06093024875909,
+   "omp": {
+    "OMP_WAIT_POLICY": "",
+    "OMP_PROC_BIND": "",
+    "OMP_PLACES": ""
+   },
+   "ms_per_tick": 129.11760700808372,
+   "j_per_tick": 9.674738999999999,
+   "j_per_tick_above": 4.886315263182928,
+   "variant": "default"
+  },
+  {
+   "config": "tiago_7_dof",
+   "settings": "resolution_1.0",
+   "threads": 16,
+   "ticks": 100,
+   "load_s": 7.19506717499462,
+   "idle_w": 37.09654919258346,
+   "omp": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_PROC_BIND": "",
+    "OMP_PLACES": ""
+   },
+   "ms_per_tick": 132.01693650626112,
+   "j_per_tick": 9.7864275,
+   "j_per_tick_above": 4.89831931189593,
+   "variant": "passive"
+  },
+  {
+   "config": "tiago_7_dof",
+   "settings": "resolution_1.0",
+   "threads": 16,
+   "ticks": 100,
+   "load_s": 7.132763241999783,
+   "idle_w": 37.2837234666716,
+   "omp": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_PROC_BIND": "close",
+    "OMP_PLACES": "cores"
+   },
+   "ms_per_tick": 128.57994850492105,
+   "j_per_tick": 9.5783545,
+   "j_per_tick_above": 4.787029473472557,
+   "variant": "passive_bound"
+  }
+ ],
+ "chosen": {
+  "config": "tiago_7_dof",
+  "settings": "resolution_1.0",
+  "threads": 8,
+  "ticks": 100,
+  "load_s": 7.699889302981319,
+  "idle_w": 37.62051885924597,
+  "omp": {
+   "OMP_WAIT_POLICY": "passive",
+   "OMP_PROC_BIND": "close",
+   "OMP_PLACES": "cores"
+  },
+  "ms_per_tick": 125.9535895078443,
+  "j_per_tick": 9.166892,
+  "j_per_tick_above": 4.4164171222165365,
+  "variant": "passive_bound"
+ },
+ "rule": "least J per tick within 5% of the quickest"
+}

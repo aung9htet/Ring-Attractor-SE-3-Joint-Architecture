@@ -1,0 +1,7 @@
+# the forward network alone (with level cells on its sheets) of the TIAGo arm, 5 joints (held_pose, moving_estimate)
+name: tiago_5_dof_forward
+robot: tiago
+chain: tiago_5_dof
+description: the forward network alone (with level cells on its sheets) of the TIAGo arm, 5 joints (held_pose, moving_estimate)
+network: forward
+options: {level: true}

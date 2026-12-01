@@ -1,0 +1,6 @@
+# TIAGo 7-DoF, predictive encoding
+name: tiago_7_dof_predictive_encoding
+robot: tiago
+chain: tiago_7_dof
+description: TIAGo 7-DoF, predictive encoding
+method: lead           # predictive encoding: joint angles written ahead by the commanded velocity

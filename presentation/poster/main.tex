@@ -1,0 +1,205 @@
+% RAK poster: A0, portrait.
+% Overleaf: New Project > Upload Project > poster_overleaf.zip, then Recompile (compiler: pdfLaTeX).
+% The text is all in this file; the pictures are in figures/.
+
+\RequirePackage{fix-cm}
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,left=26mm,right=26mm,top=0mm,bottom=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{textcomp}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---- Fill these in (an empty one is not printed) ----
+\newcommand{\posterauthors}{}        % for example: First Author, Second Author
+\newcommand{\posterplace}{}          % for example: Department, University
+\newcommand{\postercode}{github.com/aung9htet/Ring-Attractor-SE-3-Joint-Architecture}
+
+% ---- Colours (the same as the paper's figures) ----
+\definecolor{ink}{HTML}{1B2A33}
+\definecolor{muted}{HTML}{5B6B75}
+\definecolor{dark}{HTML}{0B3D45}
+\definecolor{pale}{HTML}{EEF4F5}
+\definecolor{state}{HTML}{087F8C}
+\definecolor{goal}{HTML}{B8780B}
+\definecolor{correction}{HTML}{6F42AE}
+\color{ink}
+
+\newcommand{\degree}{\textdegree\kern0.15em}
+
+% ---- Text sizes ----
+\newcommand{\bodysize}{\fontsize{25}{34}\selectfont}
+\newcommand{\stepsize}{\fontsize{22.5}{30}\selectfont}
+\newcommand{\notesize}{\fontsize{19}{25}\selectfont}
+\newcommand{\heading}[1]{{\fontsize{42}{50}\selectfont\bfseries\color{dark}#1\par}\vspace{5mm}}
+\newcommand{\note}[1]{{\notesize\color{muted}#1\par}}
+
+% \step{colour}{title}{picture}{text}
+\newcommand{\step}[4]{%
+  \begin{minipage}[t]{150mm}\raggedright
+    {\color{#1}\rule{\linewidth}{2mm}}\par\vspace{4mm}
+    {\fontsize{29}{35}\selectfont\bfseries\color{#1}#2\par}\vspace{4mm}
+    \begin{minipage}[c][82mm][c]{\linewidth}\centering
+      \includegraphics[width=\linewidth,height=82mm,keepaspectratio]{#3}%
+    \end{minipage}\par\vspace{3mm}
+    {\stepsize#4\par}
+  \end{minipage}}
+
+% \why{colour}{title}{text}
+\newcommand{\why}[3]{%
+  \begin{minipage}[t]{187mm}\raggedright
+    {\color{#1}\rule{\linewidth}{2mm}}\par\vspace{4mm}
+    {\fontsize{29}{35}\selectfont\bfseries\color{#1}#2\par}\vspace{3mm}
+    {\stepsize#3\par}
+  \end{minipage}}
+\newcommand{\src}[1]{\textsuperscript{#1}}
+
+% \result[picture height]{title}{picture}{text}{note}
+\newcommand{\result}[5][104mm]{%
+  \begin{minipage}[t]{187mm}\raggedright
+    {\color{dark}\rule{\linewidth}{2mm}}\par\vspace{4mm}
+    {\fontsize{29}{35}\selectfont\bfseries\color{dark}#2\par}\vspace{4mm}
+    \begin{minipage}[c][#1][c]{\linewidth}\centering#3\end{minipage}\par\vspace{4mm}
+    {\stepsize#4\par}\vspace{3mm}\note{#5}
+  \end{minipage}}
+
+% \robot{picture}{name, DoF}{targets reached}
+\newcommand{\robot}[3]{%
+  \begin{minipage}[t]{91mm}\centering
+    \includegraphics[width=\linewidth,height=51mm,keepaspectratio]{#1}\par\vspace{1mm}
+    {\notesize #2: \textbf{\color{state}#3/30}\par}
+  \end{minipage}}
+
+\begin{document}
+\bodysize
+
+% ======== Title ========
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[dark] (current page.north west) rectangle ([yshift=-116mm]current page.north east);
+  \fill[pale] (current page.south west) rectangle ([yshift=92mm]current page.south east);
+  \node[anchor=west,text=white,inner sep=0] at ([xshift=26mm,yshift=-58mm]current page.north west) {\begin{minipage}{789mm}\raggedright
+    {\fontsize{92}{104}\selectfont\bfseries RAK: reaching a pose with spiking neurons\par}\vspace{9mm}
+    {\fontsize{37}{46}\selectfont Ring-attractor kinematics: a spiking network moves a robot arm's hand to a goal position and orientation\par}%
+    \ifx\posterauthors\empty\else\vspace{7mm}{\fontsize{30}{37}\selectfont\posterauthors\par}\fi
+    \ifx\posterplace\empty\else\vspace{2mm}{\fontsize{25}{31}\selectfont\posterplace\par}\fi
+  \end{minipage}};
+  % ======== Foot ========
+  \node[anchor=north west,inner sep=0] at ([xshift=26mm,yshift=80mm]current page.south west) {\begin{minipage}[t]{372mm}\raggedright
+    \heading{What it shows}
+    {\bodysize One spiking network can represent an arm, find its error and share the correction among the joints, in closed
+    loop and on different robots.\par}\vspace{4mm}
+    {\stepsize\bfseries\color{state}\href{https://\postercode}{\postercode}\par}\end{minipage}};
+  \node[anchor=north west,inner sep=0] at ([xshift=431mm,yshift=80mm]current page.south west) {\begin{minipage}[t]{384mm}\raggedright
+    \heading{Limits and next steps}
+    {\bodysize RAK is less accurate than the other controllers tested. The 7-DoF network needs about 4.7~s of computing on
+    a CPU for each second of movement (NEST 3.10). Everything here is in simulation. Next: neuromorphic hardware
+    (SpiNNaker2).\par}\end{minipage}};
+\end{tikzpicture}%
+\vspace*{128mm}
+
+% ======== Why it matters ========
+\heading{Why RAK matters}
+\why{state}{Neuroscience}{Fly brains hold heading as a bump of activity on a ring.\src{1,2} RAK uses this kind of code for
+  each joint. It reads joint targets with a population vector, a method used to read movement direction from motor
+  cortex.\src{3} Predictive encoding uses the motor command to make up for delay, like an internal model.\src{4} Any group
+  of neurons can be recorded or silenced to test what it does.}\hfill
+\why{goal}{Psychology}{People keep track of their posture (the \textbf{body schema}).\src{5} RAK keeps a running estimate
+  of its arm and hand. People can also reach one goal with many joint combinations (the \textbf{degrees-of-freedom
+  problem}).\src{6} RAK shares the work among its joints, and the others can partly make up for a stuck one. Like Hammel's
+  model of body temperature, it corrects the gap from a set point.\src{7}}\hfill
+\why{correction}{Neuromorphic computing}{Between its inputs and outputs, RAK computes only with spiking neurons and fixed
+  connections. Event-driven chips such as SpiNNaker2 are built for this kind of computing.\src{8} \textbf{Ten
+  ready-made networks} are shared for tests on a chip. RAK's speed and energy use on a chip have not been measured yet.}\hfill
+\why{dark}{Performance}{In Gazebo, RAK reaches \textbf{28 of 30} targets \textbf{with no training on reaching}. The other
+  controllers reach 29--30, and the two learned ones each trained on 50 episodes. The same model works on \textbf{four
+  robots}. On a CPU, RAK uses less energy than PETS (161 against 730~J per second of reaching, above
+  idle), but more than the other three (0.3--14.5~J).}
+\par\vspace{9mm}
+\note{These links are about how RAK is organised: it is not a model of a particular brain area, and its arm geometry is
+given, not learned. 1~Seelig \& Jayaraman, \textit{Nature} 2015. 2~Kim et al., \textit{Science} 2017. 3~Georgopoulos et al.,
+\textit{Science} 1986. 4~Wolpert et al., \textit{Science} 1995. 5~Head \& Holmes, \textit{Brain} 1911. 6~Bernstein,
+\textit{The Co-ordination and Regulation of Movements}, 1967. 7~Hammel et al., \textit{J. Appl. Physiol.} 1963. 8~Gonzalez
+et al., arXiv:2401.04491, 2024.}
+
+\vspace{11mm}
+% ======== Circuit, task and idea ========
+\begin{minipage}[t]{412mm}\vspace{0pt}\raggedright
+  \heading{The circuit}
+  \includegraphics[width=\linewidth]{circuit.pdf}\par\vspace{3mm}
+  \note{Teal: state. Gold: goal. Purple: correction. Blue: predictive encoding (optional). Coloured labels and dashed boxes:
+  what is stopped in the joint-loss tests. Numbers: groups of neurons (Fig.~1e of the paper).}
+\end{minipage}\hfill
+\begin{minipage}[t]{361mm}\vspace{0pt}\raggedright
+  \heading{The task}
+  Move the hand to a goal position and turn it to a goal orientation, both at once. People do this with ease, but it is hard
+  to control: \textbf{many joint combinations} can give the same hand pose, each joint can affect both position and
+  orientation, and the \textbf{estimate of the hand lags} while the arm moves.\par
+  \vspace{8mm}
+  \heading{The idea}
+  Can a brain-inspired code for direction also \textbf{control a whole arm}? RAK puts sensing, comparing and correcting in one
+  spiking feedback loop.\par\vspace{4mm}
+  \begin{itemize}[leftmargin=10mm,labelsep=4mm,itemsep=3mm,topsep=0mm,parsep=0mm,label={\color{state}\textbullet}]
+    \item \textbf{Represent} the body: joint angles on rings, the hand's position on sheets. This activity can be
+      recorded and read.
+    \item \textbf{Compare} the hand with its goal. The remaining error drives the next movement.
+    \item \textbf{Share} the error from base to wrist every 50~ms, with no matrix to invert. If a joint is stuck, the
+      error remains, so the other joints can keep correcting it.
+    \item \textbf{No training on reaching:} the network is built from the arm's geometry, with decoders calibrated
+      beforehand. TIAGo's 7-DoF arm needs 69,036 neurons and 38.5 million synapses.
+  \end{itemize}
+  \vspace{7mm}
+  \begin{minipage}[t]{117mm}\centering\includegraphics[width=\linewidth]{moment0.jpg}\par\vspace{2mm}{\stepsize 0.1~s}\end{minipage}\hfill
+  \begin{minipage}[t]{117mm}\centering\includegraphics[width=\linewidth]{moment1.jpg}\par\vspace{2mm}{\stepsize 2.0~s}\end{minipage}\hfill
+  \begin{minipage}[t]{117mm}\centering\includegraphics[width=\linewidth]{moment2.jpg}\par\vspace{2mm}{\stepsize 6.0~s}\end{minipage}
+  \par\vspace{5mm}
+  \note{One reach by RAK (TIAGo 7 DoF, Gazebo, the first test target). Gold: the goal's position (star) and orientation
+  (lines). Teal: the hand's pose, and its path so far.}
+\end{minipage}
+
+\vspace{13mm}
+% ======== How it works ========
+\heading{How it works: one moment of that reach (2.0 s)}
+\step{state}{1. Joint angles}{rings.pdf}{Each joint angle is a bump of spikes on its own ring of 200 neurons. The bump moves as
+  the joint turns.}\hfill
+\step{state}{2. Hand pose}{sheets.pdf}{Spiking populations combine the angles into the hand's pose. Its position is a packet of
+  spikes on three sheets.}\hfill
+\step{goal}{3. Error}{compare.pdf}{The hand (teal) is compared with a goal (gold) that moves smoothly to the target (star). The
+  difference is the error.}\hfill
+\step{correction}{4. The cascade}{shares.pdf}{The error goes from base to wrist. Each joint takes the part it can correct and
+  passes on the rest.}\hfill
+\step{correction}{5. Joint targets}{targets.pdf}{The centre of the activity on each joint's second ring (purple) is its target.
+  The arm moves, and the loop repeats.}
+
+\vspace{15mm}
+% ======== Results ========
+\heading{Results}
+\result{Reaching a pose}{\includegraphics[width=\linewidth]{reached.pdf}}{RAK reaches \textbf{28 of 30} targets, with
+  or without predictive encoding. Without it, the median final errors are 1.8\degree{} and 17~mm. Those of the four
+  other controllers are smaller (0.4--1.3\degree{}, 2.5--7.4~mm).}{TIAGo 7 DoF, Gazebo, one run per
+  controller. Reached: within 5\degree{} and 5\% of the arm's reach (40.3~mm) at the end.}\hfill
+\result{Predictive encoding}{\includegraphics[width=\linewidth]{estimate.pdf}}{The network's estimate of the hand lags by about
+  0.2~s. Writing the joint angles ahead, by the commanded velocity, makes its error \textbf{2.3 to 4.7 times
+  smaller} on this path.}{Error of the hand's orientation estimate while moving, on one path at three speeds. TIAGo 7 DoF,
+  forward kinematics only.}\hfill
+\result{One joint stuck}{\includegraphics[width=\linewidth]{stuck.pdf}}{With a joint stuck from the start and no controller
+  told, RAK reaches \textbf{14 of 30}, close to DLS IK and CCD IK (12 each). The learned controllers reach
+  more (20 and 22).}{TIAGo 7 DoF, Gazebo. On the kinematic arm, with a joint stuck at 2~s, RAK's other
+  joints rescued 34 of the 64 reaches that would otherwise have been missed (3 seeds).}\hfill
+\result[126mm]{The same model on four robots}{%
+  \robot{robot_tiago.jpg}{TIAGo, 7 DoF}{28}\hfill\robot{robot_franka_fr3.jpg}{Franka, 7 DoF}{27}\par\vspace{3mm}
+  \robot{robot_ur5e.jpg}{UR5e, 6 DoF}{21}\hfill\robot{robot_kangaroo.jpg}{Kangaroo, 4 DoF}{25}}{For another arm,
+  the network is built again from its geometry. The model itself stays the same.}{Targets reached. Kangaroo (left arm): MuJoCo;
+  Franka Research 3 and the others: Gazebo. Pictures: the end of one example reach each.}
+
+\end{document}

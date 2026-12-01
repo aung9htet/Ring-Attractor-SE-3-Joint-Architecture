@@ -1,0 +1,5 @@
+# the RAK model for the Franka Research 3 (pose)
+name: franka_fr3_7_dof
+robot: franka_fr3
+chain: franka_fr3_7_dof
+description: the RAK model for the Franka Research 3 (pose)

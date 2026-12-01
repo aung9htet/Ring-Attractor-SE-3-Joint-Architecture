@@ -394,23 +394,23 @@ L 240.060766 121.109403
      </g>
     </g>
     <g id="text_19">
-     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="101.833649" y="114.904778" transform="rotate(-0 101.833649 114.904778)">Lock</text>
+     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="101.833649" y="114.904778" transform="rotate(-0 101.833649 114.904778)">Stuck</text>
     </g>
     <g id="PathCollection_31">
      <g>
-      <use xlink:href="#m752f373b79" x="125.804274" y="113.434778" style="fill: #c51b7d; stroke: #c51b7d"/>
+      <use xlink:href="#m752f373b79" x="128.655024" y="113.434778" style="fill: #c51b7d; stroke: #c51b7d"/>
      </g>
     </g>
     <g id="text_20">
-     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="135.324274" y="114.904778" transform="rotate(-0 135.324274 114.904778)">Motor</text>
+     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="138.175024" y="114.904778" transform="rotate(-0 138.175024 114.904778)">Motor silenced</text>
     </g>
     <g id="PathCollection_32">
      <g>
-      <use xlink:href="#mce25d5d5fe" x="162.706524" y="113.434778" style="fill: #1b7837; stroke: #1b7837"/>
+      <use xlink:href="#mce25d5d5fe" x="190.440524" y="113.434778" style="fill: #1b7837; stroke: #1b7837"/>
      </g>
     </g>
     <g id="text_21">
-     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="172.226524" y="114.904778" transform="rotate(-0 172.226524 114.904778)">Allocation</text>
+     <text style="font: 5.6px 'DejaVu Sans'; text-anchor: start" x="199.960524" y="114.904778" transform="rotate(-0 199.960524 114.904778)">Allocation silenced</text>
     </g>
    </g>
   </g>
@@ -752,7 +752,7 @@ z
       </g>
      </g>
      <g id="text_22">
-      <text style="font: 6px 'DejaVu Sans'; text-anchor: middle" x="328.89183" y="132.668465" transform="rotate(-0 328.89183 132.668465)">Lock</text>
+      <text style="font: 6px 'DejaVu Sans'; text-anchor: middle" x="328.89183" y="132.668465" transform="rotate(-0 328.89183 132.668465)">Stuck</text>
      </g>
     </g>
     <g id="xtick_9">
@@ -762,7 +762,7 @@ z
       </g>
      </g>
      <g id="text_23">
-      <text style="font: 6px 'DejaVu Sans'; text-anchor: middle" x="399.673554" y="132.668465" transform="rotate(-0 399.673554 132.668465)">Motor</text>
+      <text style="font: 6px 'DejaVu Sans'; text-anchor: middle" x="399.673554" y="132.668465" transform="rotate(-0 399.673554 132.668465)">Motor silenced</text>
      </g>
     </g>
     <g id="xtick_10">
@@ -772,7 +772,7 @@ z
       </g>
      </g>
      <g id="text_24">
-      <text style="font: 6px 'DejaVu Sans'; text-anchor: middle" x="470.455279" y="132.668465" transform="rotate(-0 470.455279 132.668465)">Allocation</text>
+      <text style="font: 6px 'DejaVu Sans'; text-anchor: middle" x="470.455279" y="132.668465" transform="rotate(-0 470.455279 132.668465)">Allocation silenced</text>
      </g>
     </g>
    </g>

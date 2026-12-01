@@ -1,0 +1,25 @@
+# Generated from the arm definitions the paper's runs used; every number is the robot's URDF unless said.
+name: tiago
+description: PAL Robotics TIAGo, the arm from torso_lift_link
+simulator: gazebo_ros1
+image: model
+arms:
+  tiago:
+    description: TIAGo arm, arm_1 .. arm_7, ending at arm_tool_link
+    base_link: torso_lift_link
+    tool_link: arm_tool_link
+    snap: 1.0e-12          # matrix entries this close to 0 or +-1 are set to it (the URDF's rounding)
+    base: {xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0]}
+    joints:
+      - {name: arm_1_joint, xyz: [0.15505, 0.014, -0.151], rpy: [0.0, 0.0, -1.5707963267948966], axis: z, sign: 1, lower: 0.0, upper: 2.748893571891069, velocity: 1.95, circular: false}
+      - {name: arm_2_joint, xyz: [0.125, 0.0195, -0.031], rpy: [1.5707963267948966, 0.0, 0.0], axis: z, sign: 1, lower: -1.5707963267948966, upper: 1.090830782496456, velocity: 1.95, circular: false}
+      - {name: arm_3_joint, xyz: [0.0895, 0.0, -0.0015], rpy: [-1.5707963267948966, 0.0, 1.5707963267948966], axis: z, sign: 1, lower: -3.5342917352885173, upper: 1.5707963267948966, velocity: 2.35, circular: false}
+      - {name: arm_4_joint, xyz: [-0.02, -0.027, -0.222], rpy: [-1.5707963267948966, -1.5707963267948966, 0.0], axis: z, sign: 1, lower: -0.39269908169872414, upper: 2.356194490192345, velocity: 2.35, circular: false}
+      - {name: arm_5_joint, xyz: [-0.162, 0.02, 0.027], rpy: [1.5707963267948966, -1.5707963267948966, -1.5707963267948966], axis: z, sign: 1, lower: -2.0943951023931953, upper: 2.0943951023931953, velocity: 1.95, circular: false}
+      - {name: arm_6_joint, xyz: [0.0, 0.0, 0.15], rpy: [0.0, -1.5707963267948966, -1.5707963267948966], axis: z, sign: 1, lower: -1.413716694115407, upper: 1.413716694115407, velocity: 1.76, circular: false}
+      - {name: arm_7_joint, xyz: [0.0, 0.0, 0.0], rpy: [1.5707963267948966, 0.0, 1.5707963267948966], axis: z, sign: 1, lower: -2.0943951023931953, upper: 2.0943951023931953, velocity: 1.76, circular: false}
+    tool:                 # fixed frames after the last joint, composed in order
+      - {xyz: [0.0, 0.0, 0.046], rpy: [1.5707963267948966, -1.5707963267948966, 3.141592653589793]}
+    dofs: [1, 2, 3, 4, 5, 6, 7]           # <arm>_<n>_dof: the first n joints
+    shorter: next_joint_origin     # where an arm of fewer joints ends
+    legacy: {1: tiago1, 2: tiago2, 3: tiago3, 4: tiago4, 5: tiago5, 6: tiago6, 7: tiago7}   # the names stored results use

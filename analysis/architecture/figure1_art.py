@@ -10,12 +10,12 @@ import numpy as np
 
 from .snapshot import Q_START,Q_GOAL,snapshot
 from ..common import DATA,FIGURES,ensure_dirs
-from reaching_benchmark.geometry.chains import get_chain,workspace
-from reaching_benchmark.geometry.kinematics import joint_origins,position,joint_axes,moves
-from reaching_benchmark.geometry.rotations import turn_between
-from reaching_benchmark.limits import limit_room
-from reaching_benchmark.task import IkDesign
-from ring_attractor_kinematics.rules.cascade_rule import pose_cascade,levers,share_caps
+from benchmark.geometry.chains import get_chain,workspace
+from benchmark.geometry.kinematics import joint_origins,position,joint_axes,moves
+from benchmark.geometry.rotations import turn_between
+from benchmark.limits import limit_room
+from benchmark.task import IkDesign
+from rak_training.model.rules.cascade_rule import pose_cascade,levers,share_caps
 
 STATE='#087F8C';GOAL='#BB7D12';CORR='#7748B4';INK='#193747';GREY='#6F8390';PALE='#C9D4DA';SOFT='#F4F7F9'
 #: predictive encoding (as in Fig. 4) and the ablations of Fig. 5, drawn on the circuit

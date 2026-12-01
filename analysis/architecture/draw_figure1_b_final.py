@@ -205,7 +205,7 @@ def overlays(c,s):
                (7,520,186),(8,371,287),(9,562,296),(10,546,385),(11,745,372),(12,957,399)]:
   motif_number(c,x,y,n)
  # ablations of Fig. 5, where each acts
- badge(c,883,640,'✕ Lock',ABLATION['lock'])
+ badge(c,883,640,'✕ Stuck',ABLATION['lock'])
  badge(c,702,357,'✕ Motor',ABLATION['motor'])
  badge(c,549,700,'✕ Allocation',ABLATION['allocation'])
 
@@ -215,7 +215,7 @@ def legend(c,x0=20,y=16):
  for col,word in [(STATE,'State'),(GOAL,'Goal'),(CORR,'Correction'),(PRED,'Predictive encoding (Fig. 4)')]:
   c.circle(x,y-4,3.6,col);c.text(x+9,y,word,size=11.6,color=col,anchor='start',weight='bold');x+=22+7.0*len(word)
  x+=8;c.text(x,y,'Ablated (Fig. 5):',size=11.2,color=INK,anchor='start');x+=104
- for key,word in [('lock','✕ Lock'),('motor','✕ Motor'),('allocation','✕ Allocation'),('diffuse','✕ 10% of network')]:
+ for key,word in [('lock','✕ Stuck'),('motor','✕ Motor'),('allocation','✕ Allocation'),('diffuse','✕ 10% of network')]:
   x+=badge(c,x,y-1,word,ABLATION[key],10.4)+6
 
 def circuit(c,s,letters='abc'):

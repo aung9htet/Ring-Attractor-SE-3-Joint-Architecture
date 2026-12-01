@@ -1,0 +1,25 @@
+# Fig. 6b: the same RAK experiment as the TIAGo reaches in Gazebo (results/ring_attractor_kinematics/reach_gazebo/
+# tiago7_seed1.json: the plain RAK model, kernel seed 1, 8 NEST threads, kappa = 1, the arm's 30 test pairs, the same
+# placement, tick, settle rule and 25 s limit) on three more robots. Only the robot changes. Read by run.py and run.bash.
+seed: 1
+threads: 8
+pairs: 30
+robots:
+  franka_fr3:
+    arms: {franka_fr3: franka_fr3_7_dof}        # arm -> rak_robot_config network
+    plant: gazebo                                # benchmark/plants/gazebo_arm.py; result files <plant>[_shard<i>of<n>].json
+    docker: robots/franka_fr3/docker/run.bash
+    results: results/robots/franka_fr3
+    picture: {link: "fr3::fr3_link0", azimuth_deg: 30, elevation_deg: 12, margin: 1.2}
+  ur5e:
+    arms: {ur5e: ur5e_6_dof}
+    plant: gazebo
+    pairs: robots/ur5e/pairs.json                # its test pairs, checked in Gazebo (robots/ur5e/pairs.py)
+    docker: robots/ur5e/docker/run.bash
+    results: results/robots/ur5e
+    picture: {link: "robot::base_link", azimuth_deg: 30, elevation_deg: 12, margin: 1.2}
+  kangaroo:
+    arms: {left: kangaroo_left_4_dof, right: kangaroo_right_4_dof}
+    plant: mujoco                                # benchmark/plants/mujoco_kangaroo.py; files <plant>_<arm>[_shard..].json
+    docker: robots/kangaroo/docker/run.bash
+    results: results/robots/kangaroo

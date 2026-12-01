@@ -1,0 +1,5 @@
+# the RAK model for TIAGo's arm, its first 4 joints (position)
+name: tiago_4_dof
+robot: tiago
+chain: tiago_4_dof
+description: the RAK model for TIAGo's arm, its first 4 joints (position)

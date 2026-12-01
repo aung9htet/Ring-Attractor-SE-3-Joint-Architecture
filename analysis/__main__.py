@@ -24,6 +24,11 @@ DIAGNOSTICS: Dict[str, Tuple[str, str, str]] = {
     "supp_observer_pole": ("extended_observer", "supp_observer_pole", "-"),
     "supp_screening": ("extended_screening", "supp_screening", "-"),
 }
+#: figures with a module of their own in analysis/: name -> (module, output file, needs)
+MODULES: Dict[str, Tuple[str, str, str]] = {
+    "fig6": ("fig6", "fig6_robots", "-"),
+    "supp_resolution": ("supp_resolution", "supp_resolution", "the resolution study (experiments/supplementary/resolution/)"),
+}
 
 
 def figure_table() -> List[Tuple[str, str, str]]:
@@ -31,26 +36,32 @@ def figure_table() -> List[Tuple[str, str, str]]:
 
     rows = [(name, output, needs) for name, (_, output, needs) in FIGURE_MAKERS.items()]
     rows += [(name, output, needs) for name, (_, output, needs) in DIAGNOSTICS.items()]
+    rows += [(name, output, needs) for name, (_, output, needs) in MODULES.items()]
     return rows
 
 
 def run_figures(names: List[str]) -> None:
     import importlib
 
+    import matplotlib.pyplot as plt
+
     from . import figures
 
-    known = set(figures.FIGURE_MAKERS) | set(DIAGNOSTICS)
+    known = set(figures.FIGURE_MAKERS) | set(DIAGNOSTICS) | set(MODULES)
     if names == ["all"]:
-        names = list(figures.FIGURE_MAKERS) + list(DIAGNOSTICS)
+        names = list(figures.FIGURE_MAKERS) + list(DIAGNOSTICS) + list(MODULES)
     unknown = [n for n in names if n not in known]
     if unknown:
         raise SystemExit("unknown figure(s): %s; python3 -m analysis list shows them" % ", ".join(unknown))
     for name in names:
         print("figure", name, flush=True)
-        if name in figures.FIGURE_MAKERS:
-            figures.FIGURE_MAKERS[name][0]()
-        else:
-            importlib.import_module(".diagnostics." + DIAGNOSTICS[name][0], __package__).draw()
+        with plt.rc_context():                 # a figure's style never reaches the next one
+            if name in figures.FIGURE_MAKERS:
+                figures.FIGURE_MAKERS[name][0]()
+            elif name in MODULES:
+                importlib.import_module("." + MODULES[name][0], __package__).draw()
+            else:
+                importlib.import_module(".diagnostics." + DIAGNOSTICS[name][0], __package__).draw()
     figures.finish()
     print("figures written to analysis/figures/, panel data to analysis/source_data/plotexports/")
 

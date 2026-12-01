@@ -1,0 +1,6 @@
+# TIAGo 7-DoF with a 100 pA noise current into every neuron (reach_disturbance)
+name: tiago_7_dof_noise
+robot: tiago
+chain: tiago_7_dof
+description: TIAGo 7-DoF with a 100 pA noise current into every neuron (reach_disturbance)
+options: {noise_pa: 100.0}
