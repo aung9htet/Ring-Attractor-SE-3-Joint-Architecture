@@ -37,6 +37,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
+from .diagnostics.style import setup  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 FIGURES = os.path.join(HERE, "figures")
@@ -52,11 +54,12 @@ ROBOTS = [
     ("franka", "Franka Research 3\n7-DoF, Gazebo", "fr3", "results/robots/franka_fr3/gazebo*.json", "#2166AC"),
     ("ur5e", "UR5e\n6-DoF, Gazebo", "ur5e", "results/robots/ur5e/gazebo*.json", "#1B7837"),
 ]
-plt.rcParams.update({
+#: set when the figure is drawn (after the shared look), so importing this module changes no other figure
+STYLE = {
     "font.family": "DejaVu Sans", "font.size": 7, "axes.labelsize": 7, "axes.titlesize": 7.5, "xtick.labelsize": 6,
     "ytick.labelsize": 6, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": .6, "pdf.fonttype": 42,
     "svg.fonttype": "none", "svg.hashsalt": "robot-comparison",
-})
+}
 
 
 def run_rows(pattern: str) -> Optional[List[Dict[str, Any]]]:
@@ -261,6 +264,8 @@ def placeholder(ax, text):
 def draw() -> None:
     """``python -m analysis figure fig6``."""
 
+    setup()
+    plt.rcParams.update(STYLE)
     main()
 
 

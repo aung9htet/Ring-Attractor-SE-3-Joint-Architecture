@@ -10,5 +10,6 @@ network from `rak_robot_config/` through `rak_inference`; every result goes to `
 | [robots/](robots/README.md) | the RAK model on Franka Research 3, UR5e and Kangaroo | Fig. 6a, b | `results/robots/` |
 | [energy/](energy/README.md) | energy and latency on the CPU, every controller on TIAGo | Fig. 6c, d | `results/energy/` |
 | [supplementary/resolution/](supplementary/resolution/README.md) | the RAK model at NEST steps 0.1–1 ms, TIAGo 1–7 DoF | supplementary; picks Fig. 6c, d's RAK | `results/supplementary/resolution/` |
+| [supplementary/derivations/](supplementary/derivations/README.md) | checks of the Supplement's equations with numbers (no neurons) | the Supplement's step-by-step derivations | none (prints its results) |
 
 The order, and how to draw the figures afterwards: the main [README](../README.md), "Reproducing everything".

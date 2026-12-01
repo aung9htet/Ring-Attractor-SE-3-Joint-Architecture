@@ -51,7 +51,7 @@ iVBORw0KGgoAAAANSUhEUgAAAb8AAAFPCAYAAADdgcBrAABRHElEQVR4nO3d2W+kV34f/O+z1fPUvpIs
     <text style="fill: #1f1f1e; font: 700 9px 'DejaVu Sans'; text-anchor: start" x="27.513178" y="29.518404" transform="rotate(-0 27.513178 29.518404)">a</text>
    </g>
    <g id="text_3">
-    <text style="fill: #1f1f1e; font: 7px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="28.603167" transform="rotate(-0 40.365354 28.603167)">Robot set-ups</text>
+    <text style="fill: #1f1f1e; font: 7.5px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="28.603167" transform="rotate(-0 40.365354 28.603167)">Robot set-ups</text>
    </g>
   </g>
   <g id="axes_2">
@@ -419,12 +419,12 @@ z
    <g id="patch_7">
     <path d="M 40.365354 267.381367 
 L 40.365354 171.388057 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_8">
     <path d="M 40.365354 267.381367 
 L 244.919515 267.381367 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_18">
     <text style="fill: #3a3f44; font: 700 5.8px 'DejaVu Sans'; text-anchor: middle" x="69.587377" y="168.261972" transform="rotate(-0 69.587377 168.261972)">28</text>
@@ -442,7 +442,7 @@ L 244.919515 267.381367
     <text style="fill: #1f1f1e; font: 700 9px 'DejaVu Sans'; text-anchor: start" x="15.818855" y="150.317676" transform="rotate(-0 15.818855 150.317676)">b</text>
    </g>
    <g id="text_23">
-    <text style="fill: #1f1f1e; font: 7px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="158.388057" transform="rotate(-0 40.365354 158.388057)">RAK model on each robot, 30 targets (numbers: reached)</text>
+    <text style="fill: #1f1f1e; font: 7.5px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="158.388057" transform="rotate(-0 40.365354 158.388057)">RAK model on each robot, 30 targets (numbers: reached)</text>
    </g>
    <g id="LineCollection_1">
     <path d="M 69.587377 252.593598 
@@ -798,12 +798,12 @@ L 494.475591 227.384154
    <g id="patch_10">
     <path d="M 289.92143 267.381367 
 L 289.92143 171.388057 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_11">
     <path d="M 289.92143 267.381367 
 L 494.475591 267.381367 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="LineCollection_5">
     <path d="M 319.143453 258.659915 
@@ -2216,12 +2216,12 @@ L 235.621598 405.469346
    <g id="patch_13">
     <path d="M 40.365354 409.714306 
 L 40.365354 318.292105 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_14">
     <path d="M 40.365354 409.714306 
 L 244.919515 409.714306 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_49">
     <text style="fill: #59646a; font: 5.2px 'DejaVu Sans'; text-anchor: middle" x="51.437744" y="323.614626" transform="rotate(-0 51.437744 323.614626)">idle</text>
@@ -2236,7 +2236,7 @@ L 244.919515 409.714306
     <text style="fill: #1f1f1e; font: 700 9px 'DejaVu Sans'; text-anchor: start" x="15.818855" y="306.363944" transform="rotate(-0 15.818855 306.363944)">c</text>
    </g>
    <g id="text_53">
-    <text style="fill: #1f1f1e; font: 7px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="312.292105" transform="rotate(-0 40.365354 312.292105)">RAK model, TIAGo 1-7 DoF (CPU): energy</text>
+    <text style="fill: #1f1f1e; font: 7.5px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="312.292105" transform="rotate(-0 40.365354 312.292105)">RAK model, TIAGo 1-7 DoF (CPU): energy</text>
    </g>
    <g id="legend_1">
     <g id="text_54">
@@ -3752,15 +3752,15 @@ L 484.734916 357.990326
    <g id="patch_16">
     <path d="M 289.92143 409.714306 
 L 289.92143 318.292105 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_17">
     <path d="M 289.92143 409.714306 
 L 494.475591 409.714306 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_72">
-    <text style="fill: #1f1f1e; font: 7px 'DejaVu Sans'; text-anchor: start" x="289.92143" y="312.292105" transform="rotate(-0 289.92143 312.292105)">Latency</text>
+    <text style="fill: #1f1f1e; font: 7.5px 'DejaVu Sans'; text-anchor: start" x="289.92143" y="312.292105" transform="rotate(-0 289.92143 312.292105)">Latency</text>
    </g>
    <g id="legend_2">
     <g id="text_73">
@@ -4613,12 +4613,12 @@ L 235.621598 548.490185
    <g id="patch_19">
     <path d="M 40.365354 552.047244 
 L 40.365354 460.625044 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_20">
     <path d="M 40.365354 552.047244 
 L 244.919515 552.047244 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_93">
     <text style="fill: #59646a; font: 5.2px 'DejaVu Sans'; text-anchor: middle" x="51.437744" y="465.947564" transform="rotate(-0 51.437744 465.947564)">idle</text>
@@ -4633,7 +4633,7 @@ L 244.919515 552.047244
     <text style="fill: #1f1f1e; font: 700 9px 'DejaVu Sans'; text-anchor: start" x="15.818855" y="448.696883" transform="rotate(-0 15.818855 448.696883)">d</text>
    </g>
    <g id="text_97">
-    <text style="fill: #1f1f1e; font: 7px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="454.625044" transform="rotate(-0 40.365354 454.625044)">Every controller, TIAGo 7-DoF: energy</text>
+    <text style="fill: #1f1f1e; font: 7.5px 'DejaVu Sans'; text-anchor: start" x="40.365354" y="454.625044" transform="rotate(-0 40.365354 454.625044)">Every controller, TIAGo 7-DoF: energy</text>
    </g>
    <g id="legend_3">
     <g id="text_98">
@@ -5453,15 +5453,15 @@ L 484.734916 486.913374
    <g id="patch_22">
     <path d="M 289.92143 552.047244 
 L 289.92143 460.625044 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_23">
     <path d="M 289.92143 552.047244 
 L 494.475591 552.047244 
-" style="fill: none; stroke: #1f1f1e; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #1f1f1e; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_117">
-    <text style="fill: #1f1f1e; font: 7px 'DejaVu Sans'; text-anchor: start" x="289.92143" y="454.625044" transform="rotate(-0 289.92143 454.625044)">Latency</text>
+    <text style="fill: #1f1f1e; font: 7.5px 'DejaVu Sans'; text-anchor: start" x="289.92143" y="454.625044" transform="rotate(-0 289.92143 454.625044)">Latency</text>
    </g>
    <g id="legend_4">
     <g id="text_118">

@@ -43,6 +43,8 @@ def figure_table() -> List[Tuple[str, str, str]]:
 def run_figures(names: List[str]) -> None:
     import importlib
 
+    import matplotlib.pyplot as plt
+
     from . import figures
 
     known = set(figures.FIGURE_MAKERS) | set(DIAGNOSTICS) | set(MODULES)
@@ -53,12 +55,13 @@ def run_figures(names: List[str]) -> None:
         raise SystemExit("unknown figure(s): %s; python3 -m analysis list shows them" % ", ".join(unknown))
     for name in names:
         print("figure", name, flush=True)
-        if name in figures.FIGURE_MAKERS:
-            figures.FIGURE_MAKERS[name][0]()
-        elif name in MODULES:
-            importlib.import_module("." + MODULES[name][0], __package__).draw()
-        else:
-            importlib.import_module(".diagnostics." + DIAGNOSTICS[name][0], __package__).draw()
+        with plt.rc_context():                 # a figure's style never reaches the next one
+            if name in figures.FIGURE_MAKERS:
+                figures.FIGURE_MAKERS[name][0]()
+            elif name in MODULES:
+                importlib.import_module("." + MODULES[name][0], __package__).draw()
+            else:
+                importlib.import_module(".diagnostics." + DIAGNOSTICS[name][0], __package__).draw()
     figures.finish()
     print("figures written to analysis/figures/, panel data to analysis/source_data/plotexports/")
 
