@@ -359,8 +359,7 @@ L -3.5 0
      </g>
     </g>
     <g id="text_15">
-     <text style="font: 7px 'DejaVu Sans'" transform="translate(15.574899 102.514461) rotate(-90)">Fraction reached</text>
-     <text style="font: 7px 'DejaVu Sans'" transform="translate(23.413367 105.954851) rotate(-90)">(seeds 1-3 pooled)</text>
+     <text style="font: 7px 'DejaVu Sans'; text-anchor: middle" x="23.413367" y="73.253914" transform="rotate(-90 23.413367 73.253914)">Fraction reached</text>
     </g>
    </g>
    <g id="patch_3">
@@ -377,7 +376,7 @@ L 240.060766 121.109403
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="16.213562" y="12.998499" transform="rotate(-0 16.213562 12.998499)">a</text>
    </g>
    <g id="text_17">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="45.411024" y="16.398425" transform="rotate(-0 45.411024 16.398425)">Outcome by disabled joint (12-15 trials per point)</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="45.411024" y="16.398425" transform="rotate(-0 45.411024 16.398425)">Outcome by disabled joint</text>
    </g>
    <g id="legend_1">
     <g id="PathCollection_29">
@@ -861,7 +860,7 @@ L 496.998425 121.109403
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="273.151222" y="12.998499" transform="rotate(-0 273.151222 12.998499)">b</text>
    </g>
    <g id="text_32">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="302.348683" y="16.398425" transform="rotate(-0 302.348683 16.398425)">How still does the disabled joint stay?</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="302.348683" y="16.398425" transform="rotate(-0 302.348683 16.398425)">Movement of the disabled joint</text>
    </g>
   </g>
   <g id="axes_3">

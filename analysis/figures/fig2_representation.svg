@@ -13682,21 +13682,16 @@ L 496.998425 326.551181
     <text style="fill: #087f8c; font: 5.4px 'DejaVu Sans'; text-anchor: end" x="491.972872" y="318.319472" transform="rotate(-0 491.972872 318.319472)">held pose</text>
    </g>
    <g id="text_95">
-    <text style="fill: #5b666c; font: 5.6px 'DejaVu Sans'" transform="translate(407.627336 228.064064)">same path at</text>
-    <text style="fill: #5b666c; font: 5.6px 'DejaVu Sans'" transform="translate(407.627336 234.334839)">three speeds;</text>
-    <text style="fill: #5b666c; font: 5.6px 'DejaVu Sans'" transform="translate(407.627336 240.605614)">lag ≈ 0.20 s</text>
-   </g>
-   <g id="text_96">
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="374.458684" y="205.883745" transform="rotate(-0 374.458684 205.883745)">e</text>
    </g>
-   <g id="text_97">
+   <g id="text_96">
     <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="404.863282" y="210.528012" transform="rotate(-0 404.863282 210.528012)">Error during movement</text>
    </g>
   </g>
-  <g id="text_98">
+  <g id="text_97">
    <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="212.943047" y="16.327559" transform="rotate(-0 212.943047 16.327559)">b</text>
   </g>
-  <g id="text_99">
+  <g id="text_98">
    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="233.125725" y="16.327559" transform="rotate(-0 233.125725 16.327559)">xz position-sheet spikes in space and time</text>
   </g>
  </g>

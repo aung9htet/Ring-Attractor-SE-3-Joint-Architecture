@@ -14,6 +14,8 @@ pole        20 pairs whose goal has |pitch| > 75°         κ = 1
 gain        30 pairs, TIAGo7 pose                         κ = 1.5, 2 (κ = 1 is ``reach``)
 robust.     20 pairs, TIAGo7 pose                         a 0.3 rad push of one joint at 2 s; 100 pA noise current
 gazebo      30 pairs, TIAGo7 pose, TIAGo in Gazebo        κ = 1
+workspace   one pair in every reachable cell of the        κ = 1 (draft Fig. 7: where in the workspace the
+            workspace (155 on TIAGo7, pose)                error is larger; benchmark.targets)
 joint_loss  30 pairs, TIAGo7 pose (the ``reach`` pairs)   one joint disabled 2 s into the reach (see below)
 gazebo_     the same 30 pairs, TIAGo in Gazebo            the same, on the arm's trajectory controller
 joint_loss
@@ -57,7 +59,8 @@ from benchmark.geometry import kinematics
 from benchmark.geometry.chains import Chain, get_chain
 from benchmark.geometry.rotations import rotation_angle, wrap
 from benchmark.progress import Progress, say, trial_detail
-from benchmark.targets import TEST_SEED, PosePair, disabled_joints, pole_pairs, pose_pairs
+from benchmark.targets import (TEST_SEED, PosePair, disabled_joints, pole_pairs, pose_pairs, workspace_cell, workspace_layout,
+                               workspace_pairs)
 
 from experiments.rak import results
 from rak_training.model.config import IkDesign, default_task
@@ -106,6 +109,8 @@ def _plan(name: str, args: Any) -> List[Dict[str, Any]]:
         conditions = [args.condition] if args.condition else ["push", "noise"]
         return [{"arm": args.arm or "tiago7", "pairs": pairs or 20, "kappa": 1.0, "seed": args.seed, "kind": "near", "condition": c}
                 for c in conditions]
+    if name == "reach_workspace":            # every reachable cell; --pairs k: the first k of the run order
+        return [{"arm": args.arm or "tiago7", "pairs": pairs, "kappa": 1.0, "seed": args.seed, "kind": "workspace"}]
     if name == "reach_gazebo":
         return [{"arm": "tiago7", "pairs": pairs or 30, "kappa": 1.0, "seed": args.seed, "kind": "near", "robot": "gazebo",
                  "method": "ring"}]                                            # lead, observer: below
@@ -140,6 +145,9 @@ def part_name(run: Dict[str, Any], task: str, shard: Tuple[int, int]) -> str:
 
 
 def pairs_for(chain: Chain, run: Dict[str, Any]) -> List[PosePair]:
+    if run["kind"] == "workspace":
+        every = workspace_pairs(chain)
+        return every[: run["pairs"]] if run.get("pairs") else every
     return pole_pairs(chain, run["pairs"]) if run["kind"] == "pole" else pose_pairs(chain, run["pairs"], TEST_SEED)
 
 
@@ -225,6 +233,7 @@ def run_one(backend: Any, name: str, run: Dict[str, Any], shard: Tuple[int, int]
     joint_loss = name in JOINT_LOSS_BENCHMARKS
     disabled = disabled_joints(chain, len(every)) if joint_loss else None
     condition = run.get("condition")
+    layout = workspace_layout(chain.name) if run["kind"] == "workspace" else None
     progress = Progress("%s %s" % (name, part), len(mine), len(rows), earlier.get("wall_s", 0.0), sum(bool(r["reached"]) for r in rows))
     skipped: List[int] = []
     for position, pair in enumerate(chosen):
@@ -243,6 +252,9 @@ def run_one(backend: Any, name: str, run: Dict[str, Any], shard: Tuple[int, int]
         row = trial_row(trial, design)
         row.update(index=pair.index, start=pair.start.tolist(), goal_lpy=pair.goal.tolist(), goal_position=pair.goal_position.tolist(),
                    start_off_rad=float(np.max(np.abs(wrap(trial.q[0] - pair.start)))), pushed_joint=push[1] if push else None)
+        if layout is not None:
+            shell, direction, distance = workspace_cell(chain, pair.goal_position, layout.directions, layout.edges)
+            row.update(shell=int(shell[0]), direction=int(direction[0]), r_over_L=float(distance[0]))
         if joint_loss:
             fields = joint_loss_fields(trial, joint, run["onset_s"])
             row.update(fields, condition=condition, twins=joint_loss_twins(chain, pair, design, run["onset_s"], joint),
@@ -270,6 +282,8 @@ def run_one(backend: Any, name: str, run: Dict[str, Any], shard: Tuple[int, int]
                     "skipped": skipped + [p.index for p in chosen[position + 1:]]}
         if lesion is not None:
             document["lesion"] = lesion
+        if layout is not None:
+            document["workspace"] = layout.describe()
         if disabled is not None:
             document["disabled_joints"] = [int(j) for j in disabled]
         results.write_raw(name, part, document)

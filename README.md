@@ -4,7 +4,7 @@ The **RAK model** is a spiking neural network that moves a robot arm's hand to a
 together). It is built from the arm's geometry, with no training on reaching. This repository holds the model, the
 controllers it is compared with, every experiment, every result and the code that draws every figure.
 
-![The RAK model: the hand paths of every controller, the circuit, and its population motifs](analysis/figures/fig1_model.png)
+![The RAK model: the hand paths of every controller, the control loop, and its population motifs](analysis/figures/fig1_model_alt.png)
 
 - **State:** joint angles are bumps of activity on ring attractors, and the hand's position is a packet on three 2-D sheets.
 - **Correction:** spiking populations compose the hand's pose, compare it with the goal, and pass the remaining error
@@ -117,7 +117,7 @@ and NEST-step experiments have their own `status` command.
 
 ```bash
 docker/run.bash nest -- 'python3 -B -m analysis all'                 # every figure (about 1 min)
-python3 -B -m analysis.architecture.render_figure1_b_final           # on the host: Fig. 1's PDF (needs Chrome)
+python3 -B -m analysis architecture_alt                              # on the host: Fig. 1 (needs Chrome and Poppler)
 docker/run.bash nest -- 'python3 -B -m analysis figure fig4'         # or one figure; the names: python3 -m analysis list
 ```
 

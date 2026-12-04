@@ -457,7 +457,6 @@ def make_representation():
     ax.text(2.25, 1.243, "held pose", fontsize=5.4, color="#087F8C", ha="right", va="bottom")
     ax.set(xticks=xs, xticklabels=["0.25", "0.5", "1"], xlabel="Peak joint speed (rad s$^{-1}$)",
            ylabel="Moving orientation error (°)", ylim=(0, None), xlim=(-.35, 2.4))
-    ax.text(.03, .96, "same path at\nthree speeds;\nlag ≈ 0.20 s", transform=ax.transAxes, va="top", fontsize=5.6, color="#5B666C")
     panel(ax, "e", "Error during movement", x=-.33)
     save(fig, "fig2_representation")
     csvout("fig2_held_pose_trials.csv", ["arm", "pose_index", "orientation_deg", "position_percent_reach", "position_mm"], staticrows)
@@ -749,9 +748,9 @@ def make_prediction():
     effectrows, summaryrows, success_note = [], [], []
     for j, (field, xlabel, letter, title) in enumerate((
             ("path_ratio", "Hand path ratio (distance travelled / initial distance; 1 = straight)", "c",
-             "How far does the hand travel?"),
+             "Distance the hand travels"),
             ("time_to_reach_s", "Time until the hand stays within tolerance (s; missed targets at 25 s)", "d",
-             "When does the hand settle?"))):
+             "Time for the hand to settle"))):
         ax = fig.add_subplot(bottom[0, j])
 
         def values(rs):
@@ -884,13 +883,13 @@ def make_ablation():
             xlabel="Time after the joint stops (s)")
     ax1.yaxis.label.set_size(5.8)
     ax1.yaxis.labelpad = 1
-    panel(ax1, "a", "Is the stopped joint\nstill asked to turn?", x=-.3)
+    panel(ax1, "a", "The stopped joint is\nstill asked to turn", x=-.3)
 
     # b - hand error over time
     grid = np.arange(0, LIMIT_S + .001, .1)
     courserows = []
     for j, (field, scale, tol, ylabel, letter, title) in enumerate((
-            ("error_reach", RADIUS_MM, TOL_MM, "Hand position error (mm)", "b", "Does the hand still reach the goal?"),
+            ("error_reach", RADIUS_MM, TOL_MM, "Hand position error (mm)", "b", "Hand error after a joint stops"),
             ("error_deg", 1., TOL_DEG, "Hand orientation error (°)", "", ""))):
         ax = fig.add_subplot(row1[0, 1 + j])
         for c in ("intact",) + CONDITIONS:
@@ -989,7 +988,7 @@ def make_ablation():
     ax.set_yticklabels(["0.3", "1", "3", "10"])
     ax.minorticks_off()
     ax.legend(frameon=False, fontsize=5.6, loc="upper left", bbox_to_anchor=(0, .8), handletextpad=.2)
-    panel(ax, "e", "One joint stopped at 2 s (stuck or silenced): do the other joints still rescue the reach?", x=-.09)
+    panel(ax, "e", "One joint stopped at 2 s (stuck or silenced): rescue by the other joints", x=-.09)
 
     # e - 10% of neurons silenced: the hand-pose estimate (held poses) relative to the intact network, and reaching
     audit = read(DATA / "sensitivity_metrics.json")
@@ -1170,9 +1169,9 @@ def make_supp_joint_loss():
                        label=SHORT[c] if k == 0 else None)
             perjoint.append([c, k + 1, len(rr), reached])
     ax.set(xticks=range(7), xticklabels=[str(k + 1) for k in range(7)], xlabel="Disabled joint (base = 1)",
-           ylabel="Fraction reached\n(seeds 1-3 pooled)", ylim=(-.03, 1.05))
+           ylabel="Fraction reached", ylim=(-.03, 1.05))
     ax.legend(frameon=False, ncol=4, fontsize=5.6, loc="lower left")
-    panel(ax, "a", "Outcome by disabled joint (12-15 trials per point)")
+    panel(ax, "a", "Outcome by disabled joint")
     ax = fig.add_subplot(gs[0, 1])
     driftrows = []
     for i, c in enumerate(CONDITIONS):
@@ -1182,7 +1181,7 @@ def make_supp_joint_loss():
         ax.plot([i - .25, i + .25], [np.degrees(np.median(d))] * 2, color=C[c], lw=1.8)
         driftrows += [[c, float(x)] for x in d]
     ax.set(xticks=range(3), xticklabels=[SHORT[c] for c in CONDITIONS], ylabel="Disabled-joint movement\nafter onset (°)")
-    panel(ax, "b", "How still does the disabled joint stay?")
+    panel(ax, "b", "Movement of the disabled joint")
     jm = read(RAK_RESULTS / "joint_map" / "all.json")
     maprows = []
     for j, task in enumerate(("pose", "position")):

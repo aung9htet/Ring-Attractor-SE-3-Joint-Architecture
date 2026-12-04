@@ -418,8 +418,8 @@ L 157.046457 111.215021
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="11.920394" y="21.528251" transform="rotate(-0 11.920394 21.528251)">a</text>
    </g>
    <g id="text_15">
-    <text style="font: 7.5px 'DejaVu Sans'" transform="translate(45.411024 14.704003)">Is the stopped joint</text>
-    <text style="font: 7.5px 'DejaVu Sans'" transform="translate(45.411024 23.102362)">still asked to turn?</text>
+    <text style="font: 7.5px 'DejaVu Sans'" transform="translate(45.411024 14.704003)">The stopped joint is</text>
+    <text style="font: 7.5px 'DejaVu Sans'" transform="translate(45.411024 23.102362)">still asked to turn</text>
    </g>
    <g id="legend_1">
     <g id="line2d_17">
@@ -2156,7 +2156,7 @@ L 324.499606 111.215021
     <text style="fill: #59646a; font: 5.3px 'DejaVu Sans'; text-anchor: start" x="228.865252" y="108.841641" transform="rotate(-0 228.865252 108.841641)">joint stopped</text>
    </g>
    <g id="text_30">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="212.864173" y="23.102362" transform="rotate(-0 212.864173 23.102362)">Does the hand still reach the goal?</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="212.864173" y="23.102362" transform="rotate(-0 212.864173 23.102362)">Hand error after a joint stops</text>
    </g>
    <g id="legend_2">
     <g id="line2d_48">
@@ -4904,7 +4904,7 @@ z
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="19.386852" y="290.709073" transform="rotate(-0 19.386852 290.709073)">e</text>
    </g>
    <g id="text_70">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="45.411024" y="294.458783" transform="rotate(-0 45.411024 294.458783)">One joint stopped at 2 s (stuck or silenced): do the other joints still rescue the reach?</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="45.411024" y="294.458783" transform="rotate(-0 45.411024 294.458783)">One joint stopped at 2 s (stuck or silenced): rescue by the other joints</text>
    </g>
    <g id="text_71">
     <text style="fill: #1b5e20; font: 5.6px 'DejaVu Sans'" transform="translate(154.311797 387.198422)">Rescued: the stopped joint alone would have failed the reach,</text>

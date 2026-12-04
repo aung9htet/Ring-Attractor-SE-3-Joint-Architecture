@@ -15,7 +15,7 @@ Everything at once (under a minute):
 
 ```bash
 docker/run.bash nest -- 'python3 -B -m analysis all'
-python3 -B -m analysis.architecture.render_figure1_b_final   # on the host, if the image has no Chrome (PDF of Fig. 1)
+python3 -B -m analysis architecture_alt                      # on the host: Fig. 1 (needs Chrome and Poppler)
 ```
 
 The same, step by step:
@@ -24,7 +24,7 @@ The same, step by step:
 docker/run.bash nest -- 'python3 -B -m analysis derive'       # shared data: seconds, NumPy only
 docker/run.bash nest -- 'python3 -B -m analysis activity'     # Fig. 2a-c spikes: seconds, NEST
 docker/run.bash nest -- 'python3 -B -m analysis figure all'   # every data figure: about 20 s
-docker/run.bash nest -- 'python3 -B -m analysis architecture' # Fig. 1: hand paths + circuit + motifs (SVG; PDF where Chrome exists)
+docker/run.bash nest -- 'python3 -B -m analysis architecture' # the earlier Fig. 1 (fig1_model; SVG, PDF where Chrome exists)
 docker/run.bash nest -- 'python3 -B -m analysis list'         # every figure, its file and what it needs first
 ```
 
@@ -58,7 +58,7 @@ scored at the trial's last sample: θ ≤ 5° and ‖Δp‖ ≤ 5% of reach (40.
 
 | Paper | Name (`figure NAME`) | Output | Run first | Reads | Panel data (`plotexports/`) |
 |---|---|---|---|---|---|
-| Fig. 1 | `fig1`, then `architecture` | `fig1_model` (a alone: `fig1a_hand_paths`) | — | a: target pair 0 in every controller's `reach_gazebo/` (the RAK model without and with predictive encoding, DLS IK, CCD IK, NN dynamics + MPC, PETS); b–e: none (the circuit and its motifs, drawn from the arm's geometry and the cascade's constants at one pose pair, `analysis/architecture/`) | `fig1_hand_paths_target0.csv`; `../figure1_snapshot.json`, `../figure1_b_manifest.json` |
+| Fig. 1 | `architecture_alt` (on the host) | `fig1_model_alt` (a alone: `fig1a_hand_paths_alt`) | — | a: target pair 0 in every controller's `reach_gazebo/` (the RAK model without and with predictive encoding, DLS IK, CCD IK, NN dynamics + MPC, PETS); b–e: none (the circuit and its motifs, drawn from the arm's geometry and the cascade's constants at one pose pair, `analysis/architecture/`) | `fig1_hand_paths_target0.csv`; `../fig1_model_alt_caption.txt`, `../figure1_model_alt_manifest.json` |
 | Fig. 2 | `fig2` | `fig2_representation` | `derive`, `activity` | `illustrative_activity.npz`; RAK `held_pose/summary.json`; `common_path_traces.npz`; RAK `reach_kinematic/tiago7_seed1.json` (goal of target 0) | `fig2_*.csv` |
 | Fig. 3 | `fig3` | `fig3_reaching` | — | RAK `reach_gazebo/` (without and with predictive encoding); `dls_ik/`, `ccd_ik/`, `mpc_nn_dynamics/`, `pets/` `reach_gazebo/`; RAK `reach_kinematic/` (Supp. Table S3) | `fig3_*.csv`, `supp_rak_kinematic_plant.csv` (Table S3) |
 | Fig. 4 | `fig4` | `fig4_prediction` | `derive` | `common_path_traces.npz`; RAK `moving_estimate/summary.json`; every controller's `reach_gazebo/` (d, e); RAK `reach_kinematic/`, `reach_gain/`, `reach_gazebo/` (Supp. Table S4) | `fig4_*.csv`, `tableS4_predictive_encoding_paired.csv` (Table S4) |
@@ -74,8 +74,10 @@ scored at the trial's last sample: θ ≤ 5° and ‖Δp‖ ≤ 5% of reach (40.
 | Supp. exact-loop screening | `supp_screening` | `supp_screening` | — | RAK `screening/summary.json` | — |
 | Fig. 6 | `fig6` | `fig6_robots` | — | a: `robots/<robot>/setup.png`; b: TIAGo's `reach_gazebo/tiago7_seed1.json` and `results/robots/` (Franka, UR5e, Kangaroo left arm); c, d: `results/energy/` (the RAK model: the resolution study's selected settings once `experiments/supplementary/resolution/selected.yaml` exists, else the paper's runs) | `fig6b_reaches.csv`, `fig6cd_energy.csv` |
 | Supp. NEST step | `supp_resolution` | `supp_resolution` | the resolution study | `results/supplementary/resolution/` | `supp_resolution.csv` |
+| Draft Fig. 7 (stored runs) | `fig7_initial` | `fig7_workspace_initial` | the TIAGo render (`python -m analysis.workspace scene`, then `render`) | RAK `reach_kinematic/tiago7_seed{1,2,3}.json`, `reach_gazebo/tiago7_seed1.json`; `robots/tiago/workspace/` | `fig7_initial_*.csv` |
+| Draft Fig. 7 | `fig7` | `fig7_workspace` | `reach_workspace`; the TIAGo render | RAK `reach_workspace/tiago7_seed1.json`; `robots/tiago/workspace/` | `fig7_*.csv` |
 
-The alternate Figure 1 is generated separately on the host (Chrome/Chromium and Poppler required):
+The paper's Figure 1 is generated separately on the host (Chrome/Chromium and Poppler required):
 
 ```bash
 python3 -m analysis architecture_alt
@@ -98,7 +100,23 @@ PNG, original photograph, edit provenance and credit to Jérôme Kirchhoff at TU
 The composition is in `architecture/draw_figure1_model_alt.py`, with the individual stages in
 `architecture/figure1_overview_*.py`. The trajectory panel is in `architecture/figure1_alt_paths.py`, concise motif labels in
 `architecture/figure1_alt_motifs.py`, and provenance in
-`source_data/figure1_model_alt_manifest.json`. The original Figure 1 outputs are unchanged.
+`source_data/figure1_model_alt_manifest.json`. The earlier Figure 1 (`fig1_model`, `python -m analysis architecture`) is
+still drawn, unchanged, but the paper uses this one.
+
+Draft Fig. 7 (not in the paper yet; `fig7.py`): the TIAGo in its reach ball (centre: arm_1's joint origin; radius L, the
+summed links), cut into 60 directions × 3 distance shells. **a** the 3-D TIAGo (rendered by MuJoCo: `workspace/`), each
+direction coloured by the median final position error of its targets; **b** each shell as an equal-area map seen from the
+shoulder; **c** the final orientation error for every combination of the goal's lift, pitch and yaw ranges, per shell.
+The 3-D TIAGo is made once, in two images:
+
+```bash
+docker/run.bash nest -- 'python3 -B -m analysis.workspace scene'                    # model image: parts of TIAGo, checks
+robots/kangaroo/docker/run.bash run -- 'python3 -B -m analysis.workspace render'    # MuJoCo: picture, depth, camera, checks
+```
+
+`scene` checks that the robot description and the arm's chain agree (hand within 1e-4 m) and that TIAGo's front is the
+results' +x; `render` checks the camera against balls MuJoCo draws at known points (within 1 px and 5 mm). Both write to
+`robots/tiago/workspace/`. `fig7_initial` uses the stored runs (30 targets); `fig7` the `reach_workspace` run.
 
 Examples:
 

@@ -17,6 +17,8 @@ reach_kinematic      closed-loop reaching on the kinematic plant             ben
 reach_pole           goals near the lift-pitch-yaw pole                     benchmarks/reach.py
 reach_gain           loop gain κ = 1.5, 2                                   benchmarks/reach.py
 reach_disturbance    a push of one joint; noise current                     benchmarks/reach.py
+reach_workspace      one pose goal in every reachable cell of the arm's     benchmarks/reach.py
+                     workspace (draft Fig. 7)
 reach_gazebo         closed-loop reaching with the TIAGo in Gazebo          benchmarks/gazebo_reach.py
 joint_loss           one joint disabled 2 s into each reach (lock, motor,   benchmarks/reach.py
                      allocation; diffuse loss)
@@ -54,7 +56,8 @@ MODULES = {"screening": (P + "screening", P + "screening"),
            "joint_loss_gazebo": (P + "gazebo_reach", P + "joint_loss_summary"),
            "joint_map": (P + "joint_map", P + "joint_map"),
            "twins": (P + "twins", None),
-           **{name: (P + "reach", P + "reach_summary") for name in ("reach_kinematic", "reach_pole", "reach_gain", "reach_disturbance")}}
+           **{name: (P + "reach", P + "reach_summary") for name in ("reach_kinematic", "reach_pole", "reach_gain", "reach_disturbance",
+                                                                  "reach_workspace")}}
 #: the closed-loop benchmarks whose trials carry exact-loop twins
 CLOSED_LOOP = ("reach_kinematic", "reach_pole", "reach_gain", "reach_disturbance", "reach_gazebo")
 #: ``--variant`` → the code's network method alias

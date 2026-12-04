@@ -29,6 +29,8 @@ DIAGNOSTICS: Dict[str, Tuple[str, str, str]] = {
 MODULES: Dict[str, Tuple[str, str, str]] = {
     "fig6": ("fig6", "fig6_robots", "-"),
     "supp_resolution": ("supp_resolution", "supp_resolution", "the resolution study (experiments/supplementary/resolution/)"),
+    "fig7_initial": ("fig7_initial", "fig7_workspace_initial", "the TIAGo render (python -m analysis.workspace scene, render)"),
+    "fig7": ("fig7", "fig7_workspace", "reach_workspace; the TIAGo render (python -m analysis.workspace scene, render)"),
 }
 
 

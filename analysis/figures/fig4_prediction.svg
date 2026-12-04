@@ -3711,7 +3711,7 @@ L 1.5 1.5
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="19.521352" y="213.958203" transform="rotate(-0 19.521352 213.958203)">c</text>
    </g>
    <g id="text_65">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="65.593701" y="222.732283" transform="rotate(-0 65.593701 222.732283)">How far does the hand travel?</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="65.593701" y="222.732283" transform="rotate(-0 65.593701 222.732283)">Distance the hand travels</text>
    </g>
    <g id="line2d_49">
     <path d="M 91.282267 240.88506 
@@ -4354,7 +4354,7 @@ L 496.998425 376.299213
     <text style="font: 700 9px 'DejaVu Sans'; text-anchor: start" x="279.201865" y="213.958203" transform="rotate(-0 279.201865 213.958203)">d</text>
    </g>
    <g id="text_80">
-    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="287.578656" y="222.732283" transform="rotate(-0 287.578656 222.732283)">When does the hand settle?</text>
+    <text style="font: 7.5px 'DejaVu Sans'; text-anchor: start" x="287.578656" y="222.732283" transform="rotate(-0 287.578656 222.732283)">Time for the hand to settle</text>
    </g>
    <g id="line2d_67">
     <path d="M 332.228531 240.88506 
