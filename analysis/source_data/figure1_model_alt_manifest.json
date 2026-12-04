@@ -1,0 +1,80 @@
+{
+  "figure": "fig1_model_alt",
+  "dimensions_mm": [
+    178,
+    170
+  ],
+  "basis": "Recorded Figure 1 trajectories, annotated robot photograph, circuit glyphs and twelve motif drawings",
+  "panels": {
+    "a": "Original target-0 trajectories; no path-ratio annotations",
+    "b": "Unified closed loop with robot, measured and optional lead-written inputs, state/pose, corrections, and joint targets",
+    "c": "Twelve original population motifs with the identifiers used in b"
+  },
+  "diagram_label_pt_range": [
+    5.348409448818899,
+    8.57763779527559
+  ],
+  "tiago_joint_examples": {
+    "arm_1_joint": "Shoulder",
+    "arm_4_joint": "Elbow",
+    "arm_7_joint": "Wrist"
+  },
+  "accessibility": "Black text, named signals, distinct path styles and markers, and an explicit OR between the two variants",
+  "photograph": {
+    "file": "tiago_user_cutout.png",
+    "source": "User-provided TIAGo raised-arm photograph attached in this conversation",
+    "tool": "Built-in image_gen imagegen, background-extraction edit",
+    "transparent_background": true,
+    "prompt": "Use case: background-extraction. Edit target: the user's most recent attached photograph of a real TIAGo robot with its raised arm and black five-finger hand. Remove ONLY the grey wall/background, producing a clean transparent-background cutout of the same robot. Preserve the original camera view, exact raised-arm pose, all visible joint housings, white and black hardware, hand/finger shape, screws, cables, head and torso, photographic surface detail and lighting. Do not invent, redraw, simplify, stylize or reposition any robot parts. Do not add any labels, diagrams, arrows, axes, text, shadows, glow, white backdrop or new objects. Scientific paper asset: faithful photographic background extraction, with actual alpha transparency.",
+    "dimensions_px": [
+      1401,
+      1123
+    ],
+    "sha256": "533ece499fd9929b2a05cfe3d4d45d3513953f35bbdf08ad072ec46819781ad6",
+    "scientific_annotation": "Joint labels and end-effector frame are separate editable SVG elements and schematic, not a calibration of the photograph.",
+    "original": {
+      "file": "analysis/architecture/assets/tiago_waving.jpg",
+      "source": "TU Darmstadt robot gallery, matching the reference photo supplied by the user",
+      "source_page": "https://www.informatik.tu-darmstadt.de/sim/forschung_sim/robotergalerie_sim/index.en.jsp",
+      "source_image": "https://www.informatik.tu-darmstadt.de/media/sim/roboter/2021-12-01_Tiago_Waving_small_560x0.jpg",
+      "credit": "J\u00e9r\u00f4me Kirchhoff, TU Darmstadt",
+      "dimensions_px": [
+        560,
+        449
+      ],
+      "sha256": "59fa771c9288cecb2ff28e5b99968fa4f8db95b316df6d945a83b1c7f6a2a467",
+      "placement": "Uncropped and upright with the original background, plus editable schematic joint markers and pose frame"
+    },
+    "placement": "Whole photographed robot, upright, with transparent background and editable joint and pose labels"
+  },
+  "prediction_wiring": "The optional lead uses measured angles and the previous servo-side velocity command. The baseline shares joint-state rings between kinematics and motor gating. The lead variant writes the two sets of rings separately.",
+  "servo_command": "Joint setpoint in radians decoded from setpoint-ring spike counts. The measured angle supplies the setpoint when the ring is silent.",
+  "model_reference": "Supplementary Information provided by the authors, Steps 1\u20138. Joint targets follow Steps 6\u20137 and the implementation in rak_inference/model.py and rak_inference/session.py.",
+  "motif_caption_notes": {
+    "overview": "The twelve motifs are schematic reusable circuits; they are not serial stages or recordings of measured neural activity.",
+    "1": "Joint-state rings encode measured angles, or lead-adjusted angles on the predictive kinematic path.",
+    "2": "Goal lift \u03b1*, pitch \u03b2*, and yaw \u03b3* each have a dedicated ring. Their Fourier features supply the goal rotation calculation. Position p* is provided separately.",
+    "3": "Fourier populations encode the cosine and sine of each kinematic input angle. These features and the product and sum motifs are reused along the arm's chain.",
+    "5": "Coordinate-anchor and bias populations control the sheet packet location.",
+    "6": "Sheet activity is regulated by feedback through the level cells and set point.",
+    "7": "The orientation discrepancy e and position offset d encode the pose error.",
+    "8": "The joint axis is a reused geometric signal, not a separate dedicated population.",
+    "9": "The two shares encode positive and negative corrections in [0, 1]. Measured-angle rings inhibit the outward share near each joint limit.",
+    "10": "Subtracting the joint effect leaves the residual error for the next joint.",
+    "12": "The angle decoder maps the population-vector index from three control ticks of setpoint-ring spikes to a setpoint in radians. The pitch display ring and non-spiking readouts are separate branches."
+  },
+  "fourier_encoding": {
+    "features": [
+      "cos(q_k)",
+      "sin(q_k)"
+    ],
+    "angular_harmonic": 1,
+    "basis_source": "rak_training/model/network/forward.py:132"
+  },
+  "caption_file": "analysis/source_data/fig1_model_alt_caption.txt",
+  "guidelines": [
+    "https://www.nature.com/natmachintell/submission-guidelines/aip-and-formatting",
+    "https://research-figure-guide.nature.com/figures/building-and-exporting-figure-panels/"
+  ],
+  "rebuild": "python3 -m analysis architecture_alt"
+}

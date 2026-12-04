@@ -75,6 +75,31 @@ scored at the trial's last sample: θ ≤ 5° and ‖Δp‖ ≤ 5% of reach (40.
 | Fig. 6 | `fig6` | `fig6_robots` | — | a: `robots/<robot>/setup.png`; b: TIAGo's `reach_gazebo/tiago7_seed1.json` and `results/robots/` (Franka, UR5e, Kangaroo left arm); c, d: `results/energy/` (the RAK model: the resolution study's selected settings once `experiments/supplementary/resolution/selected.yaml` exists, else the paper's runs) | `fig6b_reaches.csv`, `fig6cd_energy.csv` |
 | Supp. NEST step | `supp_resolution` | `supp_resolution` | the resolution study | `results/supplementary/resolution/` | `supp_resolution.csv` |
 
+The alternate Figure 1 is generated separately on the host (Chrome/Chromium and Poppler required):
+
+```bash
+python3 -m analysis architecture_alt
+```
+
+This writes `figures/fig1_model_alt.{svg,pdf,png}` at 178 × 170 mm (PNG: 600 dpi), with live SVG text and named panel groups.
+Panel a retains the six recorded target-0 trajectories with distinct line styles and markers. Panel b places the robot,
+servo and encoders above the forward kinematics, correction cascade, and joint setpoint stages within one frame.
+Local arrows link adjacent stages. Matching `q(t)` terminals identify the encoder feedback used for joint setpoints.
+The angle readout decodes setpoint-ring spikes to joint setpoints in radians for the servo.
+The OR block gives the forward-kinematics input for each model variant. Predictive encoding adjusts the encoder
+angles using the last commanded velocity. The numbered population motifs in c use the same identifiers as the overview.
+The explanatory text is in
+`source_data/fig1_model_alt_caption.txt`.
+The label **Fourier encoding populations** denotes the first angular harmonic `(cos q_k, sin q_k)` implemented
+by the existing feature populations; it does not change the model.
+Panel b shows the whole TIAGo++ as pictured in the user's reference with the background removed. The transparent
+PNG, original photograph, edit provenance and credit to Jérôme Kirchhoff at TU Darmstadt are in
+`architecture/assets/`. Joint-state labels and the schematic end-effector frame are editable SVG annotations.
+The composition is in `architecture/draw_figure1_model_alt.py`, with the individual stages in
+`architecture/figure1_overview_*.py`. The trajectory panel is in `architecture/figure1_alt_paths.py`, concise motif labels in
+`architecture/figure1_alt_motifs.py`, and provenance in
+`source_data/figure1_model_alt_manifest.json`. The original Figure 1 outputs are unchanged.
+
 Examples:
 
 ```bash

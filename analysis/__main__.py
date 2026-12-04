@@ -4,6 +4,7 @@
   activity               the spikes of Fig. 2a-c: a forward replay in NEST (seconds)
   figure NAME [NAME..]   one or more figures by name (``list`` shows them), or ``all``
   architecture           Fig. 1: the hand paths (figure fig1) beside the circuit and motifs (SVG, then PDF with Chrome)
+  architecture_alt       Alternate Fig. 1: print-readable diagrams, separate prediction panel (host, needs Chrome)
   all                    derive, activity, every figure and the schematic, in that order
   list                   every figure: its name, output file and what it needs first
 
@@ -79,7 +80,7 @@ def architecture() -> None:
 def main(argv: List[str] = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m analysis", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("derive", "activity", "figure", "architecture", "all", "list"))
+    parser.add_argument("command", choices=("derive", "activity", "figure", "architecture", "architecture_alt", "all", "list"))
     parser.add_argument("names", nargs="*", help="figure names for 'figure' (or 'all')")
     args = parser.parse_args(argv)
     if args.command == "list":
@@ -99,6 +100,9 @@ def main(argv: List[str] = None) -> int:
         run_figures(args.names)
     elif args.command == "architecture":
         architecture()
+    elif args.command == "architecture_alt":
+        from .architecture.draw_figure1_model_alt import draw
+        draw()
     elif args.command == "all":
         from . import activity, derive
         derive.main()

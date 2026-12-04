@@ -1,0 +1,13 @@
+{
+  "file": "tiago_fullbody_reference.webp",
+  "source_page": "https://pal-robotics.com/robot/tiago/",
+  "source_image": "https://pal-robotics.com/wp-content/uploads/2024/04/TIAGo-Mobile-Manipulator-Robot-918x1024.webp",
+  "credit": "PAL Robotics",
+  "description": "Official single-arm TIAGo product photograph used unchanged as full-body embodiment context. Detailed arm inset uses the user-provided raised-arm photograph.",
+  "dimensions_px": [
+    918,
+    1024
+  ],
+  "sha256": "b79adc7519156ee3ed6a1c3df29ee0a7c8422ddbcf5b08e1891a2d3bc64be080",
+  "retrieved_on": "2026-12-02"
+}

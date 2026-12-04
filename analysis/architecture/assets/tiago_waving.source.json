@@ -1,0 +1,13 @@
+{
+  "file": "analysis/architecture/assets/tiago_waving.jpg",
+  "source": "TU Darmstadt robot gallery, matching the reference photo supplied by the user",
+  "source_page": "https://www.informatik.tu-darmstadt.de/sim/forschung_sim/robotergalerie_sim/index.en.jsp",
+  "source_image": "https://www.informatik.tu-darmstadt.de/media/sim/roboter/2021-12-01_Tiago_Waving_small_560x0.jpg",
+  "credit": "Jérôme Kirchhoff, TU Darmstadt",
+  "dimensions_px": [
+    560,
+    449
+  ],
+  "sha256": "59fa771c9288cecb2ff28e5b99968fa4f8db95b316df6d945a83b1c7f6a2a467",
+  "placement": "Uncropped and upright with the original background, plus editable schematic joint markers and pose frame"
+}

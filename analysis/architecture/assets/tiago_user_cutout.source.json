@@ -1,0 +1,13 @@
+{
+  "file": "tiago_user_cutout.png",
+  "source": "User-provided TIAGo raised-arm photograph attached in this conversation",
+  "tool": "Built-in image_gen imagegen, background-extraction edit",
+  "transparent_background": true,
+  "prompt": "Use case: background-extraction. Edit target: the user's most recent attached photograph of a real TIAGo robot with its raised arm and black five-finger hand. Remove ONLY the grey wall/background, producing a clean transparent-background cutout of the same robot. Preserve the original camera view, exact raised-arm pose, all visible joint housings, white and black hardware, hand/finger shape, screws, cables, head and torso, photographic surface detail and lighting. Do not invent, redraw, simplify, stylize or reposition any robot parts. Do not add any labels, diagrams, arrows, axes, text, shadows, glow, white backdrop or new objects. Scientific paper asset: faithful photographic background extraction, with actual alpha transparency.",
+  "dimensions_px": [
+    1401,
+    1123
+  ],
+  "sha256": "533ece499fd9929b2a05cfe3d4d45d3513953f35bbdf08ad072ec46819781ad6",
+  "scientific_annotation": "Joint labels and end-effector frame are separate editable SVG elements and schematic, not a calibration of the photograph."
+}

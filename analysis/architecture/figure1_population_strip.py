@@ -230,7 +230,7 @@ DRAWERS=[tile1,tile2,tile3,tile4,tile5,tile6,
          tile7,tile8,tile9,tile10,tile11,tile12]
 
 
-def draw_strip(c, s, cols=6):
+def draw_strip(c, s, cols=6, *, drawers=DRAWERS, title_line_height=14):
     """The twelve motifs as tiles, ``cols`` per row (from y = 612 down)."""
     right=9+165*cols-9
     c.line(9,612,right,612,PALE,.9)
@@ -246,6 +246,6 @@ def draw_strip(c, s, cols=6):
         for k,line in enumerate(titles):
             # The subtitle has the full tile width; the badge occupies only
             # the first line, leaving the long correction-population name legible.
-            txt(c,28 if k==0 else 8,14+14*k,line,INK,anchor='start',size=11.1,weight='bold')
-        DRAWERS[index](c,s)
+            txt(c,28 if k==0 else 8,14+title_line_height*k,line,INK,anchor='start',size=11.1,weight='bold')
+        drawers[index](c,s)
         c.end()
