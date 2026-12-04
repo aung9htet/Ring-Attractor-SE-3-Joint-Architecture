@@ -475,7 +475,7 @@ def make_representation():
 
 
 # ----------------------------------------------------------------------------------------------------
-# Figure 3 - does the controller reach the requested pose?
+# Figure 3 - pose-reaching criteria and controller performance
 # ----------------------------------------------------------------------------------------------------
 def make_reaching():
     EXTRA = 0
@@ -494,7 +494,7 @@ def make_reaching():
     ax = fig.add_subplot(top[0, 0])
     ax.axis("off")
     ax.text(-.04, 1.13, "a", transform=ax.transAxes, fontweight="bold", fontsize=9, va="bottom")
-    ax.text(.07, 1.13, "What counts as a reached target?", transform=ax.transAxes, fontsize=7.5, va="bottom")
+    ax.text(.07, 1.13, "Pose-reaching criteria", transform=ax.transAxes, fontsize=7.5, va="bottom")
     # Illustration only: names and symbols; the definitions are in the caption and main text.
     from matplotlib.patches import Arc
     dr = ax.inset_axes([-.02, -.20, 1.04, 1.28])
@@ -550,15 +550,16 @@ def make_reaching():
     ax.add_patch(Rectangle((0, 0), TOL["tiago7"], TOL_DEG, fc="#E3F1E5", ec="none", zorder=0))
     ax.axvline(TOL["tiago7"], color="#2E7D32", lw=.8, ls="--")
     ax.axhline(TOL_DEG, color="#2E7D32", lw=.8, ls="--")
-    ax.text(TOL["tiago7"] / 2, TOL_DEG / 2, "reached:\nboth within\ntolerance", ha="center", va="center", fontsize=5.7, color="#1B5E20")
-    ax.text(TOL["tiago7"] / 2, TOL_DEG * 1.55, "missed\n(orientation)", ha="center", va="center", fontsize=5.4, color=MISS)
-    ax.text(TOL["tiago7"] * 1.52, TOL_DEG / 2, "missed\n(position)", ha="center", va="center", fontsize=5.4, color=MISS)
-    ax.text(TOL["tiago7"] * 1.52, TOL_DEG * 1.55, "missed\n(both)", ha="center", va="center", fontsize=5.4, color=MISS)
+    ax.text(TOL["tiago7"] / 2, TOL_DEG / 2, "Both errors\nwithin tolerance", ha="center", va="center", fontsize=5.7, color="#1B5E20")
+    ax.text(TOL["tiago7"] / 2, TOL_DEG * 1.55, "Orientation error\noutside tolerance", ha="center", va="center", fontsize=5.4, color=MISS)
+    ax.text(TOL["tiago7"] * 1.52, TOL_DEG / 2, "Position error\noutside tolerance", ha="center", va="center", fontsize=5.4, color=MISS)
+    ax.text(TOL["tiago7"] * 1.52, TOL_DEG * 1.55, "Both errors\noutside tolerance", ha="center", va="center", fontsize=5.4, color=MISS)
     ax.set(xlim=(0, TOL["tiago7"] * 2.05), ylim=(0, TOL_DEG * 2.1), xticks=[0, TOL["tiago7"]], yticks=[0, TOL_DEG],
            xlabel=r"Final position error $\Vert\Delta p\Vert$ (mm)", ylabel="Final orientation\n" r"error $\theta$ (°)")
     ax.set_xticklabels(["0", "%.1f\n%d%% of reach" % (TOL["tiago7"], round(100 * TOL_FRAC))])
     ax.set_yticklabels(["0", "5"])
-    ax.text(-.05, 1.13, "Tolerances (TIAGo arm, 7 DoF)", transform=ax.transAxes, fontsize=6.4, va="bottom", color="#33393D")
+    ax.text(-.05, 1.13, "Final-error tolerances (TIAGo, 7 DoF)", transform=ax.transAxes,
+            fontsize=6.4, va="bottom", color="#33393D")
 
     r = next(r for r in rows("gazebo") if r["index"] == 0)
     tt = np.asarray(r["t"], float)
@@ -574,22 +575,23 @@ def make_reaching():
     ax.axvline(entry, color="#2E7D32", lw=.8, ls="-.")
     ax.scatter([tt[-1]] * 2, [pos[-1], ori[-1]], s=10, color=C["matrix"], zorder=4)
     ax.set_yscale("log")
-    ax.set(xlim=(0, end + .4), ylim=(.025, 14), xlabel="Time from reach onset (s)", ylabel="Error ÷ tolerance")
+    ax.set(xlim=(0, end + .4), ylim=(.025, 14), xlabel="Time from reach onset (s)", ylabel="Error / tolerance")
     ax.set_yticks([.1, 1, 10])
     ax.set_yticklabels(["0.1", "1", "10"])
-    ax.text(entry - .15, 9, "enters and\nstays (c)", ha="right", va="top", fontsize=5.2, color="#2E7D32")
-    ax.text(end - 2.2, 9, "hand still for 2 s\n→ trial ends", ha="right", va="top", fontsize=5.2, color="#5B666C")
-    ax.annotate("judged at the last sample (b, d)", xy=(tt[-1], max(pos[-1], ori[-1])), xytext=(end - 6.5, .045), fontsize=5.2,
+    ax.text(entry - .15, 9, "Sustained\nentry (c)", ha="right", va="top", fontsize=5.2, color="#2E7D32")
+    ax.text(end - 2.2, 9, "2 s settling window", ha="right", va="top", fontsize=5.2, color="#5B666C")
+    ax.annotate("Final sample (b, d)", xy=(tt[-1], max(pos[-1], ori[-1])), xytext=(end - 6.5, .045), fontsize=5.2,
                 ha="center", va="center", color=C["matrix"], arrowprops=dict(arrowstyle="-", lw=.5, color="#8A9296"))
     ax.legend(frameon=False, loc="upper center", fontsize=5.0, handlelength=1.6, borderaxespad=.1, bbox_to_anchor=(.62, .80))
-    ax.text(-.05, 1.13, "When a reach is judged (Gazebo target 0)", transform=ax.transAxes, fontsize=6.4, va="bottom", color="#33393D")
+    ax.text(-.05, 1.13, "Pose-error time course (Gazebo target 0)", transform=ax.transAxes,
+            fontsize=6.4, va="bottom", color="#33393D")
 
     # b, c, d - every controller on the same 30 Gazebo targets: the RAK model and the four baselines
     ctrls = [(key, label, CTRL_COLOUR[key], CTRL_MARK[key], rows("gazebo", method="matrix") if key == "rak" else rows("gazebo", method="lead") if key == "rak_pe" else baseline_rows(key))
              for key, label in CONTROLLERS]
 
     # b - success
-    ax = fig.add_subplot(fig.add_gridspec(1, 1, left=.255, right=.555, bottom=fy(60.7), top=fy(91.7))[0, 0])
+    ax = fig.add_subplot(fig.add_gridspec(1, 1, left=.198, right=.555, bottom=fy(60.7), top=fy(91.7))[0, 0])
     successrows = []
     for i, (key, label, colour, marker, rr) in enumerate(ctrls):
         sm = success_summary([r["reached"] for r in rr])
@@ -598,10 +600,10 @@ def make_reaching():
                     mfc=colour if key in RAK_KEYS else "white", lw=.9)
         ax.text(101.5, i, "%d/30" % sm["reached"], ha="left", va="center", color=colour, fontsize=5.6, clip_on=False)
         successrows.append([key, label, sm["n"], sm["reached"], sm["rate"], *sm["ci"]])
-    ax.set(xlabel="Targets reached (%; Wilson 95% interval)", xlim=(70, 108), xticks=[70, 80, 90, 100],
+    ax.set(xlabel="Targets reached (%), with 95% Wilson CI", xlim=(70, 108), xticks=[70, 80, 90, 100],
            ylim=(len(ctrls) - .4, -.6))
     ax.set_yticks(range(len(ctrls)))
-    ax.set_yticklabels([label for _, label, *_ in ctrls], fontsize=5.8)
+    ax.set_yticklabels([label.removesuffix(" (TIAGo 7-DoF)") for _, label, *_ in ctrls], fontsize=5.8)
     for t, (key, _, colour, *_) in zip(ax.get_yticklabels(), ctrls):
         t.set_color("#1F2A30" if key == "rak" else colour)
     ax.tick_params(axis="y", length=0, pad=3)
@@ -609,7 +611,7 @@ def make_reaching():
     ax.spines["bottom"].set_bounds(70, 100)
     ax.xaxis.label.set_x(15 / 38)
     fig.text(.035, fy(95.6), "b", fontweight="bold", fontsize=9)
-    fig.text(.06, fy(95.6), "How often is the requested pose reached? (Gazebo, same 30 targets)", fontsize=7.5)
+    fig.text(.06, fy(95.6), "Pose-reaching success (30 matched Gazebo targets)", fontsize=7.5)
 
     # c - when each reach enters tolerance for good (beside b)
     ax = fig.add_subplot(fig.add_gridspec(1, 1, left=.705, right=.985, bottom=fy(60.7), top=fy(91.7))[0, 0])
@@ -621,11 +623,11 @@ def make_reaching():
         frac = np.array([(times <= g).sum() / len(rr) for g in grid])
         ax.step(grid, frac, where="post", color=colour, ls=styles[key], lw=1.4 if key in RAK_KEYS else 1.0, label=SHORT_CTRL[key])
         cumrows += [[key, g, fr] for g, fr in zip(grid[::10], frac[::10])]
-    ax.set(xlabel="Time from reach onset (s)", ylabel="Fraction of the 30 targets\nin tolerance from then on",
+    ax.set(xlabel="Time from reach onset (s)", ylabel="Fraction of targets\nwith sustained entry",
            xlim=(0, LIMIT_S), ylim=(0, 1.02), yticks=[0, .5, 1])
     ax.legend(frameon=False, loc="lower right", fontsize=5.0, ncol=1, handlelength=2.2)
     fig.text(.605, fy(95.6), "c", fontweight="bold", fontsize=9)
-    fig.text(.63, fy(95.6), "When does each reach enter tolerance for good?", fontsize=7.5)
+    fig.text(.63, fy(95.6), "Sustained entry into tolerance", fontsize=7.5)
 
     # d - every endpoint, one facet per controller, common axes
     sub = fig.add_gridspec(1, len(ctrls), left=.075, right=.985, bottom=fy(9.7), top=fy(40.5), wspace=.12)
@@ -652,14 +654,14 @@ def make_reaching():
             ax.set_yticklabels(["0", "5"])
         else:
             ax.tick_params(labelleft=False)
-        if j == len(ctrls) // 2:
-            ax.set_xlabel(r"Final position error $\Vert\Delta p\Vert$ (mm)")
         for r, x, y, o in zip(rr, xx, yy, ok):
             hand = np.array(lift_pitch_yaw(CHAIN.rotation(np.asarray(r["final_q"], float))))
             d = np.degrees(np.abs([wrap(v) for v in hand - np.asarray(r["goal_lpy"], float)]))
             endpointrows.append([key, r["index"], x, y, *d, int(o)])
-    fig.text(.035, fy(45.9), "d", fontweight="bold", fontsize=9)
-    fig.text(.06, fy(45.9), "Final errors of every Gazebo reach", fontsize=7.5)
+    fig.text(.035, fy(47.4), "d", fontweight="bold", fontsize=9)
+    fig.text(.06, fy(47.4), "Final position and orientation errors", fontsize=7.5)
+    fig.text(.53, fy(1.4), r"Final position error $\Vert\Delta p\Vert$ (mm)",
+             ha="center", va="bottom", fontsize=7)
     save(fig, "fig3_reaching")
     csvout("fig3_reached_definition.csv", ["arm", "reach_mm", "position_tolerance_mm", "orientation_tolerance_deg", "requested"],
            [[a, REACH[a], TOL[a], "" if a == "tiago4" else TOL_DEG, "position" if a == "tiago4" else "position and orientation"]
