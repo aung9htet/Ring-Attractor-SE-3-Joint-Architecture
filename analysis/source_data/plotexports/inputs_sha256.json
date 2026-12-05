@@ -89,6 +89,7 @@
   "results/ring_attractor_kinematics/reach_kinematic/tiago7_seed2_predictive_encoding.json": "828177a8725d45d09a6c0b6a57b1bb908d526b52468ad75868d78c8293547ab2",
   "results/ring_attractor_kinematics/reach_kinematic/tiago7_seed3.json": "a235703478271011880ad441b9b0c1d8fe61880ba9c91d91e333050c5cbea98a",
   "results/ring_attractor_kinematics/reach_kinematic/tiago7_seed3_predictive_encoding.json": "8990ae208186cb4dd7ec41bae2b3cd250f77260d00012905d685e9ff5a1f584e",
+  "results/ring_attractor_kinematics/reach_workspace/tiago7_seed1.json": "3060ddfa782e30ea74d885225ca4b93ca6d2eb02b1b6e11bc76e6b27161e3b88",
   "results/ring_attractor_kinematics/screening/summary.json": "94c850e6c4fcf48f0bce361198e41f42114f3e24fc40e83311218601b437148d",
   "robots/tiago/workspace/camera.json": "a3ea6b9b8f6ba44c52e5bd47bad310d7fee794cd6114a43ba6e5f53250d74a22",
   "robots/tiago/workspace/scene.json": "4ee255f37c335ec9243701798da2ed39f4370508f9906a7a40244bc66c289883"

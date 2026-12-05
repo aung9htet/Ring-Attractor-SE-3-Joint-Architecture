@@ -86,9 +86,10 @@ def stripes(shape: Tuple[int, int], period: int = 14) -> np.ndarray:
 
 
 def composite(render: Dict[str, Any], centre_world: np.ndarray, radius: float, directions: np.ndarray,
-              cell_rgba: np.ndarray, hatch: np.ndarray, back_alpha: float, front_alpha: float, over_robot: float) -> np.ndarray:
+              cell_rgba: np.ndarray, hatch: np.ndarray, back_alpha: float, front_alpha: float, over_robot: float,
+              stripe: Tuple[float, float, float, float] = (0.78, 0.80, 0.81, 1.0)) -> np.ndarray:
     """The picture with the ball's cells painted in: back surface, then the robot, then the front surface (see-through).
-    ``cell_rgba`` (cells, 4): each cell's colour; ``hatch`` (cells,): cells drawn hatched (reachable, not measured).
+    ``cell_rgba`` (cells, 4): each cell's colour; ``hatch`` (cells,): cells drawn hatched in ``stripe``.
     Returns RGBA (0-1), transparent where neither the robot nor the ball is."""
 
     camera, depth, rgba = render["camera"], render["depth"], render["rgba"]
@@ -101,7 +102,7 @@ def composite(render: Dict[str, Any], centre_world: np.ndarray, radius: float, d
     def paint(side: str, alpha_free: float, alpha_on_robot: float) -> None:
         cell = nearest(hits[side], centre_world, directions)
         colour = cell_rgba[cell]
-        colour = np.where((hatch[cell] & lines)[..., None], np.array([0.78, 0.80, 0.81, 1.0]), colour)
+        colour = np.where((hatch[cell] & lines)[..., None], np.array(stripe), colour)
         shown = hits["hit"] & (~robot | (hits[side + "_depth"] < depth))
         alpha = np.where(robot, alpha_on_robot, alpha_free) * shown
         out[..., :3] = out[..., :3] * (1 - alpha[..., None]) + colour[..., :3] * alpha[..., None]

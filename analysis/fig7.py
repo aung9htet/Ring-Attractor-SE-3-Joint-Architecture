@@ -10,7 +10,7 @@ Two versions, one drawing:
 The ball: centre at arm_1's joint origin, radius L = the summed links (``benchmark.geometry.chains.workspace``), cut
 into 60 directions (Fibonacci sphere) × 3 distance shells (``benchmark.targets``). The colour of a target or cell is
 its final position error (mm, hand to goal); orientation error is in the table (c). A cell is the median of its
-targets; no smoothing, no filling in. Hatched: reachable, not measured; grey: no joint
+targets; no smoothing, no filling in. White: reachable, not measured; grey hatched: no joint
 pose within the limits puts the hand there (400,000 drawn).
 
 Panels: **a** the TIAGo (MuJoCo render, ``analysis/workspace/``) in the ball, each direction coloured by the median
@@ -56,6 +56,7 @@ NORM_DEG = Normalize(0.0, 5.0)             # degrees
 ANGLE_BINS = dict(zip(("lift", "pitch", "yaw"), ([int(v) for v in e] for e in WORKSPACE_ORIENTATION_EDGES)))
 INK, MUTED = "#1F1F1E", "#6B6A66"
 OUT_OF_REACH = (0.85, 0.85, 0.85, 1.0)
+OUT_OF_REACH_LINES = (0.55, 0.57, 0.59, 1.0)   # the diagonal lines over out-of-reach cells
 NOT_MEASURED = (1.0, 1.0, 1.0, 1.0)
 #: how see-through the ball is: its back surface, its front surface, and the front surface over the robot (fraction)
 BACK_ALPHA, FRONT_ALPHA, OVER_ROBOT = 0.55, 0.42, 0.12
@@ -206,7 +207,7 @@ def draw_render(ax, data: Dict[str, Any], table: Dict[str, Any]) -> None:
     directions = (torso[:3, :3] @ layout["directions"].T).T
     reachable = table["reachable_direction"]
     picture = sphere.composite(render, centre, layout["radius"], directions, colours(table["direction"], reachable),
-                               np.isnan(table["direction"]) & reachable, BACK_ALPHA, FRONT_ALPHA, OVER_ROBOT)
+                               ~reachable, BACK_ALPHA, FRONT_ALPHA, OVER_ROBOT, stripe=OUT_OF_REACH_LINES)
     rim = sphere.outline(render["camera"], centre, layout["radius"])
     pad = 18
     x0, x1 = int(max(rim[:, 0].min() - pad, 0)), int(min(rim[:, 0].max() + pad, picture.shape[1]))
@@ -232,7 +233,8 @@ def draw_render(ax, data: Dict[str, Any], table: Dict[str, Any]) -> None:
     ax.plot(*shoulder, marker="+", color=INK, ms=5, mew=.7, zorder=6)
     top = sphere.project((centre + [0, 0, layout["radius"]])[None], render["camera"])[0][0]
     ax.annotate("", xy=top, xytext=shoulder, arrowprops={"arrowstyle": "-", "color": INK, "lw": .5, "ls": (0, (2, 1.5))})
-    ax.text(top[0] + 8, (top[1] + shoulder[1]) / 2, "L = %.0f mm" % (1000 * layout["radius"]), fontsize=6, color=INK, va="center")
+    ax.text(top[0] + 14, top[1] + 0.25 * (shoulder[1] - top[1]), "L = %.0f mm" % (1000 * layout["radius"]), fontsize=6, color=INK,
+            va="center", bbox={"boxstyle": "square,pad=0.15", "fc": "white", "ec": "none", "alpha": .8})
     ax.set_xlim(x0, x1)
     ax.set_ylim(y1, y0)
     ax.set_aspect("equal")
@@ -248,9 +250,9 @@ def equal_area(ax, data: Dict[str, Any], table: Dict[str, Any], shell: int, bott
     unit = np.stack([C * np.cos(A), C * np.sin(A), S], axis=-1)
     cell = np.argmax(unit.reshape(-1, 3) @ layout["directions"].T, axis=1).reshape(A.shape)
     picture = colours(table["cell"][shell], table["reachable_cell"][shell])[cell]
-    hatched = (np.isnan(table["cell"][shell]) & table["reachable_cell"][shell])[cell]
+    hatched = (~table["reachable_cell"][shell])[cell]
     from .workspace.sphere import stripes
-    picture[hatched & stripes(hatched.shape, 10)] = (0.78, 0.80, 0.81, 1.0)
+    picture[hatched & stripes(hatched.shape, 24)] = OUT_OF_REACH_LINES
     ax.imshow(picture, extent=(180, -180, -1, 1), origin="lower", aspect="auto", interpolation="nearest", rasterized=True)
     edges = np.zeros(cell.shape, bool)
     edges[:, 1:] |= cell[:, 1:] != cell[:, :-1]
@@ -447,9 +449,10 @@ def draw_source(source: str) -> None:
     bar.outline.set_linewidth(.4)
     key = box(118, 103, 52, 6)
     key.axis("off")
-    for x, (fill, hatch, label) in zip((0.0, 0.45), ((NOT_MEASURED, True, "not measured"), (OUT_OF_REACH, False, "out of reach"))):
-        if True:
-            key.add_patch(plt.Rectangle((x, .2), .06, .6, facecolor=fill, edgecolor="#8A9296", lw=.4, hatch="/////" if hatch else None))
+    unmeasured = bool(np.any(table["reachable_cell"] & (table["n_cell"] == 0)))
+    entries = ([(NOT_MEASURED, False, "not measured")] if unmeasured else []) + [(OUT_OF_REACH, True, "out of reach")]
+    for x, (fill, hatch, label) in zip((0.0, 0.45), entries):
+        key.add_patch(plt.Rectangle((x, .2), .06, .6, facecolor=fill, edgecolor="#8A9296", lw=.4, hatch="/////" if hatch else None))
         key.text(x + .08, .5, label, va="center", fontsize=5.6)
     key.set_xlim(0, 1)
     key.set_ylim(0, 1)
