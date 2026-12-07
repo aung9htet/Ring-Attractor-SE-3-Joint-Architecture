@@ -38,7 +38,7 @@ interval −0.09 to −0.02), although its own median is slightly higher.
 ## Install
 
 You need Linux, Docker, Git and Python 3 with PyYAML (for the `status` commands). Only the two learned baselines need an
-NVIDIA GPU. Fig. 1's PDF needs Chrome or Chromium on the host.
+NVIDIA GPU. Fig. 1's PDF needs Chrome or Chromium and Poppler on the host.
 
 Everything runs in Docker. Three images are recorded in `docker/image.env`; each robot other than TIAGo builds its own (`robots/<robot>/docker/`, done by its runner):
 
@@ -100,7 +100,7 @@ docker/run.bash nest -- 'python3 -B -m rak_training calibrate all'   # optional:
 
 | Figures | Experiment | Command | Time | Needs | Output in `results/` |
 |---|---|---|---|---|---|
-| 1a, 2–5, supplementary | [The RAK model on TIAGo and the synthetic arm](experiments/rak/README.md) | `docker/run.bash nest -- 'python3 -B -m experiments.rak benchmark NAME'`; Gazebo runs and every NAME are in its README | minutes to hours each | CPU (8 threads) | `ring_attractor_kinematics/` |
+| 1a, 2–5, 7, supplementary | [The RAK model on TIAGo and the synthetic arm](experiments/rak/README.md) | `docker/run.bash nest -- 'python3 -B -m experiments.rak benchmark NAME'`; Gazebo runs and every NAME are in its README | minutes to hours each | CPU (8 threads) | `ring_attractor_kinematics/` |
 | 1a, 3, 4c, d | [The baselines in Gazebo](baselines/README.md) | `nohup experiments/baselines/run.bash > /dev/null 2>&1 &` | ~1 h | CPU, GPU | `dls_ik/`, `ccd_ik/`, `mpc_nn_dynamics/`, `pets/`, `comparison/` |
 | 5d | [One joint stuck, every controller](experiments/rak/README.md#gazebo) (after the two above) | `nohup experiments/baselines/run_stuck.bash > /dev/null 2>&1 &` | 2–3 h | CPU, GPU | `*/joint_loss_gazebo/` |
 | 6a, b | [The RAK model on other robots](experiments/robots/README.md) | `nohup experiments/robots/run.bash ROBOT > /dev/null 2>&1 &` (`franka_fr3`, `ur5e`, `kangaroo`) | 1–3 h each | CPU | `robots/` |
@@ -117,7 +117,7 @@ and NEST-step experiments have their own `status` command.
 
 ```bash
 docker/run.bash nest -- 'python3 -B -m analysis all'                 # every figure (about 1 min)
-python3 -B -m analysis architecture_alt                              # on the host: Fig. 1 (needs Chrome and Poppler)
+python3 -B -m analysis architecture_alt_pdf                          # on the host: Fig. 1's PDF and PNG (Chrome, Poppler)
 docker/run.bash nest -- 'python3 -B -m analysis figure fig4'         # or one figure; the names: python3 -m analysis list
 ```
 

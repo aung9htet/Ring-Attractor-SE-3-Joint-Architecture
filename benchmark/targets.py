@@ -98,14 +98,18 @@ def test_poses(chain: Chain, count: int, seed: int = POSE_SEED) -> List[np.ndarr
 # (lift, pitch, yaw) is cut into the ranges of WORKSPACE_ORIENTATION_EDGES, and the goal is a pose whose (shell,
 # orientation ranges) cell has the fewest goals so far (of those, the closest to the cell's middle). So the goals
 # spread evenly over position and, as far as that allows, over orientation at every distance. The cells are visited
-# in a seeded order, all of them once before any twice. A goal's start is its joint pose with every joint moved by up
-# to SPREAD, as for the reported pairs (there the goal is drawn from the start).
+# in a seeded order, all of them once before any twice. Then every (shell, orientation ranges) cell of Fig. 7's table
+# with fewer than WORKSPACE_PER_TABLE_CELL goals gets more, one at a time, until it has that many: an unused drawn pose
+# in it, in the position cell with the fewest goals so far (of those, the closest to the cell's middle). These come
+# after the others in the run order. A goal's start is its joint pose with every joint moved by up to SPREAD, as for
+# the reported pairs (there the goal is drawn from the start).
 
 WORKSPACE_SEED = POSE_SEED + 111      # the reach_workspace benchmark's goals and starts
 WORKSPACE_DIRECTIONS = 60
 WORKSPACE_SHELLS = (0.4, 0.6, 0.8, 1.0)
 WORKSPACE_DRAWS = 400_000
 WORKSPACE_PER_CELL = 2
+WORKSPACE_PER_TABLE_CELL = 4          # at least this many goals in every cell of Fig. 7's orientation table
 #: the hand-orientation ranges the goals are spread over (degrees): lift, pitch, yaw
 WORKSPACE_ORIENTATION_EDGES = ((-180.0, -60.0, 60.0, 180.0), (-90.0, -30.0, 30.0, 90.0), (-180.0, -60.0, 60.0, 180.0))
 
@@ -197,16 +201,19 @@ class WorkspaceLayout:
     edges: Tuple[float, ...]          # shell edges, distance / L
     draws: int
     per_cell: int
+    per_table_cell: int
     orientation_edges: Tuple[Tuple[float, ...], ...]
     counts: np.ndarray                # (shells, D): drawn poses whose hand lies in each cell
     cells: List[Tuple[int, int]]      # (shell, direction) of pair i, in run order
+    short: List[int]                  # orientation-table cells (index) that no drawn pose could fill to per_table_cell
     pairs: List[PosePair]
 
     def describe(self) -> dict:
         """What a run file keeps of the layout (everything but the pairs, which are in its rows)."""
 
         return {"chain": self.chain, "seed": self.seed, "centre_m": self.centre.tolist(), "radius_m": self.radius,
-                "draws": self.draws, "per_cell": self.per_cell, "orientation_edges_deg": [list(e) for e in self.orientation_edges],
+                "draws": self.draws, "per_cell": self.per_cell, "per_table_cell": self.per_table_cell,
+                "table_cells_short": list(self.short), "orientation_edges_deg": [list(e) for e in self.orientation_edges],
                 "shell_edges": list(self.edges), "directions": np.round(self.directions, 12).tolist(),
                 "draw_counts": self.counts.tolist(), "cells": [list(cell) for cell in self.cells]}
 
@@ -214,11 +221,12 @@ class WorkspaceLayout:
 @functools.lru_cache(maxsize=4)
 def workspace_layout(chain_name: str, seed: int = WORKSPACE_SEED, directions: int = WORKSPACE_DIRECTIONS,
                      edges: Tuple[float, ...] = WORKSPACE_SHELLS, draws: int = WORKSPACE_DRAWS, per_cell: int = WORKSPACE_PER_CELL,
+                     per_table_cell: int = WORKSPACE_PER_TABLE_CELL,
                      orientation_edges: Tuple[Tuple[float, ...], ...] = WORKSPACE_ORIENTATION_EDGES,
                      spread: float = SPREAD) -> WorkspaceLayout:
-    """``per_cell`` goals in every reachable cell of the workspace, spread over the hand's orientation too (see above),
-    each start nearby. The run visits every cell once (in a seeded order) before any twice, so a run stopped early still
-    covers the whole ball."""
+    """``per_cell`` goals in every reachable cell of the workspace, spread over the hand's orientation too, then more
+    until every cell of the orientation table has ``per_table_cell`` (see above); each start nearby. The run visits every
+    cell once (in a seeded order) before any twice, so a run stopped early still covers the whole ball."""
 
     chain = get_chain(chain_name)
     circular = 0 if chain.joints[0].circular else 1
@@ -252,6 +260,25 @@ def workspace_layout(chain_name: str, seed: int = WORKSPACE_SEED, directions: in
             used.add(int(pick))
             filled[table[pick]] += 1
             chosen.append((s, d, int(pick)))
+    goals_in = {cell: 0 for cell in reachable}
+    for s, d, _ in chosen:
+        goals_in[(s, d)] += 1
+    short = []
+    for t in range(filled.size):                  # top up the orientation table; appended, so the goals above stay as they are
+        while filled[t] < int(per_table_cell):
+            free = np.array([m for m in np.flatnonzero(keep & (table == t)) if m not in used], dtype=int)
+            if not free.size:
+                short.append(t)
+                break
+            fewest = np.array([goals_in[(shell[m], direction[m])] for m in free])
+            free = free[fewest == fewest.min()]
+            middle = ball.centre[None, :] + 0.5 * (np.asarray(edges)[shell[free]] + np.asarray(edges)[shell[free] + 1])[:, None] \
+                * ball.radius * unit[direction[free]]
+            pick = int(free[np.argmin(np.linalg.norm(positions[free] - middle, axis=1))])
+            used.add(pick)
+            filled[t] += 1
+            goals_in[(int(shell[pick]), int(direction[pick]))] += 1
+            chosen.append((int(shell[pick]), int(direction[pick]), pick))
     starts = np.random.default_rng([int(seed), chain.n, circular, 3, int(round(1000 * spread))])
     mask = chain.circular_mask()
     cells, pairs = [], []
@@ -263,8 +290,8 @@ def workspace_layout(chain_name: str, seed: int = WORKSPACE_SEED, directions: in
         pairs.append(PosePair(index, start, goal_pose, np.array(lift_pitch_yaw(chain.rotation(goal_pose))),
                               kinematics.position(chain, goal_pose)))
     return WorkspaceLayout(chain.name, int(seed), ball.centre.copy(), float(ball.radius), unit, tuple(float(e) for e in edges),
-                           int(draws), int(per_cell), tuple(tuple(float(v) for v in e) for e in orientation_edges), counts,
-                           cells, pairs)
+                           int(draws), int(per_cell), int(per_table_cell), tuple(tuple(float(v) for v in e) for e in orientation_edges),
+                           counts, cells, short, pairs)
 
 
 def workspace_pairs(chain: Chain) -> List[PosePair]:

@@ -102,7 +102,9 @@ def make(output=None, width_mm: float = 52.9, height_mm: float = 130,
         "svg.hashsalt": "rak-fig1-model-alt-paths",
         "axes.linewidth": .6, "text.color": "#111111",
     }
-    with plt.rc_context(style):
+    # From Matplotlib's own settings, not whatever an earlier figure in the same run left (python3 -m analysis all
+    # draws the main figures first), so drawn alone or with the rest it is the same file.
+    with matplotlib.style.context(style, after_reset=True):
         fig = plt.figure(figsize=(width_mm / 25.4, height_mm / 25.4), facecolor="white")
         # The titles/legend sit outside the 3-D boxes; no metric annotations
         # compete with the traces. Common axes are labelled once at lower right.
@@ -160,8 +162,9 @@ def make(output=None, width_mm: float = 52.9, height_mm: float = 130,
         else:
             fig.text(.57, .03, "Common axes in mm", ha="center", fontsize=6.2, color="#444444")
         for suffix in ("svg", "pdf", "png"):
+            no_date = {"svg": {"Date": None}, "pdf": {"CreationDate": None}}.get(suffix, {})   # a redraw is the same file
             fig.savefig(output.with_suffix("." + suffix), dpi=300, facecolor="white",
-                        metadata={"Creator": "RAK Figure 1 alternate: recorded Gazebo target 0"})
+                        metadata={"Creator": "RAK Figure 1 alternate: recorded Gazebo target 0", **no_date})
         plt.close(fig)
     return output.with_suffix(".svg")
 

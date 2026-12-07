@@ -17,7 +17,7 @@
     "ablations": "solid badges in the Fig. 5 colours, and dashed outlines around what each removes: lock, the actuator; motor, the gain pair and target ring; allocation, the u+/u- correction pairs; diffuse 10% silencing applies to every population (key only)",
     "motif_numbers": "grey numbers on the circuit name the motif tiles of panel e"
   },
-  "geometry": "pinned TIAGo pose pair: analysis/source_data/figure1_snapshot.json",
+  "geometry": "pinned TIAGo pose pair: Q_START and Q_GOAL in analysis/architecture/snapshot.py",
   "diagram_convention": "arrows carry named neural signals; a grey brace groups independent joint channels; gain input ports represent grouped projections",
   "activity": "all circuit activity glyphs are schematic; measured activity is in Figure 2"
 }

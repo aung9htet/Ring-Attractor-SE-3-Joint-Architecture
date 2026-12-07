@@ -23,7 +23,6 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List
 
-import nest
 import numpy as np
 
 from benchmark.geometry import kinematics

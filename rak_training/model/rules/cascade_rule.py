@@ -30,7 +30,7 @@ import numpy as np
 
 from benchmark.geometry import kinematics
 from benchmark.geometry.chains import Chain, lever_lengths, workspace
-from benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, turn_between, wrap
+from benchmark.geometry.rotations import lift_pitch_yaw, rotation_angle, wrap
 from benchmark.limits import (TURN_BOUND, bounded, faded, first_time_within, goal_matrix, limit_room, offset,  # noqa: F401
                                        step_caps, step_joints, travel, travel_position, turn)
 

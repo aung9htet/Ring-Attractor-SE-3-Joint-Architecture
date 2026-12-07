@@ -3,15 +3,13 @@
 The original benchmark data, robot reference and neural glyphs supply the artwork.
 Panel b arranges the robot and network in signal order within one frame.
 
-Run ``python3 -m analysis architecture_alt`` on the host.
+``python3 -m analysis architecture_alt`` (model image) draws the SVG; ``architecture_alt_pdf`` (host, Chrome and
+Poppler, standard library only) prints it to PDF and PNG.
 """
 
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
-import tempfile
 from pathlib import Path
 
 from ..common import DATA, FIGURES, ensure_dirs
@@ -23,6 +21,7 @@ from .figure1_art import CORR, STATE, f, get_data
 from .figure1_overview_cascade import PORTS as CASCADE_PORTS, draw_cascade
 from .figure1_overview_forward import GEOMETRY_OUTPUT, INPUT as FORWARD_INPUT, POSE_OUTPUT, draw_forward
 from .figure1_overview_targets import CORRECTION_PORT, TARGET_PORT, draw_targets
+from .print_pdf import print_svg
 
 
 WIDTH_MM, HEIGHT_MM = 178, 170
@@ -187,25 +186,10 @@ def draw_architecture(canvas, snapshot):
     canvas.end_layer()
 
 
-def render(svg_path):
-    chrome = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
-    poppler = shutil.which("pdftoppm")
-    if not chrome or not poppler:
-        raise RuntimeError("PDF/PNG export needs Chrome/Chromium and Poppler; the editable SVG is already saved")
-    html = ('<!doctype html><html><head><meta charset="utf-8"><title>fig1_model_alt</title>'
-            '<style>@page{size:178mm 170mm;margin:0}html,body{margin:0;padding:0;'
-            'width:178mm;height:170mm}svg{display:block}</style></head><body>'
-            + svg_path.read_text(encoding="utf-8") + '</body></html>')
-    with tempfile.TemporaryDirectory(prefix="rak_fig1_alt_") as folder:
-        page = Path(folder) / "figure.html"
-        page.write_text(html, encoding="utf-8")
-        profile = Path(folder) / "chrome"
-        subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu",
-                        "--disable-dev-shm-usage", "--user-data-dir=" + str(profile),
-                        "--no-pdf-header-footer", "--print-to-pdf=" + str(svg_path.with_suffix(".pdf")),
-                        page.as_uri()], check=True, capture_output=True, text=True, timeout=45)
-    subprocess.run([poppler, "-r", "600", "-png", "-singlefile", str(svg_path.with_suffix(".pdf")),
-                    str(svg_path.with_suffix(""))], check=True, capture_output=True)
+def render(svg_path) -> bool:
+    """PDF and PNG beside the SVG, where Chrome and Poppler exist (``print_pdf``); False when they do not."""
+
+    return print_svg(svg_path, WIDTH_MM, HEIGHT_MM, "fig1_model_alt")
 
 
 def draw():
@@ -262,8 +246,11 @@ def draw():
     }
     (DATA / "figure1_model_alt_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (DATA / "fig1_model_alt_caption.txt").write_text(CAPTION + "\n")
-    render(svg_path)
-    print("Wrote fig1_model_alt.{svg,pdf,png} with one closed-loop architecture panel at 178 × 170 mm")
+    if render(svg_path):
+        print("Wrote fig1_model_alt.{svg,pdf,png} with one closed-loop architecture panel at 178 × 170 mm")
+    else:
+        print("Wrote fig1_model_alt.svg; print it to PDF and PNG on the host (Chrome and Poppler): "
+              "python3 -B -m analysis architecture_alt_pdf")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,6 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-04T15:16:51.296508</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -63,7 +62,12 @@ L 67.366197 52.71049
 " style="fill: #ffffff; stroke: #9a9a9a; stroke-linejoin: miter"/>
    </g>
   </g>
-  <g id="grid3d_1">
+  <g id="axis3d_1">
+   <g id="line2d_1">
+    <path d="M 40.735045 67.529524 
+L 86.02931 83.098825 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
    <g id="Line3DCollection_1">
     <path d="M 50.947397 71.039884 
 L 77.071113 55.512107 
@@ -77,41 +81,6 @@ L 92.945521 24.590838
 L 108.122771 64.476103 
 L 109.912274 28.182127 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_2">
-   <g id="Line3DCollection_2">
-    <path d="M 46.693268 27.328943 
-L 48.197537 63.376984 
-L 92.809614 77.991833 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 56.422314 23.370588 
-L 57.38442 58.264899 
-L 101.096137 71.750341 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 65.412723 19.712754 
-L 65.907394 53.522249 
-L 108.724735 66.004406 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_3">
-   <g id="Line3DCollection_3">
-    <path d="M 110.528409 55.38514 
-L 67.255123 43.777784 
-L 40.212858 57.749355 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 111.222005 42.108308 
-L 67.10262 31.513296 
-L 39.493216 44.271004 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="axis3d_1">
-   <g id="line2d_1">
-    <path d="M 40.735045 67.529524 
-L 86.02931 83.098825 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
    <g id="xtick_1">
     <g id="line2d_2">
@@ -141,6 +110,20 @@ L 83.549802 82.721676
 L 86.02931 83.098825 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
+   <g id="Line3DCollection_2">
+    <path d="M 46.693268 27.328943 
+L 48.197537 63.376984 
+L 92.809614 77.991833 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 56.422314 23.370588 
+L 57.38442 58.264899 
+L 101.096137 71.750341 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 65.412723 19.712754 
+L 65.907394 53.522249 
+L 108.724735 66.004406 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+   </g>
    <g id="xtick_4">
     <g id="line2d_6">
      <path d="M 92.414805 77.862494 
@@ -168,6 +151,16 @@ L 109.478595 66.224172
     <path d="M 110.024803 65.025182 
 L 111.927243 28.608628 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="Line3DCollection_3">
+    <path d="M 110.528409 55.38514 
+L 67.255123 43.777784 
+L 40.212858 57.749355 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 111.222005 42.108308 
+L 67.10262 31.513296 
+L 39.493216 44.271004 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
    <g id="xtick_7">
     <g id="line2d_10">
@@ -303,7 +296,7 @@ z
     </g>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="18.724246" transform="rotate(-0 74.976378 18.724246)">RAK</text>
+    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="18.721293" transform="rotate(-0 74.976378 18.721293)">RAK</text>
    </g>
    <g id="Path3DCollection_2">
     <defs>
@@ -373,7 +366,12 @@ L 67.366197 121.497892
 " style="fill: #ffffff; stroke: #9a9a9a; stroke-linejoin: miter"/>
    </g>
   </g>
-  <g id="grid3d_4">
+  <g id="axis3d_4">
+   <g id="line2d_13">
+    <path d="M 40.735045 136.316926 
+L 86.02931 151.886226 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
    <g id="Line3DCollection_4">
     <path d="M 50.947397 139.827285 
 L 77.071113 124.299508 
@@ -387,41 +385,6 @@ L 92.945521 93.378239
 L 108.122771 133.263505 
 L 109.912274 96.969529 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_5">
-   <g id="Line3DCollection_5">
-    <path d="M 46.693268 96.116345 
-L 48.197537 132.164386 
-L 92.809614 146.779234 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 56.422314 92.15799 
-L 57.38442 127.052301 
-L 101.096137 140.537743 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 65.412723 88.500156 
-L 65.907394 122.30965 
-L 108.724735 134.791808 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_6">
-   <g id="Line3DCollection_6">
-    <path d="M 110.528409 124.172541 
-L 67.255123 112.565185 
-L 40.212858 126.536756 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 111.222005 110.895709 
-L 67.10262 100.300697 
-L 39.493216 113.058406 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="axis3d_4">
-   <g id="line2d_13">
-    <path d="M 40.735045 136.316926 
-L 86.02931 151.886226 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
    <g id="xtick_9">
     <g id="line2d_14">
@@ -451,6 +414,20 @@ L 83.549802 151.509077
 L 86.02931 151.886226 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
+   <g id="Line3DCollection_5">
+    <path d="M 46.693268 96.116345 
+L 48.197537 132.164386 
+L 92.809614 146.779234 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 56.422314 92.15799 
+L 57.38442 127.052301 
+L 101.096137 140.537743 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 65.412723 88.500156 
+L 65.907394 122.30965 
+L 108.724735 134.791808 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+   </g>
    <g id="xtick_12">
     <g id="line2d_18">
      <path d="M 92.414805 146.649896 
@@ -478,6 +455,16 @@ L 109.478595 135.011574
     <path d="M 110.024803 133.812584 
 L 111.927243 97.39603 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="Line3DCollection_6">
+    <path d="M 110.528409 124.172541 
+L 67.255123 112.565185 
+L 40.212858 126.536756 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 111.222005 110.895709 
+L 67.10262 100.300697 
+L 39.493216 113.058406 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
    <g id="xtick_15">
     <g id="line2d_22">
@@ -602,7 +589,7 @@ z
     </g>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="87.484085" transform="rotate(-0 74.976378 87.484085)">RAK, predictive encoding</text>
+    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="87.459476" transform="rotate(-0 74.976378 87.459476)">RAK, predictive encoding</text>
    </g>
    <g id="Path3DCollection_5">
     <g>
@@ -650,7 +637,12 @@ L 67.366197 190.285294
 " style="fill: #ffffff; stroke: #9a9a9a; stroke-linejoin: miter"/>
    </g>
   </g>
-  <g id="grid3d_7">
+  <g id="axis3d_7">
+   <g id="line2d_25">
+    <path d="M 40.735045 205.104327 
+L 86.02931 220.673628 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
    <g id="Line3DCollection_7">
     <path d="M 50.947397 208.614687 
 L 77.071113 193.08691 
@@ -664,41 +656,6 @@ L 92.945521 162.165641
 L 108.122771 202.050906 
 L 109.912274 165.756931 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_8">
-   <g id="Line3DCollection_8">
-    <path d="M 46.693268 164.903746 
-L 48.197537 200.951787 
-L 92.809614 215.566636 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 56.422314 160.945391 
-L 57.38442 195.839702 
-L 101.096137 209.325144 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 65.412723 157.287557 
-L 65.907394 191.097052 
-L 108.724735 203.579209 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_9">
-   <g id="Line3DCollection_9">
-    <path d="M 110.528409 192.959943 
-L 67.255123 181.352587 
-L 40.212858 195.324158 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 111.222005 179.683111 
-L 67.10262 169.088099 
-L 39.493216 181.845807 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="axis3d_7">
-   <g id="line2d_25">
-    <path d="M 40.735045 205.104327 
-L 86.02931 220.673628 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
    <g id="xtick_17">
     <g id="line2d_26">
@@ -728,6 +685,20 @@ L 83.549802 220.296479
 L 86.02931 220.673628 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
+   <g id="Line3DCollection_8">
+    <path d="M 46.693268 164.903746 
+L 48.197537 200.951787 
+L 92.809614 215.566636 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 56.422314 160.945391 
+L 57.38442 195.839702 
+L 101.096137 209.325144 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 65.412723 157.287557 
+L 65.907394 191.097052 
+L 108.724735 203.579209 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+   </g>
    <g id="xtick_20">
     <g id="line2d_30">
      <path d="M 92.414805 215.437297 
@@ -755,6 +726,16 @@ L 109.478595 203.798976
     <path d="M 110.024803 202.599985 
 L 111.927243 166.183432 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="Line3DCollection_9">
+    <path d="M 110.528409 192.959943 
+L 67.255123 181.352587 
+L 40.212858 195.324158 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 111.222005 179.683111 
+L 67.10262 169.088099 
+L 39.493216 181.845807 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
    <g id="xtick_23">
     <g id="line2d_34">
@@ -839,7 +820,7 @@ z
     </g>
    </g>
    <g id="text_3">
-    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="156.299049" transform="rotate(-0 74.976378 156.299049)">DLS IK</text>
+    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="156.296096" transform="rotate(-0 74.976378 156.296096)">DLS IK</text>
    </g>
    <g id="Path3DCollection_8">
     <g>
@@ -887,7 +868,12 @@ L 67.366197 259.072695
 " style="fill: #ffffff; stroke: #9a9a9a; stroke-linejoin: miter"/>
    </g>
   </g>
-  <g id="grid3d_10">
+  <g id="axis3d_10">
+   <g id="line2d_37">
+    <path d="M 40.735045 273.891729 
+L 86.02931 289.461029 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
    <g id="Line3DCollection_10">
     <path d="M 50.947397 277.402089 
 L 77.071113 261.874311 
@@ -901,41 +887,6 @@ L 92.945521 230.953042
 L 108.122771 270.838308 
 L 109.912274 234.544332 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_11">
-   <g id="Line3DCollection_11">
-    <path d="M 46.693268 233.691148 
-L 48.197537 269.739189 
-L 92.809614 284.354037 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 56.422314 229.732793 
-L 57.38442 264.627104 
-L 101.096137 278.112546 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 65.412723 226.074959 
-L 65.907394 259.884453 
-L 108.724735 272.366611 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_12">
-   <g id="Line3DCollection_12">
-    <path d="M 110.528409 261.747344 
-L 67.255123 250.139989 
-L 40.212858 264.11156 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 111.222005 248.470512 
-L 67.10262 237.8755 
-L 39.493216 250.633209 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="axis3d_10">
-   <g id="line2d_37">
-    <path d="M 40.735045 273.891729 
-L 86.02931 289.461029 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
    <g id="xtick_25">
     <g id="line2d_38">
@@ -965,6 +916,20 @@ L 83.549802 289.083881
 L 86.02931 289.461029 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
+   <g id="Line3DCollection_11">
+    <path d="M 46.693268 233.691148 
+L 48.197537 269.739189 
+L 92.809614 284.354037 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 56.422314 229.732793 
+L 57.38442 264.627104 
+L 101.096137 278.112546 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 65.412723 226.074959 
+L 65.907394 259.884453 
+L 108.724735 272.366611 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+   </g>
    <g id="xtick_28">
     <g id="line2d_42">
      <path d="M 92.414805 284.224699 
@@ -992,6 +957,16 @@ L 109.478595 272.586377
     <path d="M 110.024803 271.387387 
 L 111.927243 234.970833 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="Line3DCollection_12">
+    <path d="M 110.528409 261.747344 
+L 67.255123 250.139989 
+L 40.212858 264.11156 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 111.222005 248.470512 
+L 67.10262 237.8755 
+L 39.493216 250.633209 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
    <g id="xtick_31">
     <g id="line2d_46">
@@ -1077,7 +1052,7 @@ z
     </g>
    </g>
    <g id="text_4">
-    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="225.086451" transform="rotate(-0 74.976378 225.086451)">CCD IK</text>
+    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="225.083498" transform="rotate(-0 74.976378 225.083498)">CCD IK</text>
    </g>
    <g id="Path3DCollection_11">
     <g>
@@ -1125,7 +1100,12 @@ L 67.366197 327.860097
 " style="fill: #ffffff; stroke: #9a9a9a; stroke-linejoin: miter"/>
    </g>
   </g>
-  <g id="grid3d_13">
+  <g id="axis3d_13">
+   <g id="line2d_49">
+    <path d="M 40.735045 342.67913 
+L 86.02931 358.248431 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
    <g id="Line3DCollection_13">
     <path d="M 50.947397 346.18949 
 L 77.071113 330.661713 
@@ -1139,41 +1119,6 @@ L 92.945521 299.740444
 L 108.122771 339.62571 
 L 109.912274 303.331734 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_14">
-   <g id="Line3DCollection_14">
-    <path d="M 46.693268 302.47855 
-L 48.197537 338.526591 
-L 92.809614 353.141439 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 56.422314 298.520194 
-L 57.38442 333.414505 
-L 101.096137 346.899947 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 65.412723 294.86236 
-L 65.907394 328.671855 
-L 108.724735 341.154013 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="grid3d_15">
-   <g id="Line3DCollection_15">
-    <path d="M 110.528409 330.534746 
-L 67.255123 318.92739 
-L 40.212858 332.898961 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-    <path d="M 111.222005 317.257914 
-L 67.10262 306.662902 
-L 39.493216 319.42061 
-" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
-   </g>
-  </g>
-  <g id="axis3d_13">
-   <g id="line2d_49">
-    <path d="M 40.735045 342.67913 
-L 86.02931 358.248431 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
    <g id="xtick_33">
     <g id="line2d_50">
@@ -1203,6 +1148,20 @@ L 83.549802 357.871282
 L 86.02931 358.248431 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
+   <g id="Line3DCollection_14">
+    <path d="M 46.693268 302.47855 
+L 48.197537 338.526591 
+L 92.809614 353.141439 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 56.422314 298.520194 
+L 57.38442 333.414505 
+L 101.096137 346.899947 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 65.412723 294.86236 
+L 65.907394 328.671855 
+L 108.724735 341.154013 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+   </g>
    <g id="xtick_36">
     <g id="line2d_54">
      <path d="M 92.414805 353.0121 
@@ -1230,6 +1189,16 @@ L 109.478595 341.373779
     <path d="M 110.024803 340.174788 
 L 111.927243 303.758235 
 " style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="Line3DCollection_15">
+    <path d="M 110.528409 330.534746 
+L 67.255123 318.92739 
+L 40.212858 332.898961 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
+    <path d="M 111.222005 317.257914 
+L 67.10262 306.662902 
+L 39.493216 319.42061 
+" style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
    <g id="xtick_39">
     <g id="line2d_58">
@@ -1375,7 +1344,7 @@ L 1.1 1.1
     </g>
    </g>
    <g id="text_5">
-    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="293.873852" transform="rotate(-0 74.976378 293.873852)">NN dynamics + MPC</text>
+    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="293.82168" transform="rotate(-0 74.976378 293.82168)">NN dynamics + MPC</text>
    </g>
    <g id="Path3DCollection_14">
     <g>
@@ -1423,7 +1392,15 @@ L 67.366197 396.647498
 " style="fill: #ffffff; stroke: #9a9a9a; stroke-linejoin: miter"/>
    </g>
   </g>
-  <g id="grid3d_16">
+  <g id="axis3d_16">
+   <g id="line2d_61">
+    <path d="M 40.735045 411.466532 
+L 86.02931 427.035832 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_6">
+    <text style="font: 5.3px 'Liberation Sans'; text-anchor: middle" x="50.742744" y="442.774254" transform="rotate(-0 50.742744 442.774254)">x</text>
+   </g>
    <g id="Line3DCollection_16">
     <path d="M 50.947397 414.976892 
 L 77.071113 399.449115 
@@ -1438,8 +1415,46 @@ L 108.122771 408.413111
 L 109.912274 372.119135 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
+   <g id="xtick_41">
+    <g id="line2d_62">
+     <path d="M 51.181414 414.837793 
+L 50.478002 415.255897 
+" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="text_7">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="46.337975" y="427.766245" transform="rotate(-0 46.337975 427.766245)">390</text>
+    </g>
+   </g>
+   <g id="xtick_42">
+    <g id="line2d_63">
+     <path d="M 67.067653 420.290158 
+L 66.385422 420.740598 
+" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="text_8">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="62.23438" y="433.62732" transform="rotate(-0 62.23438 433.62732)">420</text>
+    </g>
+   </g>
+   <g id="xtick_43">
+    <g id="line2d_64">
+     <path d="M 84.205255 426.172006 
+L 83.549802 426.658684 
+" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="text_9">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="79.39901" y="439.955995" transform="rotate(-0 79.39901 439.955995)">450</text>
+    </g>
+   </g>
   </g>
-  <g id="grid3d_17">
+  <g id="axis3d_17">
+   <g id="line2d_65">
+    <path d="M 110.024803 408.96219 
+L 86.02931 427.035832 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_10">
+    <text style="font: 5.3px 'Liberation Sans'; text-anchor: middle" x="117.998134" y="439.819544" transform="rotate(-0 117.998134 439.819544)">y</text>
+   </g>
    <g id="Line3DCollection_17">
     <path d="M 46.693268 371.265951 
 L 48.197537 407.313992 
@@ -1454,8 +1469,46 @@ L 65.907394 397.459256
 L 108.724735 409.941414 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
+   <g id="xtick_44">
+    <g id="line2d_66">
+     <path d="M 92.414805 421.799502 
+L 93.601264 422.188184 
+" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="text_11">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="100.779026" y="434.711118" transform="rotate(-0 100.779026 434.711118)">−40</text>
+    </g>
+   </g>
+   <g id="xtick_45">
+    <g id="line2d_67">
+     <path d="M 100.710832 415.568479 
+L 101.868652 415.925677 
+" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="text_12">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="108.798537" y="428.055875" transform="rotate(-0 108.798537 428.055875)">0</text>
+    </g>
+   </g>
+   <g id="xtick_46">
+    <g id="line2d_68">
+     <path d="M 108.348697 409.831791 
+L 109.478595 410.16118 
+" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="text_13">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="116.176525" y="421.93302" transform="rotate(-0 116.176525 421.93302)">40</text>
+    </g>
+   </g>
   </g>
-  <g id="grid3d_18">
+  <g id="axis3d_18">
+   <g id="line2d_69">
+    <path d="M 110.024803 408.96219 
+L 111.927243 372.545636 
+" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_14">
+    <text style="font: 5.3px 'Liberation Sans'; text-anchor: middle" x="138.637258" y="391.834813" transform="rotate(-0 138.637258 391.834813)">z</text>
+   </g>
    <g id="Line3DCollection_18">
     <path d="M 110.528409 399.322148 
 L 67.255123 387.714792 
@@ -1466,101 +1519,14 @@ L 67.10262 375.450304
 L 39.493216 388.208012 
 " style="fill: none; stroke: #d5d5d5; stroke-width: 0.4"/>
    </g>
-  </g>
-  <g id="axis3d_16">
-   <g id="line2d_61">
-    <path d="M 40.735045 411.466532 
-L 86.02931 427.035832 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
-   </g>
-   <g id="xtick_41">
-    <g id="line2d_62">
-     <path d="M 51.181414 414.837793 
-L 50.478002 415.255897 
-" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
-    </g>
-    <g id="text_6">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="46.337975" y="427.579917" transform="rotate(-0 46.337975 427.579917)">390</text>
-    </g>
-   </g>
-   <g id="xtick_42">
-    <g id="line2d_63">
-     <path d="M 67.067653 420.290158 
-L 66.385422 420.740598 
-" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
-    </g>
-    <g id="text_7">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="62.23438" y="433.440992" transform="rotate(-0 62.23438 433.440992)">420</text>
-    </g>
-   </g>
-   <g id="xtick_43">
-    <g id="line2d_64">
-     <path d="M 84.205255 426.172006 
-L 83.549802 426.658684 
-" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
-    </g>
-    <g id="text_8">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="79.39901" y="439.769667" transform="rotate(-0 79.39901 439.769667)">450</text>
-    </g>
-   </g>
-   <g id="text_9">
-    <text style="font: 5.3px 'Liberation Sans'; text-anchor: middle" x="50.742744" y="442.682332" transform="rotate(-0 50.742744 442.682332)">x</text>
-   </g>
-  </g>
-  <g id="axis3d_17">
-   <g id="line2d_65">
-    <path d="M 110.024803 408.96219 
-L 86.02931 427.035832 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
-   </g>
-   <g id="xtick_44">
-    <g id="line2d_66">
-     <path d="M 92.414805 421.799502 
-L 93.601264 422.188184 
-" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
-    </g>
-    <g id="text_10">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="100.779026" y="434.52479" transform="rotate(-0 100.779026 434.52479)">−40</text>
-    </g>
-   </g>
-   <g id="xtick_45">
-    <g id="line2d_67">
-     <path d="M 100.710832 415.568479 
-L 101.868652 415.925677 
-" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
-    </g>
-    <g id="text_11">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="108.798537" y="427.869547" transform="rotate(-0 108.798537 427.869547)">0</text>
-    </g>
-   </g>
-   <g id="xtick_46">
-    <g id="line2d_68">
-     <path d="M 108.348697 409.831791 
-L 109.478595 410.16118 
-" style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
-    </g>
-    <g id="text_12">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="116.176525" y="421.746692" transform="rotate(-0 116.176525 421.746692)">40</text>
-    </g>
-   </g>
-   <g id="text_13">
-    <text style="font: 5.3px 'Liberation Sans'; text-anchor: middle" x="117.998134" y="439.727622" transform="rotate(-0 117.998134 439.727622)">y</text>
-   </g>
-  </g>
-  <g id="axis3d_18">
-   <g id="line2d_69">
-    <path d="M 110.024803 408.96219 
-L 111.927243 372.545636 
-" style="fill: none; stroke: #444444; stroke-width: 0.6; stroke-linecap: square"/>
-   </g>
    <g id="xtick_47">
     <g id="line2d_70">
      <path d="M 110.148112 399.220139 
 L 111.290821 399.526652 
 " style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
     </g>
-    <g id="text_14">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="121.769115" y="402.785046" transform="rotate(-0 121.769115 402.785046)">240</text>
+    <g id="text_15">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="121.769115" y="402.971374" transform="rotate(-0 121.769115 402.971374)">240</text>
     </g>
    </g>
    <g id="xtick_48">
@@ -1569,12 +1535,9 @@ L 111.290821 399.526652
 L 112.000748 386.232326 
 " style="fill: none; stroke: #444444; stroke-width: 0.8; stroke-linecap: square"/>
     </g>
-    <g id="text_15">
-     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="122.683757" y="389.540576" transform="rotate(-0 122.683757 389.540576)">320</text>
+    <g id="text_16">
+     <text style="fill: #444444; font: 5.3px 'Liberation Sans'; text-anchor: middle" x="122.683757" y="389.726904" transform="rotate(-0 122.683757 389.726904)">320</text>
     </g>
-   </g>
-   <g id="text_16">
-    <text style="font: 5.3px 'Liberation Sans'; text-anchor: middle" x="138.637258" y="391.742891" transform="rotate(-0 138.637258 391.742891)">z</text>
    </g>
   </g>
   <g id="axes_6">
@@ -1641,7 +1604,7 @@ L 0 -1.1
     </g>
    </g>
    <g id="text_17">
-    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="362.661254" transform="rotate(-0 74.976378 362.661254)">PETS</text>
+    <text style="fill: #111111; font: 700 6.3px 'Liberation Sans'; text-anchor: middle" x="74.976378" y="362.658301" transform="rotate(-0 74.976378 362.658301)">PETS</text>
    </g>
    <g id="Path3DCollection_17">
     <g>
@@ -1673,11 +1636,11 @@ z
 " style="stroke: #000000"/>
     </defs>
     <g>
-     <use xlink:href="#m5542583e2b" x="41.313097" y="5.395214" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#m5542583e2b" x="39.676722" y="5.581542" style="fill: #ffffff; stroke: #000000"/>
     </g>
    </g>
    <g id="text_19">
-    <text style="fill: #111111; font: 5.3px 'Liberation Sans'; text-anchor: start" x="48.203097" y="7.250214" transform="rotate(-0 48.203097 7.250214)">Start</text>
+    <text style="fill: #111111; font: 5.3px 'Liberation Sans'; text-anchor: start" x="46.566722" y="7.436542" transform="rotate(-0 46.566722 7.436542)">Start</text>
    </g>
    <g id="line2d_74">
     <defs>
@@ -1689,11 +1652,11 @@ z
 " style="stroke: #000000; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#m9cf6f5d6f0" x="69.465206" y="5.395214" style="stroke: #000000; stroke-linejoin: miter"/>
+     <use xlink:href="#m9cf6f5d6f0" x="69.583628" y="5.581542" style="stroke: #000000; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="text_20">
-    <text style="fill: #111111; font: 5.3px 'Liberation Sans'; text-anchor: start" x="76.355206" y="7.250214" transform="rotate(-0 76.355206 7.250214)">End</text>
+    <text style="fill: #111111; font: 5.3px 'Liberation Sans'; text-anchor: start" x="76.473628" y="7.436542" transform="rotate(-0 76.473628 7.436542)">End</text>
    </g>
    <g id="line2d_75">
     <defs>
@@ -1711,11 +1674,11 @@ z
 " style="stroke: #000000; stroke-linejoin: bevel"/>
     </defs>
     <g>
-     <use xlink:href="#m5df25688c2" x="95.855065" y="5.395214" style="fill: #ffffff; stroke: #000000; stroke-linejoin: bevel"/>
+     <use xlink:href="#m5df25688c2" x="96.616112" y="5.581542" style="fill: #ffffff; stroke: #000000; stroke-linejoin: bevel"/>
     </g>
    </g>
    <g id="text_21">
-    <text style="fill: #111111; font: 5.3px 'Liberation Sans'; text-anchor: start" x="102.745065" y="7.250214" transform="rotate(-0 102.745065 7.250214)">Goal</text>
+    <text style="fill: #111111; font: 5.3px 'Liberation Sans'; text-anchor: start" x="103.506112" y="7.436542" transform="rotate(-0 103.506112 7.436542)">Goal</text>
    </g>
   </g>
  </g>

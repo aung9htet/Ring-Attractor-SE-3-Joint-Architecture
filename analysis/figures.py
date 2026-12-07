@@ -12,7 +12,6 @@ import csv
 import re
 import hashlib
 import json
-import sys
 
 import numpy as np
 import matplotlib
@@ -28,7 +27,7 @@ from benchmark.geometry.chains import get_chain, workspace
 from benchmark.geometry.kinematics import position
 from benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, wrap
 from benchmark.limits import travel, travel_position
-from benchmark.statistics import mcnemar, paired, censored, success_summary
+from benchmark.statistics import paired, censored, success_summary
 from benchmark.runner import STUCK_ONSET_S
 from benchmark.targets import disabled_joints
 from rak_training.model.neurons.ring_layout import RingMap
@@ -602,7 +601,8 @@ def make_reaching():
     ax.set(xlabel="Targets reached (%), with 95% Wilson CI", xlim=(70, 108), xticks=[70, 80, 90, 100],
            ylim=(len(ctrls) - .4, -.6))
     ax.set_yticks(range(len(ctrls)))
-    ax.set_yticklabels([label.removesuffix(" (TIAGo 7-DoF)") for _, label, *_ in ctrls], fontsize=5.8)
+    ax.set_yticklabels([label[:-len(" (TIAGo 7-DoF)")] if label.endswith(" (TIAGo 7-DoF)") else label  # Python 3.8: no removesuffix
+                        for _, label, *_ in ctrls], fontsize=5.8)
     for t, (key, _, colour, *_) in zip(ax.get_yticklabels(), ctrls):
         t.set_color("#1F2A30" if key == "rak" else colour)
     ax.tick_params(axis="y", length=0, pad=3)
@@ -1389,7 +1389,7 @@ def finish():
     known.update(HASHES)
     write_json(path, dict(sorted(known.items())))
     write_json(EXPORT / "selection_rules.json", {
-        "figure1": "Gazebo RAK-model target pair 0, the lowest index, declared before inspection (as in the earlier Fig. 3c). Errors are the stored 200 ms traces; "
+        "figure1": "Gazebo RAK-model target pair 0, the lowest index, declared before inspection. Errors are the stored 200 ms traces; "
                    "goal arrival is recomputed from the prescribed start and goal; first sustained entry and termination are the logged event times.",
         "figure2": "Recorded illustrative forward replay, seed 11, joint 4, xy sheet at 2 and 6 s; no level-cell recording and no orientation trajectory "
                    "recording. Held pose: all 30 poses per chain. Moving error: RAK-model estimate without predictive encoding only, on the shared common path at three speeds.",

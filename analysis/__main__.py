@@ -4,11 +4,13 @@
   activity               the spikes of Fig. 2a-c: a forward replay in NEST (seconds)
   figure NAME [NAME..]   one or more figures by name (``list`` shows them), or ``all``
   architecture           Fig. 1: the hand paths (figure fig1) beside the circuit and motifs (SVG, then PDF with Chrome)
-  architecture_alt       Alternate Fig. 1: print-readable diagrams, separate prediction panel (host, needs Chrome)
-  all                    derive, activity, every figure and the schematic, in that order
+  architecture_alt       Fig. 1 (fig1_model_alt): its SVG, and its PDF and PNG where Chrome and Poppler exist
+  architecture_alt_pdf   on the host (Chrome, Poppler; no NumPy needed): print Fig. 1's SVG to PDF and PNG
+  all                    derive, activity, every figure, the earlier Fig. 1 and Fig. 1's SVG, in that order
   list                   every figure: its name, output file and what it needs first
 
-Run inside the model image, e.g. ``docker/run.bash nest -- 'python3 -B -m analysis all'``. Outputs go to
+Run inside the model image, e.g. ``docker/run.bash nest -- 'python3 -B -m analysis all'``, then
+``python3 -B -m analysis architecture_alt_pdf`` on the host for Fig. 1's PDF. Outputs go to
 ``analysis/figures/`` and ``analysis/source_data/`` (see analysis/README.md).
 """
 
@@ -29,7 +31,6 @@ DIAGNOSTICS: Dict[str, Tuple[str, str, str]] = {
 MODULES: Dict[str, Tuple[str, str, str]] = {
     "fig6": ("fig6", "fig6_robots", "-"),
     "supp_resolution": ("supp_resolution", "supp_resolution", "the resolution study (experiments/supplementary/resolution/)"),
-    "fig7_initial": ("fig7_initial", "fig7_workspace_initial", "the TIAGo render (python -m analysis.workspace scene, render)"),
     "fig7": ("fig7", "fig7_workspace", "reach_workspace; the TIAGo render (python -m analysis.workspace scene, render)"),
 }
 
@@ -82,7 +83,8 @@ def architecture() -> None:
 def main(argv: List[str] = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m analysis", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("derive", "activity", "figure", "architecture", "architecture_alt", "all", "list"))
+    parser.add_argument("command", choices=("derive", "activity", "figure", "architecture", "architecture_alt",
+                                                   "architecture_alt_pdf", "all", "list"))
     parser.add_argument("names", nargs="*", help="figure names for 'figure' (or 'all')")
     args = parser.parse_args(argv)
     if args.command == "list":
@@ -105,12 +107,20 @@ def main(argv: List[str] = None) -> int:
     elif args.command == "architecture_alt":
         from .architecture.draw_figure1_model_alt import draw
         draw()
+    elif args.command == "architecture_alt_pdf":
+        from .architecture.print_pdf import print_svg
+        from .common import FIGURES
+        if not print_svg(FIGURES / "fig1_model_alt.svg", 178, 170, "fig1_model_alt"):
+            raise SystemExit("needs Chrome or Chromium and Poppler (pdftoppm)")
+        print("Wrote fig1_model_alt.{pdf,png} from fig1_model_alt.svg")
     elif args.command == "all":
         from . import activity, derive
         derive.main()
         activity.main()
         run_figures(["all"])
         architecture()
+        from .architecture.draw_figure1_model_alt import draw
+        draw()
     return 0
 
 

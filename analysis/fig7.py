@@ -1,11 +1,7 @@
 """Draft Fig. 7: where in TIAGo's workspace the RAK model's final pose error is larger (not a paper figure yet).
 
-Two versions, one drawing:
-
-* ``python -m analysis figure fig7_initial``: the stored runs, kinematic seeds 1-3 on the 30 test targets (the median
-  over the seeds per target; Gazebo seed 1 as open circles in c). Few targets: most cells of the ball are not measured;
-* ``python -m analysis figure fig7``: the ``reach_workspace`` run (one target in every reachable cell; kinematic arm,
-  seed 1). Before or during the run it draws what is there.
+``python -m analysis figure fig7`` draws the ``reach_workspace`` run (2 targets in every reachable cell, then at least 4
+in every cell of the table; kinematic arm, seed 1). Before or during the run it draws what is there.
 
 The ball: centre at arm_1's joint origin, radius L = the summed links (``benchmark.geometry.chains.workspace``), cut
 into 60 directions (Fibonacci sphere) × 3 distance shells (``benchmark.targets``). The colour of a target or cell is
@@ -17,10 +13,10 @@ Panels: **a** the TIAGo (MuJoCo render, ``analysis/workspace/``) in the ball, ea
 over its targets in every shell; targets at their place (faded behind the robot); **b** each shell as an equal-area map
 seen from the robot (azimuth from its front, left on the left; the height is sin(elevation)); **c** a table of the
 orientation error for every combination of the goal's lift, pitch and yaw ranges (one row each), per distance shell
-and in all (median and number of targets; bold: the largest of each column). Per distance shell: ``fig7[_initial]_table.csv``.
+and in all (mean ± standard deviation over its reaches; bold: the largest mean of each column). Per distance shell: ``fig7_table.csv``.
 
-Writes ``analysis/figures/fig7_workspace[_initial].{pdf,svg,png}`` and the panel data
-``analysis/source_data/plotexports/fig7[_initial]_{targets,cells,directions,table,orientation_table}.csv``.
+Writes ``analysis/figures/fig7_workspace.{pdf,svg,png}`` and the panel data
+``analysis/source_data/plotexports/fig7_{targets,cells,directions,table,orientation_table}.csv``.
 """
 
 from __future__ import annotations
@@ -44,10 +40,8 @@ from benchmark.targets import WORKSPACE_ORIENTATION_EDGES  # noqa: E402
 WIDTH_MM, HEIGHT_MM = 178.0, 216.0
 MM = 1 / 25.4
 TOL_DEG, TOL_FRAC = 5.0, 0.05
-KINEMATIC = ["reach_kinematic/tiago7_seed%d.json" % s for s in (1, 2, 3)]
-GAZEBO = "reach_gazebo/tiago7_seed1.json"
 WORKSPACE = "reach_workspace/tiago7_seed1.json"
-#: the error colours: light = small (defined once, for every panel); the same scale in both versions
+#: the error colours: light = small (defined once, for every panel)
 ERROR_CMAP = ListedColormap(cm.Reds(np.linspace(0.06, 0.95, 256)), name="final_position_error")
 ERROR_CMAP.set_over(cm.Reds(1.0))
 NORM = Normalize(0.0, 50.0)                # mm
@@ -89,62 +83,37 @@ def layout_of(document: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             "planned": len(w.pairs)}
 
 
-def targets(source: str) -> Dict[str, Any]:
-    """Per target: goal position (torso_lift_link, m), the errors of every run, and the value drawn."""
+def targets() -> Dict[str, Any]:
+    """Per reach of the ``reach_workspace`` run: goal (torso_lift_link, m), its cell and its final errors."""
 
     from benchmark.geometry.chains import get_chain
     from benchmark.targets import workspace_cell
 
-    if source == "initial":
-        runs = [("kinematic seed %d" % (k + 1), name, common.read(common.RAK / name)) for k, name in enumerate(KINEMATIC)]
-        gazebo = common.read(common.RAK / GAZEBO)
-        document = None
-    else:
-        path = common.RAK / WORKSPACE
-        document = common.read(path) if path.exists() else None
-        runs = [("kinematic seed 1", WORKSPACE, document)] if document is not None else []
-        gazebo = None
+    path = common.RAK / WORKSPACE
+    document = common.read(path) if path.exists() else None
     layout = layout_of(document)
-    by_index: Dict[int, Dict[str, Any]] = {}
-    for label, name, run in runs:
-        for row in run["rows"]:
-            entry = by_index.setdefault(int(row["index"]), {"goal": np.array(row["goal_position"]),
-                                                            "lpy": np.degrees(np.array(row["goal_lpy"], dtype=float)), "runs": []})
-            if not np.array_equal(entry["goal"], np.array(row["goal_position"])):
-                raise SystemExit("%s: target %d has another goal than in the other runs" % (name, row["index"]))
-            reached = scaled_error(row["final_error_deg"], row["final_error_reach"]) <= 1.0
-            if reached != bool(row["reached"]):
-                raise SystemExit("%s: target %d's reached flag does not match its final errors" % (name, row["index"]))
-            entry["runs"].append({"source": label, "file": name, "deg": float(row["final_error_deg"]),
-                                  "mm": 1000 * layout["radius"] * float(row["final_error_reach"]),
-                                  "reached": bool(row["reached"])})
-    gazebo_by_index = {int(r["index"]): r for r in gazebo["rows"]} if gazebo else {}
-    indices = sorted(by_index)
-    goals = np.array([by_index[i]["goal"] for i in indices]).reshape(-1, 3)
-    shell, direction, distance = workspace_cell(get_chain("tiago7"), goals, layout["directions"], layout["edges"]) if indices else (
+    rows = sorted(document["rows"] if document is not None else [], key=lambda row: int(row["index"]))
+    indices = [int(row["index"]) for row in rows]
+    if len(set(indices)) != len(indices):
+        raise SystemExit("%s: a target is stored twice" % WORKSPACE)
+    for row in rows:
+        reached = scaled_error(row["final_error_deg"], row["final_error_reach"]) <= 1.0
+        if reached != bool(row["reached"]):
+            raise SystemExit("%s: target %d's reached flag does not match its final errors" % (WORKSPACE, row["index"]))
+    goals = np.array([row["goal_position"] for row in rows]).reshape(-1, 3)
+    shell, direction, distance = workspace_cell(get_chain("tiago7"), goals, layout["directions"], layout["edges"]) if rows else (
         np.zeros(0, int), np.zeros(0, int), np.zeros(0))
     out = []
-    for k, i in enumerate(indices):
-        entry = by_index[i]
-        g = gazebo_by_index.get(i)
-        if g is not None and not np.array_equal(np.array(g["goal_position"]), entry["goal"]):
-            raise SystemExit("Gazebo target %d has another goal" % i)
-        relative = entry["goal"] - layout["centre"]
-        out.append({"index": i, "goal": entry["goal"], "lpy": entry["lpy"], "runs": entry["runs"],
-                    "e": float(np.median([r["mm"] for r in entry["runs"]])),
-                    "deg": float(np.median([r["deg"] for r in entry["runs"]])),
-                    "mm": float(np.median([r["mm"] for r in entry["runs"]])),
-                    "e_range": (min(r["mm"] for r in entry["runs"]), max(r["mm"] for r in entry["runs"])),
-                    "missed": [r["source"] for r in entry["runs"] if not r["reached"]],
+    for k, row in enumerate(rows):
+        goal = np.array(row["goal_position"])
+        relative = goal - layout["centre"]
+        mm = 1000 * layout["radius"] * float(row["final_error_reach"])
+        out.append({"index": int(row["index"]), "goal": goal, "lpy": np.degrees(np.array(row["goal_lpy"], dtype=float)),
+                    "e": mm, "mm": mm, "deg": float(row["final_error_deg"]), "reached": bool(row["reached"]),
                     "shell": int(max(shell[k], 0)), "direction": int(direction[k]), "r_over_L": float(distance[k]),
                     "azimuth": float(np.degrees(np.arctan2(relative[1], relative[0]))),
-                    "elevation": float(np.degrees(np.arcsin(relative[2] / np.linalg.norm(relative)))),
-                    "gazebo": None if g is None else {"e": 1000 * layout["radius"] * float(g["final_error_reach"]),
-                                                      "deg": float(g["final_error_deg"]),
-                                                      "mm": 1000 * layout["radius"] * float(g["final_error_reach"]),
-                                                      "reached": bool(g["reached"])}})
-    return {"layout": layout, "targets": out, "runs": [name for _, name, _ in runs], "source": source,
-            "gazebo": GAZEBO if gazebo else None}
+                    "elevation": float(np.degrees(np.arcsin(relative[2] / np.linalg.norm(relative))))})
+    return {"layout": layout, "targets": out}
 
 
 def cell_table(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -299,7 +268,7 @@ def in_range(value: float, low: float, high: float, last: bool) -> bool:
 
 def orientation_rows(data: Dict[str, Any]) -> List[List[Any]]:
     """Every combination of lift, pitch and yaw ranges (one row each), and per distance shell and all shells: the
-    targets in it and their orientation error (median, quartiles)."""
+    reaches in it and their orientation error: mean, sample standard deviation, median."""
 
     import itertools
     out = []
@@ -310,16 +279,16 @@ def orientation_rows(data: Dict[str, Any]) -> List[List[Any]]:
                 if all(in_range(r["lpy"][k], lo, hi, hi == ANGLE_BINS[names[k]][-1]) for k, (lo, hi) in enumerate(combo))]
         row: List[Any] = [v for pair in combo for v in pair]
         for shell in list(range(len(SHELL_NAMES))) + [None]:
-            deg = [r["deg"] for r in mine if shell is None or r["shell"] == shell]
-            q = np.percentile(deg, [25, 50, 75]) if deg else [np.nan] * 3
-            row += [len(deg)] + [round(float(v), 3) for v in q]
+            deg = np.array([r["deg"] for r in mine if shell is None or r["shell"] == shell])
+            stats = (deg.mean(), deg.std(ddof=1) if deg.size > 1 else np.nan, np.median(deg)) if deg.size else (np.nan,) * 3
+            row += [int(deg.size)] + [round(float(v), 3) for v in stats]
         out.append(row)
     return out
 
 
 def orientation_table(ax, data: Dict[str, Any]) -> None:
     """Panel c: one row per combination of hand-orientation ranges (lift, pitch, yaw); per distance shell and all, the
-    median orientation error and n. Bold: the largest median in each column."""
+    mean ± standard deviation of the orientation error. Bold: the largest mean in each column."""
 
     ax.axis("off")
     rows = orientation_rows(data)
@@ -328,8 +297,8 @@ def orientation_table(ax, data: Dict[str, Any]) -> None:
     x_dist = [0.50, 0.64, 0.78, 0.92]
     n_lines = len(rows) + 2
     step = 1.0 / n_lines
-    medians = np.array([[row[6 + 4 * s + 2] for s in range(4)] for row in rows], dtype=float)
-    worst = np.nanmax(np.where(np.isnan(medians), -np.inf, medians), axis=0)
+    means = np.array([[row[6 + 4 * s + 1] for s in range(4)] for row in rows], dtype=float)
+    worst = np.nanmax(np.where(np.isnan(means), -np.inf, means), axis=0)
     ax.text(np.mean(x_orient), 1 - step / 2, "Hand orientation (goal)", transform=ax.transAxes, ha="center", va="center",
             fontsize=6.4, fontweight="bold", color=INK)
     ax.text(np.mean(x_dist), 1 - step / 2, "Distance of the hand from the shoulder", transform=ax.transAxes, ha="center",
@@ -362,8 +331,8 @@ def orientation_table(ax, data: Dict[str, Any]) -> None:
         ax.text(x_orient[2], y, "%d° to %d°" % tuple(row[4:6]), transform=ax.transAxes, ha="center", va="center",
                 fontsize=5.8, color=INK)
         for s, x in enumerate(x_dist):
-            n, m = row[6 + 4 * s], row[6 + 4 * s + 2]
-            text = "–" if not n else "%.2f (%d)" % (m, n)
+            n, m, sd = row[6 + 4 * s], row[6 + 4 * s + 1], row[6 + 4 * s + 2]
+            text = "–" if not n else ("%.2f" % m if np.isnan(sd) else "%.2f ± %.2f" % (m, sd))
             ax.text(x, y, text, transform=ax.transAxes, ha="center", va="center", fontsize=5.8, color=INK,
                     fontweight="bold" if n and m == worst[s] else "normal")
     for y, width in ((1.0, .7), (1 - 2 * step, .5), (0.0, .7)):
@@ -384,21 +353,14 @@ def exports(prefix: str, data: Dict[str, Any], table: Dict[str, Any]) -> None:
     directions = layout["directions"]
     az = np.degrees(np.arctan2(directions[:, 1], directions[:, 0]))
     el = np.degrees(np.arcsin(np.clip(directions[:, 2], -1, 1)))
-    out = []
-    for r in data["targets"]:
-        for run in r["runs"] + ([dict(r["gazebo"], source="gazebo seed 1", file=data["gazebo"])] if r["gazebo"] else []):
-            out.append([run["source"], run["file"], r["index"], *np.round(r["goal"], 6), round(r["r_over_L"], 5),
-                        round(r["azimuth"], 3), round(r["elevation"], 3), r["shell"], r["direction"], round(run["mm"], 3),
-                        round(run["deg"], 4), int(run["reached"])])
-        out.append(["median of the kinematic runs (drawn)", "", r["index"], *np.round(r["goal"], 6), round(r["r_over_L"], 5),
-                    round(r["azimuth"], 3), round(r["elevation"], 3), r["shell"], r["direction"], round(r["mm"], 3),
-                    round(r["deg"], 4), ""])
-    write_csv(prefix + "_targets.csv", ["source", "run_file", "target_index", "goal_x_m", "goal_y_m", "goal_z_m", "r_over_L",
+    out = [[r["index"], *np.round(r["goal"], 6), round(r["r_over_L"], 5), round(r["azimuth"], 3), round(r["elevation"], 3),
+            r["shell"], r["direction"], round(r["mm"], 3), round(r["deg"], 4), int(r["reached"])] for r in data["targets"]]
+    write_csv(prefix + "_targets.csv", ["target_index", "goal_x_m", "goal_y_m", "goal_z_m", "r_over_L",
                                         "azimuth_deg_from_front", "elevation_deg", "shell", "direction",
                                         "final_position_error_mm", "final_orientation_error_deg", "reached"], out)
     columns = ["lift_from_deg", "lift_to_deg", "pitch_from_deg", "pitch_to_deg", "yaw_from_deg", "yaw_to_deg"]
     for shell in ["0.4-0.6L", "0.6-0.8L", "0.8-1.0L", "all"]:
-        columns += ["%s_targets" % shell] + ["%s_orientation_error_deg_%s" % (shell, q) for q in ("q25", "median", "q75")]
+        columns += ["%s_reaches" % shell] + ["%s_orientation_error_deg_%s" % (shell, q) for q in ("mean", "std", "median")]
     write_csv(prefix + "_orientation_table.csv", columns, orientation_rows(data))
     write_csv(prefix + "_table.csv", ["distance_shell", "targets", "position_error_mm_median_iqr",
                                       "orientation_error_deg_median_iqr"], summary_rows(data))
@@ -417,13 +379,14 @@ def exports(prefix: str, data: Dict[str, Any], table: Dict[str, Any]) -> None:
                for d in range(len(az))])
 
 
-def draw_source(source: str) -> None:
+def draw() -> None:
+    """``python -m analysis figure fig7``."""
+
     setup()
     plt.rcParams.update(STYLE)
-    data = targets(source)
+    data = targets()
     table = cell_table(data)
-    name = "fig7_workspace_initial" if source == "initial" else "fig7_workspace"
-    prefix = "fig7_initial" if source == "initial" else "fig7"
+    name, prefix = "fig7_workspace", "fig7"
 
     fig = plt.figure(figsize=(WIDTH_MM * MM, HEIGHT_MM * MM))
 
@@ -461,7 +424,10 @@ def draw_source(source: str) -> None:
     ax = box(12, 117, 160, 96)
     orientation_table(ax, data)
     fig.text(6 / WIDTH_MM, 1 - 114.5 / HEIGHT_MM, "c", fontweight="bold", fontsize=9, va="bottom")
-    fig.text(12 / WIDTH_MM, 1 - 114.5 / HEIGHT_MM, "Final orientation error by goal orientation", fontsize=7.5, va="bottom")
+    counts = [row[6 + 4 * s] for row in orientation_rows(data) for s in range(len(SHELL_NAMES)) if row[6 + 4 * s]]
+    per_cell = ("%d" % min(counts) if min(counts) == max(counts) else "%d–%d" % (min(counts), max(counts))) if counts else "0"
+    fig.text(12 / WIDTH_MM, 1 - 114.5 / HEIGHT_MM, "Final orientation error by goal orientation (°, mean ± s.d. of %s reaches per cell)"
+             % per_cell, fontsize=7.5, va="bottom")
 
     os.makedirs(common.FIGURES, exist_ok=True)
     for ext in ("pdf", "svg", "png"):
@@ -471,9 +437,3 @@ def draw_source(source: str) -> None:
     exports(prefix, data, table)
     print("wrote analysis/figures/%s.{pdf,svg,png} and plotexports/%s_*.csv (%d targets, %d of %d cells measured)"
           % (name, prefix, n, int((table["n_cell"] > 0).sum()), int(table["reachable_cell"].sum())))
-
-
-def draw() -> None:
-    """``python -m analysis figure fig7``."""
-
-    draw_source("workspace")

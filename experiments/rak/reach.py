@@ -14,8 +14,9 @@ pole        20 pairs whose goal has |pitch| > 75°         κ = 1
 gain        30 pairs, TIAGo7 pose                         κ = 1.5, 2 (κ = 1 is ``reach``)
 robust.     20 pairs, TIAGo7 pose                         a 0.3 rad push of one joint at 2 s; 100 pA noise current
 gazebo      30 pairs, TIAGo7 pose, TIAGo in Gazebo        κ = 1
-workspace   one pair in every reachable cell of the        κ = 1 (draft Fig. 7: where in the workspace the
-            workspace (155 on TIAGo7, pose)                error is larger; benchmark.targets)
+workspace   2 pairs in every reachable cell of the         κ = 1 (draft Fig. 7: where in the workspace the
+            workspace, then at least 4 in every cell of    error is larger; benchmark.targets)
+            the orientation table (327 on TIAGo7, pose)
 joint_loss  30 pairs, TIAGo7 pose (the ``reach`` pairs)   one joint disabled 2 s into the reach (see below)
 gazebo_     the same 30 pairs, TIAGo in Gazebo            the same, on the arm's trajectory controller
 joint_loss
@@ -218,6 +219,13 @@ def run_one(backend: Any, name: str, run: Dict[str, Any], shard: Tuple[int, int]
         say("%s %s: all %d pairs done" % (name, part, len(rows)))
         return
     if rows:
+        planned = {pair.index: pair for pair in mine}
+        for row in rows:                      # a run goes on only if every stored trial is the pair planned now
+            pair = planned.get(row["index"])
+            if pair is None or not (np.allclose(row["start"], pair.start, rtol=0, atol=1e-5)          # files keep 5 decimals
+                                    and np.allclose(row["goal_position"], pair.goal_position, rtol=0, atol=1e-5)):
+                raise SystemExit("%s %s: stored pair %d is not the pair planned now; move the run file away to start again"
+                                 % (name, part, row["index"]))
         say("%s %s: resuming after %d pairs" % (name, part, len(rows)))
     from rak_inference.model import load_network
     noise = {"noise_pa": NOISE_PA} if run.get("condition") == "noise" else {}

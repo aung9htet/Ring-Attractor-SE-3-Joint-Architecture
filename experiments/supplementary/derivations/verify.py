@@ -6,7 +6,7 @@ project's own kinematics and cascade (exact arithmetic, no neurons) at random po
 import numpy as np
 from benchmark.geometry import kinematics as K
 from benchmark.geometry.chains import CHAINS, get_chain, workspace
-from benchmark.geometry.rotations import from_lift_pitch_yaw, lift_pitch_yaw, rotation_angle, turn_between
+from benchmark.geometry.rotations import from_lift_pitch_yaw, rotation_angle, turn_between
 from benchmark.limits import limit_room, step_joints, TURN_BOUND, bounded
 from benchmark.task import default_task
 from rak_training.model.config import IkDesign

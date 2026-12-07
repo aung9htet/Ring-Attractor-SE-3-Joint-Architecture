@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.8.4, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.7.5, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -250,8 +250,8 @@ L 32.321243 56.594495
      <!-- $\Delta p$ -->
      <g style="fill: #33393d" transform="translate(76.63127 81.516963)">
       <text>
-       <tspan style="font: 7.5px 'DejaVu Sans'" x="0" y="-0.53125">Δ</tspan>
-       <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="5.130615" y="-0.53125">p</tspan>
+       <tspan style="font: 7.5px 'DejaVu Sans'" x="0" y="-0.171875">Δ</tspan>
+       <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="5.130615" y="-0.171875">p</tspan>
       </text>
      </g>
     </g>
@@ -286,7 +286,7 @@ L 32.321243 56.594495
      <!-- $n$ -->
      <g style="fill: #b2182b" transform="translate(16.898539 50.105267)">
       <text>
-       <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="0" y="-0.796875">n</tspan>
+       <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="0" y="-0.515625">n</tspan>
       </text>
      </g>
     </g>

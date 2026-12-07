@@ -17,8 +17,8 @@ reach_kinematic      closed-loop reaching on the kinematic plant             ben
 reach_pole           goals near the lift-pitch-yaw pole                     benchmarks/reach.py
 reach_gain           loop gain κ = 1.5, 2                                   benchmarks/reach.py
 reach_disturbance    a push of one joint; noise current                     benchmarks/reach.py
-reach_workspace      one pose goal in every reachable cell of the arm's     benchmarks/reach.py
-                     workspace (draft Fig. 7)
+reach_workspace      pose goals spread over every reachable cell of the     benchmarks/reach.py
+                     arm's workspace and hand orientation (draft Fig. 7)
 reach_gazebo         closed-loop reaching with the TIAGo in Gazebo          benchmarks/gazebo_reach.py
 joint_loss           one joint disabled 2 s into each reach (lock, motor,   benchmarks/reach.py
                      allocation; diffuse loss)

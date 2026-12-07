@@ -9,7 +9,6 @@ colour in every figure and no colour is reused for anything else.
 
 from __future__ import annotations
 
-import os
 from typing import Any, Dict, Sequence, Tuple
 
 import matplotlib
