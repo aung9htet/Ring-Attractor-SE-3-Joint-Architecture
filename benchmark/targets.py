@@ -99,9 +99,10 @@ def test_poses(chain: Chain, count: int, seed: int = POSE_SEED) -> List[np.ndarr
 # orientation ranges) cell has the fewest goals so far (of those, the closest to the cell's middle). So the goals
 # spread evenly over position and, as far as that allows, over orientation at every distance. The cells are visited
 # in a seeded order, all of them once before any twice. Then every (shell, orientation ranges) cell of Fig. 7's table
-# with fewer than WORKSPACE_PER_TABLE_CELL goals gets more, one at a time, until it has that many: an unused drawn pose
-# in it, in the position cell with the fewest goals so far (of those, the closest to the cell's middle). These come
-# after the others in the run order. A goal's start is its joint pose with every joint moved by up to SPREAD, as for
+# with fewer than WORKSPACE_PER_TABLE_CELL goals gets more, in rounds (every such cell one more, in the table's order,
+# before any gets the next) until it has that many: an unused drawn pose in it, in the position cell with the fewest
+# goals so far (of those, the closest to the cell's middle). These come after the others in the run order, so raising
+# WORKSPACE_PER_TABLE_CELL only adds goals at the end: a run with fewer per table cell continues. A goal's start is its joint pose with every joint moved by up to SPREAD, as for
 # the reported pairs (there the goal is drawn from the start).
 
 WORKSPACE_SEED = POSE_SEED + 111      # the reach_workspace benchmark's goals and starts
@@ -109,7 +110,7 @@ WORKSPACE_DIRECTIONS = 60
 WORKSPACE_SHELLS = (0.4, 0.6, 0.8, 1.0)
 WORKSPACE_DRAWS = 400_000
 WORKSPACE_PER_CELL = 2
-WORKSPACE_PER_TABLE_CELL = 4          # at least this many goals in every cell of Fig. 7's orientation table
+WORKSPACE_PER_TABLE_CELL = 5          # at least this many goals in every cell of Fig. 7's orientation table
 #: the hand-orientation ranges the goals are spread over (degrees): lift, pitch, yaw
 WORKSPACE_ORIENTATION_EDGES = ((-180.0, -60.0, 60.0, 180.0), (-90.0, -30.0, 30.0, 90.0), (-180.0, -60.0, 60.0, 180.0))
 
@@ -264,12 +265,14 @@ def workspace_layout(chain_name: str, seed: int = WORKSPACE_SEED, directions: in
     for s, d, _ in chosen:
         goals_in[(s, d)] += 1
     short = []
-    for t in range(filled.size):                  # top up the orientation table; appended, so the goals above stay as they are
-        while filled[t] < int(per_table_cell):
+    for level in range(1, int(per_table_cell) + 1):   # top up the orientation table in rounds; appended, so the goals
+        for t in range(filled.size):                    # above stay as they are
+            if filled[t] >= level or t in short:
+                continue
             free = np.array([m for m in np.flatnonzero(keep & (table == t)) if m not in used], dtype=int)
             if not free.size:
                 short.append(t)
-                break
+                continue
             fewest = np.array([goals_in[(shell[m], direction[m])] for m in free])
             free = free[fewest == fewest.min()]
             middle = ball.centre[None, :] + 0.5 * (np.asarray(edges)[shell[free]] + np.asarray(edges)[shell[free] + 1])[:, None] \

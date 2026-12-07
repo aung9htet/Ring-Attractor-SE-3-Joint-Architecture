@@ -15,8 +15,8 @@ gain        30 pairs, TIAGo7 pose                         κ = 1.5, 2 (κ = 1 is
 robust.     20 pairs, TIAGo7 pose                         a 0.3 rad push of one joint at 2 s; 100 pA noise current
 gazebo      30 pairs, TIAGo7 pose, TIAGo in Gazebo        κ = 1
 workspace   2 pairs in every reachable cell of the         κ = 1 (draft Fig. 7: where in the workspace the
-            workspace, then at least 4 in every cell of    error is larger; benchmark.targets)
-            the orientation table (327 on TIAGo7, pose)
+            workspace, then 5 in every cell of the         error is larger; benchmark.targets)
+            orientation table (405 on TIAGo7, pose)
 joint_loss  30 pairs, TIAGo7 pose (the ``reach`` pairs)   one joint disabled 2 s into the reach (see below)
 gazebo_     the same 30 pairs, TIAGo in Gazebo            the same, on the arm's trajectory controller
 joint_loss

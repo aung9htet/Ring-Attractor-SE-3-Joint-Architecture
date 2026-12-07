@@ -124,14 +124,15 @@ results' +x; `render` checks the camera against balls MuJoCo draws at known poin
 Fig. 7 from scratch, in order (from the repository root):
 
 ```bash
-docker/run.bash nest -- 'python3 -B -m experiments.rak benchmark reach_workspace'   # 327 reaches, ~9 h
+docker/run.bash nest -- 'python3 -B -m experiments.rak benchmark reach_workspace'   # 405 reaches, ~11 h
 docker/run.bash nest -- 'python3 -B -m analysis.workspace scene'
 robots/kangaroo/docker/run.bash run -- 'python3 -B -m analysis.workspace render'
 docker/run.bash nest -- 'python3 -B -m analysis figure fig7'
 ```
 
 The goals (`workspace_layout` in `benchmark/targets.py`): 2 in every reachable cell of the ball, then more until every cell
-of panel c's table has at least 4 (`WORKSPACE_PER_TABLE_CELL`). A stopped run goes on where it was with the same command;
+of panel c's table has 5 (`WORKSPACE_PER_TABLE_CELL`), added in rounds at the end of the run order. A stopped run goes on
+where it was with the same command, and so does a finished one after `WORKSPACE_PER_TABLE_CELL` is raised;
 it refuses to go on if a stored trial is not the goal and start planned now.
 
 Examples:

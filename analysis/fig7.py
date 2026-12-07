@@ -1,7 +1,7 @@
 """Draft Fig. 7: where in TIAGo's workspace the RAK model's final pose error is larger (not a paper figure yet).
 
-``python -m analysis figure fig7`` draws the ``reach_workspace`` run (2 targets in every reachable cell, then at least 4
-in every cell of the table; kinematic arm, seed 1). Before or during the run it draws what is there.
+``python -m analysis figure fig7`` draws the ``reach_workspace`` run (2 targets in every reachable cell, then 5 in
+every cell of the table; kinematic arm, seed 1). Before or during the run it draws what is there.
 
 The ball: centre at arm_1's joint origin, radius L = the summed links (``benchmark.geometry.chains.workspace``), cut
 into 60 directions (Fibonacci sphere) × 3 distance shells (``benchmark.targets``). The colour of a target or cell is
