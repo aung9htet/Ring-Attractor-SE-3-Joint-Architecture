@@ -1,0 +1,5 @@
+event,time_s,definition
+encoded_goal_at_goal,0.8,recomputed from the start and goal with the session's travel rules
+within_tolerance_from_here_on,5.65,first sample after which both errors stay within tolerance
+trial_end,19.15,"2 s with the hand still after the encoded goal arrived (settled_s), or 25 s"
+reached,1,judged at the final sample

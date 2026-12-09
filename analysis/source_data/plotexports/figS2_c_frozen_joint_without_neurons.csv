@@ -1,0 +1,8 @@
+frozen_joint_one_based,targets,reachable,cascade_lock,cascade_informed,dls_lock,dls_informed
+1,30,24,14,20,11,22
+2,30,24,11,18,14,21
+3,30,28,21,24,18,25
+4,30,20,16,18,8,18
+5,30,26,23,26,26,26
+6,30,25,16,16,9,24
+7,30,26,23,23,21,25
